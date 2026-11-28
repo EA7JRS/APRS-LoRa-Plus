@@ -240,7 +240,7 @@ namespace {
         FS(Beacon, comment,            0, ""),
         FB(Beacon, smartBeaconActive,  0, true),
         FB(Beacon, smartBeaconSetting, 0, 0),
-        FB(Beacon, gpsEcoMode,         0, false),
+        FB(Beacon, gpsEcoMode,         0, true),
         FS(Beacon, profileLabel,       0, ""),
         FS(Beacon, status,             0, ""),
         FB(Beacon, aisProfile,         0, false),
@@ -257,7 +257,7 @@ namespace {
         FB(Beacon, aisDraft,           0, 0),
     };
     const Field kDisplayFields[] = {
-        FB(Display, ecoMode,    FF_REQUIRED, false),
+        FB(Display, ecoMode,    FF_REQUIRED, true),
         FB(Display, timeout,    FF_REQUIRED, 4),
         FB(Display, turn180,    FF_REQUIRED, false),
         FB(Display, showSymbol, FF_REQUIRED, true),
@@ -999,7 +999,7 @@ bool Configuration::readFile() {
             while (baseBeacons < 3) {
                 Beacon bcn;
                 bcn.callsign = "NOCALL-7"; bcn.symbol = "["; bcn.overlay = "/"; bcn.micE = ""; bcn.comment = ""; bcn.status = "";
-                bcn.smartBeaconActive = true; bcn.smartBeaconSetting = 0; bcn.gpsEcoMode = false; bcn.profileLabel = "";
+                bcn.smartBeaconActive = true; bcn.smartBeaconSetting = 0; bcn.gpsEcoMode = true; bcn.profileLabel = "";
                 beacons.insert(beacons.begin() + baseBeacons, bcn);
                 baseBeacons++;
                 needsRewrite = true;
@@ -1163,7 +1163,7 @@ bool Configuration::ensureAisProfiles() {
         beacon.status               = "";
         beacon.smartBeaconActive    = true;
         beacon.smartBeaconSetting   = 5;
-        beacon.gpsEcoMode           = false;
+        beacon.gpsEcoMode           = true;
         beacon.profileLabel         = "AIS";
         beacon.aisProfile           = true;
         beacon.aisVesselType        = 0;
@@ -1556,13 +1556,13 @@ void Configuration::setDefaultValues() {
         beacon.comment              = "";
         beacon.smartBeaconActive    = true;
         beacon.smartBeaconSetting   = 0;
-        beacon.gpsEcoMode           = false;
+        beacon.gpsEcoMode           = true;
         beacon.profileLabel         = "";
         beacon.status               = "";
         beacons.push_back(beacon);
     }
 
-    display.ecoMode                 = false;
+    display.ecoMode                 = true;
     display.timeout                 = 4;
     display.turn180                 = false;
     display.showSymbol              = true;

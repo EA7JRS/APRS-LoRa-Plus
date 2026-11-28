@@ -94,8 +94,10 @@ namespace TIME_Utils {
         lastCheck = ms;
         if (!(WiFi.getMode() & WIFI_MODE_STA) || WiFi.status() != WL_CONNECTED) return;
         sntp_set_time_sync_notification_cb(onSntp);
+        sntp_set_sync_interval(6UL * 3600UL * 1000UL);    // resincroniza cada 6 h (por defecto 1 h): menos trafico NTP, igual de preciso (EA7JRS)
         configTime(0, 0, NTP_SERVER_1, NTP_SERVER_2, NTP_SERVER_3);    // UTC: el firmware trabaja en UTC y aplica la zona al mostrar
         started = true;
+        sntp_restart();                                   // aplica el intervalo nuevo
         logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "TIME", "NTP: %s, %s, %s", NTP_SERVER_1, NTP_SERVER_2, NTP_SERVER_3);
 #endif
     }

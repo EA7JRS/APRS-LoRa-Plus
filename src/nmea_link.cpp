@@ -167,6 +167,7 @@ namespace {
             if (strlen(NMEA_WIFI_SSID) > 0) {
                 WiFi.mode(WIFI_STA);
                 WiFi.begin(NMEA_WIFI_SSID, NMEA_WIFI_PASSWORD);
+                WiFi.setSleep(true);                        // modem sleep: la WiFi asociada gasta mucho menos (EA7JRS)
             } else {
                 WiFi.mode(WIFI_AP);
                 WiFi.softAP("APRSLoRa+tracker-NMEA", Config.wifiAP.password);

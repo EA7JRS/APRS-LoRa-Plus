@@ -270,6 +270,7 @@ namespace KISS_NET {
         WiFi.setHostname(KISS_HOST);    // por si la interfaz ya existia (cambio de modo)
         WiFi.setAutoReconnect(true);
         WiFi.begin(Config.fwUpdate.ssid.c_str(), Config.fwUpdate.password.c_str());
+        WiFi.setSleep(true);            // modem sleep: la WiFi asociada gasta mucho menos (EA7JRS)
         running     = true;
         linkUp      = false;
         lastRetryMs = millis();
