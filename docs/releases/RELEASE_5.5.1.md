@@ -1,6 +1,6 @@
 # APRS LoRa+ tracker 5.5.1
 
-Versión del tracker alineada con la app Android 5.5.1 (el resto del ecosistema sigue en la 5.5.0). Dos cambios.
+Versión del tracker. El ecosistema se **relanza unificado en la 5.5.1** (tracker, app Android, rotor, Display y plotter al mismo número).
 
 ## SSDV: descarga de la imagen recibida por BLE
 
@@ -22,3 +22,19 @@ el firmware 5.5.0; esta versión solo añade la descarga a la app de las imágen
 - `ALERTS` las guarda (`spaceMuf` / `spaceFof2`, frescas menos de 2 h) y la página **TELEMETRY > HF** usa esa **MUF real**
   en vez de la estimada a partir del flujo solar; así la frecuencia máxima utilizable y el estado de las bandas son más
   fiables cuando hay una ionosonda cerca. El nombre de la ionosonda no se guarda ni se muestra.
+
+## GPS: congelar la posición de la baliza con el equipo parado
+
+- Opción nueva **`gps.posHold`** (apagada de serie), interruptor en la WebUI (GPS). Red de seguridad **por software** para un
+  receptor **sin static hold por hardware**: estando parado (mismo criterio del filtro de velocidad, con la IMU si la hay), la
+  baliza emite la **posición congelada** en vez del fix que baila unos metros; al moverse de verdad vuelve a seguir el fix en
+  vivo, y un salto mayor de 15 m sin velocidad fiable reubica la referencia.
+- Con un **u-blox** el *static hold* del propio receptor ya lo hace; esto solo hace falta con GPS básicos (L76K y otros).
+- `gps_extras.cpp` (`updatePositionHold` / `getBeaconLat` / `getBeaconLng`); lo usan las balizas APRS de `station_utils`,
+  `keyboard_utils` y la baliza de satélite de `fm_utils`.
+
+## Almanaque (ephem) afinado con datos oficiales
+
+- El **perihelio y el afelio** de la Tierra se calculan en posición **geocéntrica** (antes, con la distancia al baricentro
+  Tierra-Luna, se desviaban hasta un par de horas) y con una **búsqueda de extremos robusta**. Contrastado con Skyfield/JPL y
+  el Observatorio Astronómico Nacional. En las fórmulas comunes `lib/aprs_formulas` (del plotter); lo usa ALMANAC de CLOCK.
