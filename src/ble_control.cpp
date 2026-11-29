@@ -2147,6 +2147,15 @@ namespace {
                 reply(cmd, id, "not available");
             #endif
         }
+        else if (strcmp(cmd, "goto") == 0) {                      // GO TO a una estacion oida: c (indicativo con SSID); el tracker pasa a COMPASS
+            #ifdef HAS_APRS_PAGES
+                const char* call = doc["c"] | "";
+                if (!PAGES_Utils::goToCall(call)) { reply(cmd, id, "station not heard or without position"); return; }
+                reply(cmd, id);
+            #else
+                reply(cmd, id, "not available");
+            #endif
+        }
         else if (strcmp(cmd, "m17sms") == 0) {                    // SMS M17 (protocolo 0x05, sin reintentos) a otra radio M17: to (vacio = @ALL), t
             #ifdef HAS_SA868
                 const char* to = doc["to"] | "";

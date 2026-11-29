@@ -7589,6 +7589,18 @@ namespace PAGES_Utils {
     uint8_t     heardCount()  { return heard.count(); }
     uint32_t    heardPackets() { return heard.totalPackets(); }
     const PAGES_Core::Station* heardAt(uint8_t position) { return heard.byRecent(position); }
+    // GO TO a una estacion oida (orden BLE "goto"; la pagina GM de la Display): COMPASS con ella como objetivo
+    bool goToCall(const char* call) {
+        const int index = heard.indexOf(call);
+        if (index < 0) return false;
+        const Station* st = heard.byRecent((uint8_t)index);
+        if (!st || !st->hasPosition) return false;
+        displayToggle(true);
+        displayTime = millis();
+        goToStation(st);
+        return true;
+    }
+
     int         sendMessage(const char* to, const char* text, bool wantAck) {
         int ackId = MSG_Utils::addToOutputBuffer(wantAck ? 1 : 0, String(to), String(text));
         if (wantAck) {
@@ -7781,6 +7793,31 @@ namespace PAGES_Utils {
             w.key("ap");
             out += '[';
             for (uint8_t i = 0; i < altProfile.count(); i++) { if (i) out += ','; out += (int)lroundf(altProfile.at(i)); }
+            out += ']';
+        }
+
+        // GROUP (vigilancia de grupo): miembros con su estado, ultima vez oidos y posicion, para la pagina GM de la Display
+        if (Config.team.watchActive) {
+            teamEnsureParsed();
+            w.num("gto", Config.team.timeoutMin);
+            w.num("gmx", Config.team.maxKm);
+            w.num("gpo", Config.team.pollSec);
+            w.key("gm");
+            out += '[';
+            for (uint8_t i = 0; i < teamCount; i++) {
+                const TeamSlot& slot = teamSlots[i];
+                if (i) out += ',';
+                out += "{\"c\":"; w.esc(slot.call);
+                if (slot.last[0]) { out += ",\"l\":"; w.esc(slot.last); }
+                out += ",\"s\":"; out += (int)slot.state;
+                if (slot.seen) { out += ",\"a\":"; out += (long)((nowMs - slot.seenMs) / 1000); }
+                if (slot.seen && slot.hasPos) {
+                    char b[48];
+                    snprintf(b, sizeof(b), ",\"lat\":%.5f,\"lon\":%.5f", slot.lat, slot.lon);
+                    out += b;
+                }
+                out += '}';
+            }
             out += ']';
         }
 

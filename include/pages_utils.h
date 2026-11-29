@@ -110,6 +110,7 @@ namespace PAGES_Utils {
     uint32_t    heardPackets();
     const PAGES_Core::Station* heardAt(uint8_t position);   // 0 = la mas reciente
     int         sendMessage(const char* to, const char* text, bool wantAck);   // encola un mensaje APRS; devuelve el ackId (0 sin ack) o -1 si ya estaba en cola
+    bool        goToCall(const char* call);                                    // GO TO a una estacion oida (COMPASS con ella de objetivo); false si no esta o no tiene posicion
     bool        iaqValue(float& index, const char** label);     // calidad del aire estimada (BME680); false si aun no hay
     uint8_t     screenPage();           // pagina de la ultima pantalla dibujada
     const char* screenTitle();
