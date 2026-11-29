@@ -79,6 +79,10 @@ namespace SA868 {
     static bool                 ok          = false;
     static volatile bool        txActive    = false;
     static volatile bool        resetDemod  = false;
+    static volatile bool        rxPause     = false;        // la tarea de recepcion no toca los demoduladores (cambio de modem)
+    static bool                 satData     = false;        // modo SAT con un satelite de 9600: audio plano y G3RUH (satFlat)
+    struct RawItem { uint16_t len; uint8_t d[AX25G3::MAX_FRAME]; };
+    static QueueHandle_t        rawQueue    = nullptr;      // tramas AX.25 enteras del modo SAT
     static AFSK::Demod          demod;
     static G3RUH::BaseRx        g3rx;
     static M17M::Rx             m17rx;
@@ -429,6 +433,12 @@ namespace SA868 {
     }
 
     static void onFrame(const uint8_t* frame, size_t len, void*) {
+        if (rawQueue && Config.operatingMode == MODE_SAT && len) {       // telemetria de satelites: la trama entera, aunque no sea APRS
+            static RawItem ri;                              // solo la tarea de recepcion llama aqui
+            ri.len = (uint16_t)(len > sizeof(ri.d) ? sizeof(ri.d) : len);
+            memcpy(ri.d, frame, ri.len);
+            xQueueSend(rawQueue, &ri, 0);
+        }
         RxItem item;
         if (AX25G3::frameToTnc2(frame, len, item.text, sizeof(item.text)) == 0) return;
         if (rxQueue) xQueueSend(rxQueue, &item, 0);         // cola llena: se pierde (el bucle principal va retrasado)
@@ -595,6 +605,7 @@ namespace SA868 {
             const esp_err_t rd = adc_continuous_read(adc, buf, sizeof(buf), &got, 100);
             if (rd == ESP_ERR_TIMEOUT) { lastYield = xTaskGetTickCount(); continue; }   // ha esperado: ya cedio
             if (rd != ESP_OK) { vTaskDelay(pdMS_TO_TICKS(10)); lastYield = xTaskGetTickCount(); continue; }
+            if (rxPause) { vTaskDelay(1); lastYield = xTaskGetTickCount(); continue; }
             if (resetDemod) { if (m17) m17rx.reset(); else if (dap) pocRx.reset(); else if (ais) aisRx.reset(); else if (mode96) g3rx.reset(); else demod.reset(); resetDemod = false; }
             const uint32_t nSamples = got / SOC_ADC_DIGI_RESULT_BYTES;
             static float tonePh = 0;
@@ -650,11 +661,7 @@ namespace SA868 {
         }
     }
 
-    static bool audioRxBegin() {
-        adc_continuous_handle_cfg_t hc = {};
-        hc.max_store_buf_size = 4096;
-        hc.conv_frame_size    = 256 * SOC_ADC_DIGI_RESULT_BYTES;
-        if (adc_continuous_new_handle(&hc, &adc) != ESP_OK) return false;
+    static bool adcConfig() {
         adc_digi_pattern_config_t pat = {};
         pat.atten     = ADC_ATTEN_DB_12;
         pat.channel   = SA868_AUDIO_ADC_CHANNEL;
@@ -666,7 +673,16 @@ namespace SA868 {
         cfg.sample_freq_hz = flat ? RX_FS_9600 : RX_FS;
         cfg.conv_mode      = ADC_CONV_SINGLE_UNIT_1;
         cfg.format         = ADC_DIGI_OUTPUT_FORMAT_TYPE2;
-        if (adc_continuous_config(adc, &cfg) != ESP_OK) return false;
+        return adc_continuous_config(adc, &cfg) == ESP_OK;
+    }
+
+    static bool audioRxBegin() {
+        adc_continuous_handle_cfg_t hc = {};
+        hc.max_store_buf_size = 4096;
+        hc.conv_frame_size    = 256 * SOC_ADC_DIGI_RESULT_BYTES;
+        if (adc_continuous_new_handle(&hc, &adc) != ESP_OK) return false;
+        if (!adcConfig()) return false;
+        if (Config.operatingMode == MODE_SAT) rawQueue = xQueueCreate(4, sizeof(RawItem));
         if (m17) {
             if (!m17rx.begin()) return false;
             m17rx.setCallbacks(onM17Lsf, onM17Packet, nullptr);
@@ -781,7 +797,7 @@ namespace SA868 {
     uint32_t framesOk()       { return m17 ? m17rx.packets : (mode96 ? g3rx.frames : demod.frames); }
     bool mode9600()           { return mode96; }
     bool modeM17()            { return m17; }
-    const char* modemName()   { return m17 ? "M17" : (dap ? "POCSAG" : ais ? "AIS" : (fmMode ? (Config.operatingMode == MODE_SAT ? "SAT FM" : "FM voice") : (cwMode ? (Config.sa868.cwMcw ? "CW (MCW)" : "CW (A1A)") : (mode96 ? "G3RUH 9600" : "AFSK 1200")))); }
+    const char* modemName()   { return m17 ? "M17" : (dap ? "POCSAG" : ais ? "AIS" : (fmMode ? (Config.operatingMode == MODE_SAT ? (satData ? "SAT 9600" : "SAT FM") : "FM voice") : (cwMode ? (Config.sa868.cwMcw ? "CW (MCW)" : "CW (A1A)") : (mode96 ? "G3RUH 9600" : "AFSK 1200")))); }
     bool modeFm()             { return fmMode; }
     bool modeDapnet()         { return dap; }
     long rxFreqHz()           { return curRx ? curRx : Config.sa868.rxFreqHz; }
@@ -1097,11 +1113,20 @@ namespace SA868 {
         curRx = rx; curTx = tx;
         bool good = true;
         // con el ESP32 al altavoz y el silenciador automatico, el del modulo va al minimo (SQL de la Rev2.1 = portadora)
-        const int moduleSql = (espAudio && Config.fm.squelchAuto) ? 1 : fmSquelch;
+        // SAT a 9600 (satFlat): silenciador abierto (el demodulador separa el ruido) y audio plano
+        const int moduleSql = satData ? 0 : (espAudio && Config.fm.squelchAuto) ? 1 : fmSquelch;
         if (fw == Firmware::OPENRTX) {
-            at1846Bandwidth(c.wide);
-            maskSet(0x58, 0x00F8, Config.sa868.filters ? 0x0000 : 0x00F8);
-            maskSet(0x44, 0x00F0, (uint16_t)((constrain(Config.sa868.volume, 1, 8) * 15 / 8) << 4));
+            if (satData) {
+                static const uint16_t dmr[][2] = { {0x3A, 0x00C2}, {0x33, 0x45F5}, {0x41, 0x4731}, {0x42, 0x1036}, {0x43, 0x00BB},
+                                                   {0x58, 0xBCFD}, {0x44, 0x06CC}, {0x40, 0x0031} };     // los de applyConfig() en 9600
+                for (auto& r : dmr) poke((uint8_t)r[0], r[1]);
+                reloadConfig();
+                at1846Bandwidth(true);
+            } else {
+                at1846Bandwidth(c.wide);
+                maskSet(0x58, 0x00F8, Config.sa868.filters ? 0x0000 : 0x00F8);
+                maskSet(0x44, 0x00F0, (uint16_t)((constrain(Config.sa868.volume, 1, 8) * 15 / 8) << 4));
+            }
             at1846Freq(rx);
             // CTCSS (registros de OpenRTX, AT1846S.h): 0x4A tono de emision en centesimas de Hz, 0x4D el de recepcion, 0x5B umbral
             maskSet(0x4E, 0x0600, 0x0000);
@@ -1123,13 +1148,13 @@ namespace SA868 {
             niceRfSub(c, true, rxs, sizeof(rxs));
             niceRfFreq(tx, ft, sizeof(ft));
             niceRfFreq(rx, fr, sizeof(fr));
-            snprintf(cmd, sizeof(cmd), "AT+DMOSETGROUP=%d,%s,%s,%s,%d,%s", c.wide ? 1 : 0, ft, fr, txs, moduleSql, rxs);
+            snprintf(cmd, sizeof(cmd), "AT+DMOSETGROUP=%d,%s,%s,%s,%d,%s", (c.wide || satData) ? 1 : 0, ft, fr, txs, moduleSql, rxs);
             good = commandOk(cmd, "+DMOSETGROUP:0", 800);
             if (!good) logger.log(logging::LoggerLevel::LOGGER_LEVEL_ERROR, "SA868", "%s rejected", cmd);
             char v[40];
             snprintf(v, sizeof(v), "AT+DMOSETVOLUME=%d", constrain(Config.sa868.volume, 1, 8));
             commandOk(v, "+DMOSETVOLUME:0");
-            const int f = Config.sa868.filters ? 0 : 1;
+            const int f = (Config.sa868.filters && !satData) ? 0 : 1;            // 9600: los tres filtros puenteados
             snprintf(v, sizeof(v), "AT+SETFILTER=%d,%d,%d", f, f, f);
             commandOk(v, "+DMOSETFILTER:0");
         }
@@ -1151,9 +1176,40 @@ namespace SA868 {
         niceRfSub(fmCh, true, rxs, sizeof(rxs));
         niceRfFreq(tx, ft, sizeof(ft));
         niceRfFreq(rx, fr, sizeof(fr));
-        const int moduleSql = (espAudio && Config.fm.squelchAuto) ? 1 : fmSquelch;
-        snprintf(cmd, sizeof(cmd), "AT+DMOSETGROUP=%d,%s,%s,%s,%d,%s", fmCh.wide ? 1 : 0, ft, fr, txs, moduleSql, rxs);
+        const int moduleSql = satData ? 0 : (espAudio && Config.fm.squelchAuto) ? 1 : fmSquelch;
+        snprintf(cmd, sizeof(cmd), "AT+DMOSETGROUP=%d,%s,%s,%s,%d,%s", (fmCh.wide || satData) ? 1 : 0, ft, fr, txs, moduleSql, rxs);
         return commandOk(cmd, "+DMOSETGROUP:0", 800);
+    }
+
+    // Modo SAT: cambia de modem sin reiniciar. Con la tarea de recepcion parada en su sitio (rxPause) y el ADC parado: frecuencia de
+    // muestreo (13,2 kHz AFSK / 48 kHz G3RUH), demodulador y, con el canal ya cargado, el audio del modulo (fmApply)
+    bool satFlat(bool on) {
+        if (!ok || !adc || Config.operatingMode != MODE_SAT) return false;
+        if (on == satData) return true;
+        rxPause = true;
+        vTaskDelay(pdMS_TO_TICKS(30));                      // que acabe el bloque que estuviera procesando
+        adc_continuous_stop(adc);
+        satData = on;
+        flat = on;
+        bool good = adcConfig();
+        if (on) good &= g3rx.begin(RX_FS_9600);
+        else    good &= demod.begin(RX_FS);
+        mode96 = on;
+        resetDemod = true;
+        good &= adc_continuous_start(adc) == ESP_OK;
+        rxPause = false;
+        if (fmLoaded) good &= fmApply(fmCh, fmSquelch);
+        logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "SA868", "SAT: %s%s", on ? "G3RUH 9600, flat audio" : "AFSK 1200, voice audio", good ? "" : " (ERROR)");
+        return good;
+    }
+    bool satFlatOn() { return satData; }
+
+    bool popRawFrame(uint8_t* out, size_t max, size_t& len) {
+        static RawItem ri;                                  // solo el bucle principal
+        if (!rawQueue || xQueueReceive(rawQueue, &ri, 0) != pdTRUE) return false;
+        len = ri.len > max ? max : ri.len;
+        memcpy(out, ri.d, len);
+        return true;
     }
 
     const FmCore::Channel& fmChannel() { return fmCh; }

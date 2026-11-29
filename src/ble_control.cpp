@@ -370,9 +370,7 @@ namespace {
         #ifdef HAS_SAT
             caps["satMax"] = (long)SAT_Utils::maxDataBytes();       // bytes del archivo de satelites que caben (ordenes "satdata"; la app filtra por grupos)
             caps["satFav"] = true;                                   // favoritos y categorias ("satfav", "satcat")
-            #ifndef HAS_SA868
-                caps["satfr"] = true;                                // tramas enteras recibidas del satelite (orden y evento "satfr")
-            #endif
+            caps["satfr"] = true;                                    // tramas enteras recibidas del satelite (orden y evento "satfr"; T-TWR: AX.25 de AFSK y 9600)
             #ifdef HAS_SA868
                 caps["satFm"] = true;                                // el VFO de FM sigue al satelite (FM / APRS AFSK, ruta sat.aprsPath)
             #endif

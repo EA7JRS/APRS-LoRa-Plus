@@ -37,6 +37,12 @@ namespace SA868 {
     bool     setFrequencies(long rxHz, long txHz);
     bool     transmit(const char* tnc2);    // bloquea mientras emite (TXDELAY + trama + cola)
     bool     popFrame(String& tnc2, int& rssi);
+    // Modo SAT: tramas AX.25 enteras tal como llegan (AFSK 1200 o G3RUH 9600), tambien las que no pasan a TNC2, para SATRX_Utils
+    // (orden satfr de la pantalla y la app). Solo se guardan en el modo SAT; caben 4 en la cola.
+    bool     popRawFrame(uint8_t* out, size_t max, size_t& len);
+    // Modo SAT: audio plano y demodulador G3RUH 9600 (true) o AFSK 1200 por el canal de voz (false), sin reiniciar (EA7JRS)
+    bool     satFlat(bool on);
+    bool     satFlatOn();
     bool     channelBusy();                 // silenciador abierto (Rev2.1) o datos AFSK en el aire
     int      rssi();                        // dBm (solo con el firmware de OpenRTX; 0 si no se sabe)
     float    audioLevel();                  // nivel de pico de la entrada de audio (0..1)

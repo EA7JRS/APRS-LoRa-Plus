@@ -84,7 +84,7 @@ namespace SATRX_Utils {
         uint32_t       rawN = 0;
         uint32_t       curNorad = 0;
 
-        void pushRaw(const uint8_t* d, size_t len, int rssi, float snr) {
+        void pushRaw(const uint8_t* d, size_t len, int rssi, float snr, int64_t hz) {
             if (!d || !len) return;
             const time_t t = time(nullptr);
             portENTER_CRITICAL(&mux);
@@ -92,7 +92,7 @@ namespace SATRX_Utils {
             r.n = ++rawN;
             r.utc = t > 1600000000 ? (uint32_t)t : 0;
             r.norad = curNorad;
-            r.hz = (uint32_t)(tunedHz > 0 ? tunedHz : 0);
+            r.hz = (uint32_t)(hz > 0 ? hz : 0);
             r.rssi = (int16_t)rssi;
             r.snr = (int8_t)constrain((int)lroundf(snr), -128, 127);
             r.kind = curKind;
@@ -209,8 +209,8 @@ namespace SATRX_Utils {
             if (r == 1 || r == 3) {                         // la trama entera, para decodificar la telemetria fuera
                 const uint8_t* fr = nullptr;
                 const size_t fl = LoRa_Utils::satRxLastFrame(fr);
-                pushRaw(fr, fl, rssi, 0);
-            } else pushRaw(buf, len, rssi, snr);
+                pushRaw(fr, fl, rssi, 0, tunedHz);
+            } else pushRaw(buf, len, rssi, snr, tunedHz);
             char line[LINE_LEN];
             if (r == 1) {                                   // trama AX.25 UI en TNC2
                 printable(buf, len, line, sizeof(line));
@@ -288,6 +288,12 @@ namespace SATRX_Utils {
         Kind k = K_NO;
         if (SatCore::aprsDigi(t) || strncmp(m, "afsk", 4) == 0) k = (t.baud == 0 || t.baud == 1200) ? K_AFSK : K_NO;
         else if ((strstr(m, "fm") && !strstr(m, "fsk")) || strcmp(m, "apt") == 0) k = K_FM;      // APT (NOAA, 137 MHz): se oye, no se decodifica
+        else if ((strstr(m, "fsk") || strstr(m, "msk")) && strncmp(m, "afsk", 4) != 0) {
+            // datos FSK / GFSK / GMSK: el modem G3RUH 9600 del SA868 (AX.25 aleatorizado); solo la bajada, en la banda del modulo
+            if (!dnOk)          { if (why) *why = "Down on other band"; return K_NO; }
+            if (t.baud != 9600) { if (why) *why = "Only 9600 G3RUH"; return K_NO; }
+            return K_FSK;
+        }
         if (k == K_NO) { if (why) *why = "Use an SDR / radio"; return K_NO; }
         if (!dnOk && why) *why = "Down on other band";
         return k;
@@ -345,7 +351,7 @@ namespace SATRX_Utils {
 
     #ifdef HAS_SA868
     bool active() { return FM_Utils::satOn(); }
-    Kind kind() { return FM_Utils::satOn() ? (FM_Utils::satAprs() ? K_AFSK : K_FM) : K_NONE; }
+    Kind kind() { return FM_Utils::satOn() ? (SA868::satFlatOn() ? K_FSK : FM_Utils::satAprs() ? K_AFSK : K_FM) : K_NONE; }
     uint8_t txIndex() { return FM_Utils::satOn() ? (uint8_t)FM_Utils::satTxIndex() : curTx; }
     #else
     bool active() { return running; }
@@ -412,13 +418,15 @@ namespace SATRX_Utils {
         const Kind k = classify(b->tx[txIdx], &why);
         if (k == K_NO)                    { setMsg(why[0] ? why : "Not receivable"); return false; }
         #ifdef HAS_SA868
-            // T-TWR: el VFO de FM sigue al satelite (Doppler, tono, PTT de voz y APRS por el satelite)
-            if (!FM_Utils::satStart(txIdx)) { setMsg(FM_Utils::notice()[0] ? FM_Utils::notice() : "Cannot tune"); return false; }
-            curT = b->tx[txIdx]; curKind = k; curTx = txIdx; curSat = SAT_Utils::selected();
+            // T-TWR: el VFO de FM sigue al satelite (Doppler, tono, PTT de voz y APRS por el satelite); con datos a 9600, el SA868 pasa
+            // antes a audio plano y G3RUH (satFlat), y el canal se carga ya asi
+            if (!SA868::satFlat(k == K_FSK) && k == K_FSK) { setMsg("9600 modem failed"); return false; }
+            if (!FM_Utils::satStart(txIdx)) { SA868::satFlat(false); setMsg(FM_Utils::notice()[0] ? FM_Utils::notice() : "Cannot tune"); return false; }
+            curT = b->tx[txIdx]; curKind = k; curTx = txIdx; curSat = SAT_Utils::selected(); curNorad = b->noradId;
             nominalHz = SatCore::txDownCenter(curT);
             nFrames = 0;
             running = true;
-            setMsg(why[0] ? why : (k == K_AFSK ? "APRS: listening" : "FM: listening"));
+            setMsg(why[0] ? why : (k == K_AFSK ? "APRS: listening" : k == K_FSK ? "9600: listening" : "FM: listening"));
             return true;
         #endif
         if (!radioMutex) radioMutex = xSemaphoreCreateMutex();
@@ -460,6 +468,7 @@ namespace SATRX_Utils {
             const bool was = running || FM_Utils::satOn();
             running = false;
             FM_Utils::satStop();
+            SA868::satFlat(false);
             curKind = K_NONE;
             if (was) setMsg("Stopped");
             return;
@@ -479,7 +488,12 @@ namespace SATRX_Utils {
     void loop() {
         if (!running) return;
         #ifdef HAS_SA868
-            if (!FM_Utils::satOn()) { running = false; curKind = K_NONE; }      // FM_Utils deja de seguirlo al elegir otro satelite o sintonizar a mano
+            if (!FM_Utils::satOn()) { running = false; curKind = K_NONE; SA868::satFlat(false); }   // FM_Utils deja de seguirlo al elegir otro satelite o sintonizar a mano
+            {
+                static uint8_t fr[RAW_MAX];                 // tramas AX.25 enteras (AFSK y 9600) para satfr
+                size_t fl = 0;
+                while (SA868::popRawFrame(fr, sizeof(fr), fl)) pushRaw(fr, fl, SA868::fmRssi(), 0, FM_Utils::satRxHz());
+            }
             return;
         #endif
         if (Config.operatingMode != MODE_SAT || SAT_Utils::selected() != curSat) { stop(); return; }

@@ -41,6 +41,19 @@ TONES = {
     (43678, 437500000): 1413,     # PO-101 (Diwata-2)
     (40931, 435880000): 885,      # IO-86 (LAPAN-A2)
 }
+# Transmisores que faltan en SatNOGS DB (o que no salen como activos) y que estan en uso segun AMSAT / ARISS; se anaden como
+# si vinieran de SatNOGS (los que ya esten con la misma bajada y modo no se repiten). Fuentes: ARISS, estado de las estaciones
+# de la ISS (24-11-2026: APRS de RS0ISS en 437,825 MHz, paquete FM a 1200 bps) y lista de satelites digipetidores de AMSAT
+# (19-11-2026: IO-86 en 145,825 MHz, 1k2 AFSK). Revisar de vez en cuando: si dejan de estar en uso, quitarlos.
+EXTRA_TX = {
+    25544: [dict(uplink_low=437825000, downlink_low=437825000, mode="AFSK", baud=1200, description="Mode U APRS (RS0ISS)")],
+    40931: [dict(uplink_low=145825000, downlink_low=145825000, mode="AFSK", baud=1200, description="Mode V APRS digipeater")],
+}
+# Satelites de radioaficionado que CelesTrak no tiene en su grupo "amateur" (lista de digipetidores de AMSAT, 19-11-2026)
+EXTRA_GROUPS = {
+    68796: ("amateur",),           # ARICA-2: 436,830 MHz 4k8 GMSK AX.25
+    40931: ("amateur",),           # IO-86 (LAPAN-A2): APRS en 145,825 MHz
+}
 VHF_LO, VHF_HI = 134_000_000, 174_000_000
 UHF_LO, UHF_HI = 400_000_000, 480_000_000
 MAX_TX_ALL = 6
@@ -156,12 +169,50 @@ def in_all_bands(hz):
     return VHF_LO <= hz <= VHF_HI or UHF_LO <= hz <= UHF_HI
 
 
-def transmitters_by_sat(data, all_bands=False):
-    """Lista de transmisores de SatNOGS -> {norad: (categoria, [linea T|...])}: solo activos, de 70 cm (o de 2 m / VHF y 70 cm / UHF
-    con all_bands) o con modo LoRa / LR-FHSS"""
+def with_extra(data):
+    """Los transmisores de SatNOGS con los de EXTRA_TX anadidos (activos, servicio de aficionado)"""
     if isinstance(data, dict):
         data = data.get("results", [])
+    data = list(data)
+    have = set()
+    for t in data:                                      # los activos (uno de EXTRA_TX que SatNOGS tenga inactivo se anade)
+        if isinstance(t, dict) and pick(t, "alive") is not False and str(pick(t, "status") or "active").lower() == "active":
+            have.add((num(pick(t, "norad_cat_id", "norad_id")), num(pick(t, "downlink_low")), str(pick(t, "mode") or "").upper()))
+    for norad, lst in EXTRA_TX.items():
+        for e in lst:
+            if (norad, e["downlink_low"], e["mode"].upper()) in have:
+                continue
+            d = dict(e, norad_cat_id=norad, status="active", alive=True, service="Amateur")
+            d.setdefault("uplink_high", d.get("uplink_low"))
+            d["downlink_high"] = d["downlink_low"]
+            data.append(d)
+    return data
+
+
+DATA_MODES = ("afsk", "fsk", "msk", "lora", "lrfhss", "bpsk")
+
+
+def tx_rank(t, dl, ul):
+    """Orden de los transmisores de un satelite (el tracker guarda 6 y el archivo de 70 cm 3 o 4), en 2 m o 70 cm y de aficionado:
+    primero los de datos (lo que reciben los trackers), luego los repetidores y demas con subida (FM de voz), luego los que solo
+    emiten (CW, SSTV...); despues los de aficionado de otras bandas y al final los de otros servicios"""
+    service = str(pick(t, "service") or "").lower()
+    mode = str(pick(t, "mode") or "").lower().replace(" ", "").replace("_", "")
+    ham_band = any(144_000_000 <= f <= 146_000_000 or 430_000_000 <= f <= 440_000_000 for f in (dl, ul) if f)
+    amateur = service in ("", "amateur")
+    if amateur and ham_band:
+        if any(k in mode for k in DATA_MODES):
+            return 0
+        return 1 if ul else 2
+    return 3 if amateur else 4
+
+
+def transmitters_by_sat(data, all_bands=False):
+    """Lista de transmisores de SatNOGS -> {norad: (categoria, [linea T|...])}: solo activos, de 70 cm (o de 2 m / VHF y 70 cm / UHF
+    con all_bands) o con modo LoRa / LR-FHSS; en cada satelite, por tx_rank (orden estable)"""
+    data = with_extra(data)
     res = {}
+    rank = {}                                           # norad -> [(rango, n, linea)]
     for t in data:
         if not isinstance(t, dict):
             continue
@@ -187,7 +238,7 @@ def transmitters_by_sat(data, all_bands=False):
         baud = num(pick(t, "baud"))
         inv = 1 if pick(t, "invert") else 0
         desc = str(pick(t, "description") or "").replace("|", "/").replace("\n", " ")[:25]
-        cat, lines = res.get(norad, ("V" if all_bands else "U", []))
+        cat, _ = res.get(norad, ("V" if all_bands else "U", []))
         if lora:
             cat = "L"
         elif all_bands and cat == "V" and (in_band(ul) or in_band(dl) or UHF_LO <= ul <= UHF_HI or UHF_LO <= dl <= UHF_HI):
@@ -196,9 +247,10 @@ def transmitters_by_sat(data, all_bands=False):
         line = "T|%d|%d|%d|%d|%s|%d|%d|%s" % (ul, uh, dl, dh, mode, baud, inv, desc)
         if tone:
             line += "|%d" % tone
-        lines.append(line)
-        res[norad] = (cat, lines)
-    return res
+        lst = rank.setdefault(norad, [])
+        lst.append((tx_rank(t, dl, ul), len(lst), line))
+        res[norad] = (cat, None)
+    return {n: (cat, [l for _, _, l in sorted(rank[n])]) for n, (cat, _) in res.items()}
 
 
 def build(tles, tx, geo, stamp):
@@ -321,7 +373,8 @@ def main():
         for n, v in tles.items():
             if any(k in v[0].upper() for k in LORA_NAMES) and n not in tx_all and a.all:
                 tx_all[n] = ("L", [])
-        missing = [n for n in set(tx) | set(tx_all) if n not in tles][:MAX_CATNR_FALLBACK]
+        wanted = set(EXTRA_TX) | set(EXTRA_GROUPS)
+        missing = sorted((n for n in set(tx) | set(tx_all) | wanted if n not in tles), key=lambda n: n not in wanted)[:MAX_CATNR_FALLBACK]
         for n in missing:
             if time.time() - START > TIME_BUDGET_S:
                 print("aviso: presupuesto de tiempo agotado; faltan TLE", file=sys.stderr)
@@ -331,6 +384,8 @@ def main():
             except RuntimeError:
                 pass
             time.sleep(0.4)
+    for n, gs in EXTRA_GROUPS.items():
+        groups.setdefault(n, set()).update(gs)
     # Inmarsat y demas geoestacionarios de la busqueda por nombre (periodo ~ 1 dia sideral): solo seguimiento
     geo = {n for n, c in (extra if a.tle is None else {}).items() if c == "G" and n in tles and is_geo_tle(tles[n][2])}
     if a.tle is not None:
