@@ -472,6 +472,8 @@ Submenú → **Listen CW (RF)**. El chip pasa a FSK de banda estrecha (4,8 kHz) 
 ### 21.6 Baliza CW autónoma
 WebUI → CW / Morse: **CW beacon every (min)** (0 = off) y **CW beacon text** con `{CALL}`, `{LOC}` (locator de 6 caracteres si hay fix) y `{VBAT}` (voltios). Por defecto `DE {CALL}/B {LOC} V{VBAT}` → `DE EA7JRS/B IM77AJ V4.1`. Con el intervalo > 0, en modo MORSE emite a los 10 s del arranque y luego cada intervalo. Submenú → **CW beacon: ON/OFF** para activarla o pararla. El botón aborta la emisión en curso. La placa no entra en sueño profundo entre balizas.
 
+**Rayas de potencia escalonada (5.5.3).** *Stepped-power dashes after the beacon text* (apagadas de serie; solo SX1262/SX1268): tras el texto, la baliza emite 2, 3 o 4 rayas de 1 s, cada una 10 dB por debajo de la anterior (nunca por debajo de −9 dBm), como las balizas del IBP. Quien la escucha sabe con qué margen llega según cuántas rayas distingue.
+
 **Pantalla CW BEACON (5.2.11).** En modo MORSE hay dos pantallas, que se alternan con pulsación corta: **MORSE** (manipulador, escucha y trainer) y **CW BEACON**, dedicada a la baliza como en WSPR y LR-FHSS. Muestra el indicativo, la velocidad (WPM), la potencia, la frecuencia del perfil CW Beacon con el intervalo, el texto de la baliza ya expandido (`{CALL}`, `{LOC}`, `{VBAT}`), el estado (`Beacon OFF`, cuenta atrás `Next TX mm:ss`, `Sent #n` o `Aborted` durante 8 s) y el número de balizas enviadas. Pulsación larga → **Beacon: ON/OFF**, **Send now** (emite ya, sin esperar), **Tune carrier** (portadora de 30 s para medir la frecuencia, capítulo 25), **Change mode** y **Back**. Durante la emisión se ve la pantalla «CW TX» con el texto y la barra de progreso; el botón la aborta. *Probado en placa.*
 
 ### 21.7 Trainer (método Koch)
@@ -489,7 +491,7 @@ Solo SX1262/SX1268 emiten (sin ellos se puede decodificar y oír el sidetone). T
 Baliza WSPR autónoma sincronizada por GPS. Se elige en **SELECT MODE → WSPR beacon** (solo SX1262/SX1268) y, como MORSE, no se guarda. Su única pantalla es **WSPR**. Ficha técnica en `WSPR.md`.
 
 ### 22.1 Qué emite
-Mensaje WSPR **tipo 1**: tu indicativo (sin SSID; máximo 6 caracteres, sin prefijos ni sufijos como `/P`), **locator de 4 caracteres** y potencia, codificado a 162 símbolos 4-FSK a 1,4648 baudios con 1,4648 Hz entre tonos. Dura 110,6 s y empieza 1 s después del minuto par. La hora la da el GPS (sin hora válida no se emite). El locator sale de la posición GPS en cada emisión (baliza «tracker»), o es el fijo que pongas en la WebUI.
+Por defecto, mensaje WSPR **tipo 1**: tu indicativo (sin SSID; máximo 6 caracteres), **locator de 4 caracteres** y potencia, codificado a 162 símbolos 4-FSK a 1,4648 baudios con 1,4648 Hz entre tonos. Dura 110,6 s y empieza 1 s después del minuto par. La hora la da el GPS (sin hora válida no se emite). El locator sale de la posición GPS en cada emisión (baliza «tracker»), o es el fijo que pongas en la WebUI.
 
 ### 22.2 Configuración (WebUI → CW / Morse → WSPR beacon)
 | Campo | Significado |
@@ -498,7 +500,9 @@ Mensaje WSPR **tipo 1**: tu indicativo (sin SSID; máximo 6 caracteres, sin pref
 | Frequency offset (Hz) | Corrección medida del oscilador (ver 22.4) |
 | Power | 0, 3, 7, 10, 13, 17 o 20 dBm: es la potencia del mensaje y de la radio (por defecto 10 dBm) |
 | Transmit | Una emisión cada 2, 4, 6, 10, 12, 20, 30 o 60 min; el desplazamiento dentro del ciclo depende del indicativo |
-| Fixed locator | 4 caracteres; vacío = el del GPS |
+| Fixed locator | 4 o 6 caracteres; vacío = el del GPS |
+| WSPR callsign *(5.5.3)* | Indicativo del mensaje si ha de ser distinto del de la baliza. Admite compuestos: prefijo de 1 a 3 caracteres (`EA8/EA7JRS`) o sufijo de una letra o cifra o de dos cifras (`EA7JRS/P`, `EA7JRS/12`). Sale como mensaje tipo 2 (sin locator) alternado con el tipo 3 |
+| 6-character locator *(5.5.3)* | Alterna el mensaje normal con un tipo 3 (hash del indicativo + locator de 6). Quien lo recibe solo ve el indicativo del tipo 3 si antes oyó el otro mensaje. Cada dato tarda el doble en salir. Detalle en `WSPR.md` |
 | Fine tone spacing | Cada símbolo en dos tramos (dos pasos vecinos del PLL de 0,954 Hz, un solo cambio a mitad del símbolo) para aproximar la separación de 1,4648 Hz. Activado por defecto |
 | Screen off while transmitting | Apaga la pantalla durante la emisión (menos consumo y calor junto al TCXO). Desactivado por defecto |
 | Drift compensation (0,1 Hz/min) | Rampa de frecuencia durante la emisión, centrada en la mitad (no cambia el centro calibrado). Positivo = la frecuencia sube. Para anular un drift de −4 Hz/min de WSJT-X: `+40`. 0 = desactivada (por defecto). Ver `WSPR_CALIBRACION.md` |
@@ -670,7 +674,7 @@ Todo lo nuevo de 5.2.11 y 5.2.12 es parte del firmware común y se compila para 
 
 **FT8 beacon / FT4 beacon / FST4W beacon.** Se eligen en SELECT MODE (solo SX1262/SX1268) y, como WSPR, no se guardan. Solo transmiten; su única pantalla es la de la baliza (cuenta atrás, hora UTC, satélites). Mensaje «CQ INDICATIVO LOCATOR» o texto libre de hasta 35 caracteres. Un indicativo compuesto o no estándar (`CQ EA8/EA7JRS`, `CQ EG7XYZAB`) sale como hace WSJT-X, sin locator; `/P` y `/R` conservan el locator. Un texto que no sea un mensaje FT8 ni quepa como texto libre (13 caracteres) no se emite («Msg not FT8»). La ranura sale de la hora GPS (FT8 15 s, FT4 7,5 s) y la emisión dura 12,64 s (FT8) o 5,04 s (FT4). La frecuencia es la de **dial**: el tono 0 sale 1500 Hz por encima. FT8 trae 432,174 MHz (lista de WSJT-X); **FT4 no tiene frecuencia por defecto y no emite hasta que se escribe una**. Elige siempre un canal que permita el plan IARU de tu región y la norma nacional: la WebUI avisa si el segmento es de balizas, repetidores o voz digital. La pantalla no se redibuja durante la emisión; el botón la aborta. **FST4W** envía el mensaje de 50 bits de WSPR (indicativo, locator de 4 caracteres y potencia; la potencia se redondea a 0, 3, 7, 10, 13, 17 o 20 dBm) en periodos de 120 s (emisión de 109 s) o 300 s (287 s, experimental), empezando 1 s después del comienzo del periodo. Tampoco tiene frecuencia por defecto. Configuración: WebUI → tarjeta «FT8 / FT4 / FST4W Beacon». Sin pruebas en placa.
 
-**LR-FHSS beacon.** Se activa con el interruptor de su tarjeta en la WebUI (apagado por defecto); entonces aparece en SELECT MODE. Ver `LRFHSS_BALIZA.md`. Experimental; el titular responde de la autorización que exijan las normas nacionales.
+**LR-FHSS beacon.** Se activa con el interruptor de su tarjeta en la WebUI (apagado por defecto); entonces aparece en SELECT MODE. Desde la 5.5.3 cada indicativo usa su propia secuencia de saltos, y se pueden elegir las copias de la cabecera (1 a 4) y la potencia escalonada (balizas sucesivas 10 dB más abajo, con la potencia real en el mensaje). Ver `LRFHSS_BALIZA.md`. Experimental; el titular responde de la autorización que exijan las normas nacionales.
 
 Estudio de cobertura de todos los modos: `ESTUDIO_COBERTURA.pdf`. D-Star/DPRS: previsto para 5.4.
 
@@ -911,3 +915,4 @@ Versión del tracker alineada con la app Android 5.5.3 y con APRS LoRa+ Display 
 - **T-TWR: satélites de datos a 9600.** En el modo SAT, *Listen* sobre un transmisor FSK / GFSK / GMSK de 9600 baudios de la banda del módulo pasa el SA868 a audio plano y al demodulador G3RUH sin reiniciar (en 70 cm CroCube, GRBBeta, KOSTKA, LASARsat, Marina…; en 2 m el APRS de KNACKSAT-2). Solo recepción.
 - **ISS en 437,825 MHz.** El archivo de satélites trae el APRS actual de la ISS (RS0ISS, AFSK 1200) y el digipetidor de IO-86; ARICA-2 e IO-86 salen en el grupo de aficionados.
 - **Batería.** Eco de pantalla y de GPS encendidos de serie en la configuración nueva o de fábrica, *modem sleep* de la WiFi con los servidores NMEA / KISS por TCP y NTP cada 6 h.
+- **Balizas.** LR-FHSS: secuencia de saltos por indicativo (cambia con los ajustes de serie; el receptor la lee de la cabecera), copias de la cabecera y potencia escalonada. WSPR: indicativos compuestos y locator de 6 caracteres (mensajes tipo 2 y 3; apartado 22.2). CW: rayas de potencia escalonada tras el texto (21.6). FT8 / FT4: el «CQ» de un indicativo no estándar sale legible y un texto que no es un mensaje FT8 ya no se emite («Msg not FT8»). Las opciones nuevas vienen apagadas. Comprobado en PC; **sin probar en el aire**.

@@ -2,7 +2,8 @@
 
 Versión del tracker alineada con la app Android 5.5.3 y con APRS LoRa+ Display 5.5.3 (la 5.5.2 del tracker no se publicó).
 Casi todo lo nuevo sirve a la **pantalla del tracker** de APRS LoRa+ Display (las pantallas Waveshare pequeñas dibujan las
-páginas del tracker con sus datos) y a la **telemetría de los satélites**.
+páginas del tracker con sus datos) y a la **telemetría de los satélites**; además, mejoras en las **balizas** (LR-FHSS, WSPR,
+CW y FT8 / FT4).
 
 ## Datos de las páginas para APRS LoRa+ Display
 
@@ -43,4 +44,32 @@ páginas del tracker con sus datos) y a la **telemetría de los satélites**.
   fábrica (en un tracker ya configurado se activan en la WebUI); *modem sleep* de la WiFi mientras están encendidos los
   servidores NMEA / KISS por TCP; NTP cada 6 h en vez de cada hora.
 
-Sin probar en las placas: el modo SAT a 9600 de la T-TWR (cambio de demodulador en marcha, audio plano con NiceRF y OpenRTX).
+## Balizas
+
+Todas las opciones nuevas vienen **apagadas de serie**, salvo las dos que se indican.
+
+- **LR-FHSS: secuencia de saltos por indicativo** (`lrfhss.hopSeq`, −1 de serie; **cambia el comportamiento**). Antes salía
+  siempre la secuencia de serie de RadioLib, la misma para todos, y dos balizas en la misma ranura se pisaban salto a salto.
+  Ahora cada indicativo usa la suya (384 con la anchura de 39 kHz; 512 desde 335,94 kHz). El receptor la lee de la cabecera:
+  la app no necesita cambios. Un valor de 0 a 511 la deja fija (314 = la de serie de RadioLib 8.0).
+- **LR-FHSS: copias de la cabecera** (`lrfhss.hdrCount`, 1 a 4, 3 de serie) y **potencia escalonada** (`lrfhss.powerSteps`):
+  balizas sucesivas a P, P − 10 y P − 20 dB según la hora UTC de la ranura, como las balizas del IBP; el mensaje anuncia la
+  potencia real de cada una. La rejilla de 25,4 kHz con menos de 722,66 kHz ya no da un error en cada ranura: el modo y la
+  WebUI lo avisan. Todo con `setLrFhssConfig()` de RadioLib 8.0. Guía: `docs/LRFHSS_BALIZA.md`.
+- **WSPR: mensajes tipo 2 y 3.** *WSPR callsign* admite indicativos compuestos (`EA8/EA7JRS`, `EA7JRS/P`, `EA7JRS/7`), que
+  salen como tipo 2 alternado con el tipo 3; *6-character locator* alterna el mensaje normal con un tipo 3 (hash de 15 bits
+  del indicativo + locator de 6). La alternancia depende de la hora UTC; el locator fijo admite 4 o 6 caracteres.
+  Comprobado símbolo a símbolo contra `wsprsim` de WSJT-X. Guía: `docs/WSPR.md`.
+- **Baliza CW: rayas de potencia escalonada** (`cw.beaconDashes`; SX1262 / SX1268): tras el texto, 2 a 4 rayas de 1 s, cada
+  una 10 dB por debajo de la anterior. Guía: `docs/CW_MORSE.md`.
+- **FT8 / FT4: «CQ» legible con indicativos no estándar** (**cambia el comportamiento**). `CQ EG7XYZAB` (indicativo de
+  evento, sin barra) salía como `CQ <...>`, que nadie puede leer; ahora sale como en WSJT-X (mensaje tipo 4, sin locator),
+  como ya hacían los compuestos (`CQ EA8/EA7JRS`). Un texto que no es un mensaje FT8 ni cabe como texto libre (13
+  caracteres) ya no se emite convertido en un mensaje sin sentido: el modo avisa «Msg not FT8».
+- Pruebas de PC nuevas en la CI: `tools/test_lrfhss.cpp`, `tools/test_wspr.cpp`, `tools/ft/test_ft_msg.cpp` y las rayas en
+  `tools/test_cw.cpp`.
+
+Sin probar en las placas: el modo SAT a 9600 de la T-TWR (cambio de demodulador en marcha, audio plano con NiceRF y OpenRTX),
+y **las mejoras de las balizas en el aire** (comprobadas en PC contra los codificadores de referencia y con el receptor de la
+app): la baliza LR-FHSS con 4 cabeceras y más de 16 saltos, los mensajes WSPR tipo 2 y 3 y el cambio de potencia entre las
+rayas de la baliza CW.

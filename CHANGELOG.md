@@ -1,16 +1,5 @@
 # Changelog
 
-## Sin publicar (rama `lrfhss-mejoras`)
-
-- **Baliza LR-FHSS: secuencia de saltos por indicativo** (`lrfhss.hopSeq`, −1 de serie): hasta ahora salía siempre la secuencia de serie de RadioLib, la misma para todos, y dos balizas en la misma ranura se pisaban salto a salto. Cada indicativo usa ahora una de las 384 secuencias de la anchura de 39 kHz (512 desde 335,94 kHz); el receptor la lee de la cabecera. Un valor de 0 a 511 la deja fija (314 = la de serie de RadioLib 8.0).
-- **Baliza LR-FHSS: copias de la cabecera** (`lrfhss.hdrCount`, 1 a 4, 3 de serie): con 4, el receptor tiene una oportunidad más de sincronizar, a cambio de ≈ 0,23 s en el aire.
-- **Baliza LR-FHSS: potencia escalonada** (`lrfhss.powerSteps`, apagada de serie), como las balizas del IBP: balizas sucesivas a la potencia configurada, −10 dB y −20 dB (mínimo −9 dBm); el mensaje anuncia la potencia real de cada una y el escalón depende solo de la hora UTC de la ranura. La pantalla del modo muestra la potencia de la baliza siguiente.
-- **Baliza LR-FHSS: rejilla ancha con anchura pequeña**: la rejilla de 25,4 kHz solo existe desde 722,66 kHz; con menos, RadioLib devolvía un error en cada ranura. Ahora el modo lo dice (`LRF: grid needs 722k`) y la WebUI lo avisa al elegirlo.
-- **WSPR: mensajes tipo 2 y 3** (rama `balizas-mejoras`). *WSPR callsign* admite indicativos compuestos (`EA8/EA7JRS`, `EA7JRS/P`), que salen como tipo 2 alternado con el tipo 3; *6-character locator* alterna el mensaje normal con un tipo 3 (hash del indicativo + locator de 6). Apagado de serie. El locator fijo puede tener 4 o 6 caracteres. Comprobado símbolo a símbolo contra `wsprsim` de WSJT-X (`tools/test_wspr.cpp`, en la CI). Detalle en `docs/WSPR.md`.
-- **Baliza CW: rayas de potencia escalonada** (`cw.beaconDashes`, apagadas de serie; SX1262/SX1268): tras el texto, 2 a 4 rayas de 1 s, cada una 10 dB por debajo de la anterior, como las balizas del IBP.
-- **FT8 / FT4: «CQ» con indicativo no estándar**: `CQ EG7XYZAB` (indicativo de evento, sin barra) salía como `CQ <...>`, que nadie puede leer; ahora sale como en WSJT-X (mensaje tipo 4, sin locator), igual que ya hacían los compuestos (`CQ EA8/EA7JRS`). Un texto que no es un mensaje FT8 ni cabe como texto libre ya no se emite convertido en un mensaje sin sentido: el modo avisa «Msg not FT8». Prueba en `tools/ft/test_ft_msg.cpp`, en la CI.
-- Las tres opciones de LR-FHSS usan `setLrFhssConfig()` de RadioLib 8.0 (con su equivalente de 7.8 en `radiolib_compat.h`). Pruebas en PC en `tools/test_lrfhss.cpp`, que ahora pasa también la CI.
-
 ## 5.5.3 — 2026-11-29
 
 Versión alineada con la app Android 5.5.3 y con APRS LoRa+ Display 5.5.3 (la 5.5.2 del tracker no se publicó).
@@ -21,6 +10,14 @@ Versión alineada con la app Android 5.5.3 y con APRS LoRa+ Display 5.5.3 (la 5.
 - **Datos de las páginas para APRS LoRa+ Display** (orden `view` y `sub` `view`, `caps.view` = 1; `docs/BLE_CONTROL.md`, «Datos de las páginas»): lo que necesita una pantalla externa para dibujar ella las páginas del tracker y que no salía en otros eventos (baliza, última estación, zona horaria, rumbo fundido y destino de la brújula, altímetro y su perfil, pronóstico, y el rotor: estado, fuente, objetivo y posición). Sin hora del tracker salvo que sea buena (GPS / NTP): la pantalla lleva su reloj.
 - **Batería**: eco de pantalla (`display.ecoMode`) y de GPS (`gpsEcoMode`) encendidos de serie en la configuración nueva o de fábrica, *modem sleep* de la WiFi con los servidores NMEA / KISS por TCP, y NTP cada 6 h en vez de cada hora.
 - **Grupo para la pantalla GM de APRS LoRa+ Display**: `view` lleva la vigilancia de grupo (miembros, estado, cuándo se oyeron, posición, límites) y la orden nueva `goto` hace GO TO a una estación oida desde fuera.
+- **Baliza LR-FHSS: secuencia de saltos por indicativo** (`lrfhss.hopSeq`, −1 de serie): hasta ahora salía siempre la secuencia de serie de RadioLib, la misma para todos, y dos balizas en la misma ranura se pisaban salto a salto. Cada indicativo usa ahora una de las 384 secuencias de la anchura de 39 kHz (512 desde 335,94 kHz); el receptor la lee de la cabecera. Un valor de 0 a 511 la deja fija (314 = la de serie de RadioLib 8.0).
+- **Baliza LR-FHSS: copias de la cabecera** (`lrfhss.hdrCount`, 1 a 4, 3 de serie): con 4, el receptor tiene una oportunidad más de sincronizar, a cambio de ≈ 0,23 s en el aire.
+- **Baliza LR-FHSS: potencia escalonada** (`lrfhss.powerSteps`, apagada de serie), como las balizas del IBP: balizas sucesivas a la potencia configurada, −10 dB y −20 dB (mínimo −9 dBm); el mensaje anuncia la potencia real de cada una y el escalón depende solo de la hora UTC de la ranura. La pantalla del modo muestra la potencia de la baliza siguiente.
+- **Baliza LR-FHSS: rejilla ancha con anchura pequeña**: la rejilla de 25,4 kHz solo existe desde 722,66 kHz; con menos, RadioLib devolvía un error en cada ranura. Ahora el modo lo dice (`LRF: grid needs 722k`) y la WebUI lo avisa al elegirlo.
+- **WSPR: mensajes tipo 2 y 3**. *WSPR callsign* admite indicativos compuestos (`EA8/EA7JRS`, `EA7JRS/P`), que salen como tipo 2 alternado con el tipo 3; *6-character locator* alterna el mensaje normal con un tipo 3 (hash del indicativo + locator de 6). Apagado de serie. El locator fijo puede tener 4 o 6 caracteres. Comprobado símbolo a símbolo contra `wsprsim` de WSJT-X (`tools/test_wspr.cpp`, en la CI). Detalle en `docs/WSPR.md`.
+- **Baliza CW: rayas de potencia escalonada** (`cw.beaconDashes`, apagadas de serie; SX1262/SX1268): tras el texto, 2 a 4 rayas de 1 s, cada una 10 dB por debajo de la anterior, como las balizas del IBP.
+- **FT8 / FT4: «CQ» con indicativo no estándar**: `CQ EG7XYZAB` (indicativo de evento, sin barra) salía como `CQ <...>`, que nadie puede leer; ahora sale como en WSJT-X (mensaje tipo 4, sin locator), igual que ya hacían los compuestos (`CQ EA8/EA7JRS`). Un texto que no es un mensaje FT8 ni cabe como texto libre ya no se emite convertido en un mensaje sin sentido: el modo avisa «Msg not FT8». Prueba en `tools/ft/test_ft_msg.cpp`, en la CI.
+- Las tres opciones de LR-FHSS usan `setLrFhssConfig()` de RadioLib 8.0 (con su equivalente de 7.8 en `radiolib_compat.h`). Pruebas en PC en `tools/test_lrfhss.cpp`, que ahora pasa también la CI.
 
 ## 5.5.1 — 2026-11-27
 
