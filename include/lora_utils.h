@@ -70,7 +70,9 @@ namespace LoRa_Utils {
     void wsprTone(uint32_t frf);                  // cambia la palabra PLL sin reiniciar la portadora
     void wsprEnd();                               // apaga la portadora y rearma la recepcion
     bool lrfhssAvailable();                       // true si el chip emite LR-FHSS (SX1262/SX1268)
-    int  lrfhssSend(const uint8_t* data, size_t len);   // emite una trama LR-FHSS con la configuracion de la baliza (bloquea unos segundos) y restaura el modem LoRa; codigo de estado de RadioLib
+    // Emite una trama LR-FHSS con la configuracion de la baliza (bloquea unos segundos) y restaura el modem LoRa; codigo de estado de RadioLib.
+    // powerDbm: potencia de esta baliza (la escalonada); hdrCount: copias de la cabecera (1 a 4); hopSeq: secuencia de saltos
+    int  lrfhssSend(const uint8_t* data, size_t len, int powerDbm, uint8_t hdrCount, uint16_t hopSeq);
     // ---- Modo SSDV: imagenes JPEG en paquetes SSDV (UKHAS) con el SSDVClient de RadioLib. LoRa sin RS o FSK con RS ----
     bool ssdvAvailable();                         // true si el chip puede (cualquier radio LoRa; la variante FSK necesita fskAvailable())
     PhysicalLayer* ssdvPhy();                     // puntero al objeto de radio como PhysicalLayer, para construir el SSDVClient

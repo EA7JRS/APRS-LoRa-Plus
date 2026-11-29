@@ -370,6 +370,7 @@ namespace {
     uint16_t        lrfhssTxCount = 0;           // balizas LR-FHSS enviadas
     uint32_t        lrfhssNextAt = 0;            // millis() de la proxima baliza LR-FHSS prevista (0 = desconocido)
     uint32_t        lrfhssBlockUntil = 0;        // no volver a emitir antes de este millis() (evita repetir la misma ranura)
+    int             lrfhssNextDbm = 127;         // potencia de la proxima baliza LR-FHSS (la escalonada); 127 = aun sin calcular
     uint32_t        lrfhssStatusUntil = 0;       // millis() hasta el que se muestra lrfhssStatus (0 = permanente mientras dure la causa)
     char            lrfhssStatus[22] = "";
     Item            cwItems[CW_MESSAGE_COUNT + 8];
@@ -5221,7 +5222,7 @@ namespace PAGES_Utils {
         char call[11], grid[9] = "------";
         lrfhssCall(call);
         lrfhssGrid(grid);
-        row(0, "%s %s %ddBm", call, grid, Config.lrfhss.powerDbm);
+        row(0, "%s %s %ddBm", call, grid, (lrfhssOn && lrfhssNextDbm != 127) ? lrfhssNextDbm : Config.lrfhss.powerDbm);   // con potencia escalonada, la de la proxima baliza
         row(1, "%.3fMHz BW%.1fk", Config.lrfhss.freqHz / 1e6, LRFHSS::bwKHz((uint8_t)Config.lrfhss.bwIdx));
         uint32_t msDay = 0xFFFFFFFFUL;
         if (wsprMsOfDay(msDay)) { uint32_t s = msDay / 1000UL; row(2, "UTC %02u:%02u:%02u  %uSAT", (unsigned)(s / 3600), (unsigned)(s / 60 % 60), (unsigned)(s % 60), (unsigned)gps.satellites.value()); }
@@ -5575,6 +5576,7 @@ namespace PAGES_Utils {
         if (!LoRa_Utils::lrfhssAvailable()) { lrfhssSet("LRF: SX126x only", 0); lrfhssNextAt = 0; return; }
         const int fc = LRFHSS::freqCheck((uint32_t)Config.lrfhss.freqHz, (uint8_t)Config.lrfhss.bwIdx);
         if (fc < 0) { lrfhssSet(LRFHSS::freqCheckText(fc), 0); lrfhssNextAt = 0; return; }     // frecuencia no permitida: no se emite
+        if (LRFHSS::hopSeqCount((uint8_t)Config.lrfhss.bwIdx, Config.lrfhss.narrowGrid) == 0) { lrfhssSet("LRF: grid needs 722k", 0); lrfhssNextAt = 0; return; }   // la rejilla ancha no existe con esa anchura: RadioLib no emitiria
         uint32_t msDay;
         if (!wsprMsOfDay(msDay)) { lrfhssNextAt = 0; return; }
         char call[11], grid[9];
@@ -5586,14 +5588,19 @@ namespace PAGES_Utils {
         const uint16_t interval = lrfhssInterval();
         const uint32_t until = LRFHSS::msUntilBeacon(msDay, interval, LRFHSS::slotOffset(call, interval));
         lrfhssNextAt = millis() + until;
+        // Potencia escalonada: la de la ranura que viene, segun su hora UTC. El mensaje anuncia la potencia real de cada baliza
+        const int dbm = LRFHSS::stepPowerDbm(Config.lrfhss.powerDbm, (uint8_t)constrain(Config.lrfhss.powerSteps, 1, 3), (msDay + until) % 86400000UL, interval);
+        lrfhssNextDbm = dbm;
         if (until > 1500UL || (int32_t)(lrfhssBlockUntil - millis()) > 0) return;
+        const uint8_t  hdrs   = (uint8_t)constrain(Config.lrfhss.hdrCount, 1, 4);
+        const uint16_t hopSeq = LRFHSS::hopSeqPick(Config.lrfhss.hopSeq, call, (uint8_t)Config.lrfhss.bwIdx, Config.lrfhss.narrowGrid);
         char msg[40];
-        const size_t n = LRFHSS::beaconEncode(call, grid, Config.lrfhss.powerDbm, msg, sizeof(msg));
+        const size_t n = LRFHSS::beaconEncode(call, grid, dbm, msg, sizeof(msg));
         if (n == 0) { lrfhssSet("LRF: bad message", 0); lrfhssBlockUntil = millis() + 60000UL; return; }
         if (until > 0) delay(until);                                               // hasta el segundo 114
         displayToggle(true);
-        logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "LR-FHSS", "Tx %s on %d Hz BW %.1f kHz CR %s %ddBm", msg, Config.lrfhss.freqHz, LRFHSS::bwKHz((uint8_t)Config.lrfhss.bwIdx), LRFHSS::crName((uint8_t)Config.lrfhss.crIdx), Config.lrfhss.powerDbm);
-        const int state = LoRa_Utils::lrfhssSend((const uint8_t*)msg, n);
+        logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "LR-FHSS", "Tx %s on %d Hz BW %.1f kHz CR %s %ddBm hdr %u hop %u", msg, Config.lrfhss.freqHz, LRFHSS::bwKHz((uint8_t)Config.lrfhss.bwIdx), LRFHSS::crName((uint8_t)Config.lrfhss.crIdx), dbm, (unsigned)hdrs, (unsigned)hopSeq);
+        const int state = LoRa_Utils::lrfhssSend((const uint8_t*)msg, n, dbm, hdrs, hopSeq);
         lrfhssBlockUntil = millis() + 20000UL;
         if (state == 0) {                                                          // RADIOLIB_ERR_NONE
             lrfhssTxCount++;

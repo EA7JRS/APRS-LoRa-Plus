@@ -27,10 +27,10 @@ namespace LRFHSS {
     float bwKHz(uint8_t i) { return BW_KHZ[i < BW_COUNT ? i : 0]; }
     const char* crName(uint8_t i) { static const char* const n[CR_COUNT] = { "5/6", "2/3", "1/2", "1/3" }; return n[i < CR_COUNT ? i : 3]; }
 
-    uint32_t airtimeMs(size_t len, uint8_t crIdx) {
-        // Estimacion: cabeceras de 233,5 ms repetidas 3 veces (CR 1/3) o 2 veces (resto); fragmentos de 48 bits a 488,28 baudios (~102,4 ms)
+    uint32_t airtimeMs(size_t len, uint8_t crIdx, uint8_t hdrCount) {
+        // Estimacion: cabeceras de 233,5 ms (las que se emitan, 1 a 4); fragmentos de 48 bits a 488,28 baudios (~102,4 ms)
         static const float rate[CR_COUNT] = { 5.0f / 6.0f, 2.0f / 3.0f, 0.5f, 1.0f / 3.0f };
-        const uint8_t hdr = (crIdx == 3) ? 3 : 2;
+        const uint8_t hdr = hdrCount < 1 ? 1 : (hdrCount > 4 ? 4 : hdrCount);
         const float codedBits = ((float)len * 8.0f + 16.0f + 6.0f) / rate[crIdx < CR_COUNT ? crIdx : 3];
         const uint32_t frags = (uint32_t)ceilf(codedBits / 48.0f);
         return (uint32_t)(hdr * 233.5f + frags * 102.4f);
@@ -44,6 +44,40 @@ namespace LRFHSS {
         if (hi > 432000000LL && lo < 432500000LL) return -2;
         if (hi > 435000000LL && lo < 438000000LL) return -3;
         return bw > 125.0f ? 1 : 0;
+    }
+
+    uint16_t hopSeqCount(uint8_t bwIdx, bool narrowGrid) {
+        // Canales de cada anchura y canales por rejilla (8 con 3,9 kHz, 52 con 25,4 kHz): los mismos numeros que RadioLib / Semtech
+        static const uint16_t chan[BW_COUNT] = { 80, 176, 280, 376, 688, 792, 1480, 1584, 3120, 3224 };
+        if (bwIdx >= BW_COUNT) return 0;
+        switch (chan[bwIdx] / (narrowGrid ? 8 : 52)) {
+            case 10: case 22: case 28: case 30: case 35: case 47: case 60: case 62: return 384;
+            case 86: case 99: case 185: case 198: case 390: case 403:              return 512;
+            default: return 0;
+        }
+    }
+
+    uint16_t hopSeqFor(const char* call, uint8_t bwIdx, bool narrowGrid) {
+        const uint16_t n = hopSeqCount(bwIdx, narrowGrid);
+        if (n == 0) return 0;
+        uint32_t h = 2166136261UL;                                  // FNV-1a: reparte bien indicativos que solo cambian en una letra
+        for (const char* p = call; p && *p; p++) { h ^= (uint8_t)*p; h *= 16777619UL; }
+        return (uint16_t)((h ^ (h >> 16)) % n);
+    }
+
+    uint16_t hopSeqPick(int cfg, const char* call, uint8_t bwIdx, bool narrowGrid) {
+        const uint16_t n = hopSeqCount(bwIdx, narrowGrid);
+        if (n == 0) return 0;
+        return cfg < 0 ? hopSeqFor(call, bwIdx, narrowGrid) : (uint16_t)((uint32_t)cfg % n);
+    }
+
+    int stepPowerDbm(int baseDbm, uint8_t steps, uint32_t slotMsOfDay, uint16_t intervalMin) {
+        if (steps <= 1) return baseDbm;
+        if (steps > POWER_STEPS_MAX) steps = POWER_STEPS_MAX;
+        if (intervalMin < 2) intervalMin = 2;
+        const uint32_t cycle = (slotMsOfDay % 86400000UL) / ((uint32_t)intervalMin * 60000UL);
+        int p = baseDbm - POWER_STEP_DB * (int)(cycle % steps);
+        return p < POWER_MIN_DBM ? POWER_MIN_DBM : p;
     }
 
     const char* freqCheckText(int code) {

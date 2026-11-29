@@ -77,7 +77,7 @@ namespace LoRa_Utils {
     void wsprTone(uint32_t)         {}
     void wsprEnd()                  {}
     bool lrfhssAvailable()          { return false; }
-    int  lrfhssSend(const uint8_t*, size_t) { return -1; }
+    int  lrfhssSend(const uint8_t*, size_t, int, uint8_t, uint16_t) { return -1; }
     bool cwRxBegin()                { return SA868::cwRxBegin(); }
     float cwRxLevel()               { return SA868::cwRxLevel(); }
     void cwRxEnd()                  { SA868::cwRxEnd(); }

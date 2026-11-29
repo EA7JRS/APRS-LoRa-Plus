@@ -1,6 +1,6 @@
 # Modo LR-FHSS (baliza de propagación)
 
-*LoRa APRS Tracker V5.2.11 — Manuel - EA7JRS*
+*APRS LoRa+ tracker — Manuel - EA7JRS*
 
 Modo de transmisión **propio, independiente del WSPR** y **desactivado por defecto**: no depende de la baliza WSPR ni se emite a la vez. Es una baliza de propagación por **LR-FHSS** (*Long Range – Frequency Hopping Spread Spectrum*) en una frecuencia propia de 70 cm. **El tracker solo transmite**; la **app Android** la recibe (ver «Recepción»).
 
@@ -26,7 +26,10 @@ Modo de transmisión **propio, independiente del WSPR** y **desactivado por defe
 | Transmit | Una baliza cada 2, 4, 6, 8, 10, 12, 20, 30 o 60 min |
 | Fixed locator | 4, 6 u 8 caracteres; vacío = el de la posición GPS. Si es más largo que la precisión elegida se recorta; si es más corto se emite tal cual |
 | Locator precision | 4, 6 (por defecto) u 8 caracteres |
-| Narrow hopping grid | Rejilla de saltos de 3,9 kHz (activada) o 25,4 kHz |
+| Narrow hopping grid | Rejilla de saltos de 3,9 kHz (activada) o 25,4 kHz. La de 25,4 kHz solo existe con 722,66 kHz o más: con una anchura menor el tracker no emite y lo avisa (`LRF: grid needs 722k`) |
+| Header copies | Copias de la cabecera, 1 a 4 (por defecto **3**). Cada copia añade ≈ 0,23 s y da al receptor otra oportunidad de sincronizar |
+| Hop sequence | Secuencia de saltos. **−1 (por defecto) = repartida por el indicativo**; 0…383 (o 0…511 desde 335,94 kHz) = fija |
+| Stepped power | Potencia escalonada: *Fixed power* (por defecto), 2 escalones (P, P − 10 dB) o 3 (P, P − 10, P − 20 dB) |
 
 **Precisión del locator** (a unos 37° N; tiempo en el aire estimado con CR 1/3):
 
@@ -63,6 +66,12 @@ Se emite pero se avisa (`LRF: BW>125kHz!`) si el ancho supera **125 kHz**. Estos
 - Anexo I, 3.4: en 433,050–434,790 MHz (ICM) el aficionado debe aceptar la interferencia de esas aplicaciones.
 
 **Conclusión práctica:** con el ancho por defecto (39,06 kHz, ≤ 125 kHz) y 434,000 MHz, la emisión queda dentro de lo que el plan IARU R1 prevé para datos tipo LoRa. Con 137 kHz o más supera esa nota y puede requerir autorización especial.
+
+## 4 bis. Secuencia de saltos, cabeceras y potencia escalonada (RadioLib 8.0)
+
+- **Secuencia de saltos por indicativo.** RadioLib emite por defecto siempre la misma secuencia, así que dos balizas que coincidieran en la ranura pisarían todos sus saltos. Ahora cada indicativo usa la suya (una de las 384 que admite la anchura de 39 kHz; 512 desde 335,94 kHz). El receptor no necesita saberla: va escrita en la cabecera. Para volver a la de serie de RadioLib, *Hop sequence* = `314`.
+- **Copias de la cabecera.** La cabecera es lo único que el receptor tiene que encontrar «a ciegas»; con 4 copias en vez de 3 hay una oportunidad más, a cambio de ≈ 0,23 s de emisión.
+- **Potencia escalonada**, como las balizas del IBP: las balizas sucesivas salen a la potencia configurada, 10 dB menos y 20 dB menos (nunca por debajo de −9 dBm), y **cada mensaje anuncia la potencia real con la que salió**. Quien las recibe ve con qué margen llega el enlace: si solo entra la de 22 dBm, va justo; si entra también la de 2 dBm, sobran 20 dB. El escalón depende solo de la hora UTC de la ranura (ciclo del día = hora ÷ intervalo), no de cuándo se encendió el equipo, y con cualquier intervalo el ciclo cierra a medianoche. La pantalla del modo muestra la potencia de la baliza siguiente.
 
 ## 5. Limitaciones
 

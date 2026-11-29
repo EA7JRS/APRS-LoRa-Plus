@@ -1269,7 +1269,7 @@ namespace LoRa_Utils {
         operationDone = true;
     }
 
-    // ---- Baliza LR-FHSS: emision LR-FHSS solo transmision (SX1262/SX1268). RadioLib 7.8: beginLRFHSS(bw, cr, narrowGrid) y transmit() bloqueante ----
+    // ---- Baliza LR-FHSS: emision LR-FHSS solo transmision (SX1262/SX1268). RadioLib 8.0: beginLRFHSS(cfg), setLrFhssConfig() (cabeceras y secuencia de saltos) y transmit() bloqueante ----
     bool lrfhssAvailable() {
         #ifdef MINIMAL_MODES
             return false;
@@ -1294,17 +1294,20 @@ namespace LoRa_Utils {
     #endif
 
     // Emite una trama LR-FHSS y restaura el modem LoRa del perfil. Devuelve el codigo de estado de RadioLib
-    int lrfhssSend(const uint8_t* data, size_t len) {
+    int lrfhssSend(const uint8_t* data, size_t len, int powerDbm, uint8_t hdrCount, uint16_t hopSeq) {
         #if defined(HAS_SX1262) || defined(HAS_SX1268)
             if (len == 0 || len > LRFHSS::MAX_PAYLOAD) return RADIOLIB_ERR_PACKET_TOO_LONG;
             radio.standby();
             // SX1262 / SX1268::beginLRFHSS empieza por la frecuencia (y tapa la version de 3 argumentos de la clase base): llamada
             // con (ancho, tasa, rejilla) el ancho entraba como frecuencia = 0 MHz y devolvia -12 (frecuencia no valida)
             const float lrfMHz = (float)((double)(Config.lrfhss.freqHz + ppmCorrectionHz(Config.lrfhss.freqHz)) / 1e6);     // sin afinado de PLL
-            int state = RLCompat::beginLrFhss(radio, lrfMHz, LRFHSS_BW[constrain(Config.lrfhss.bwIdx, 0, 9)], LRFHSS_CR[constrain(Config.lrfhss.crIdx, 0, 3)], Config.lrfhss.narrowGrid, 10, BOARD_TCXO_V);
+            const uint8_t lrfBw = LRFHSS_BW[constrain(Config.lrfhss.bwIdx, 0, 9)], lrfCr = LRFHSS_CR[constrain(Config.lrfhss.crIdx, 0, 3)];
+            int state = RLCompat::beginLrFhss(radio, lrfMHz, lrfBw, lrfCr, Config.lrfhss.narrowGrid, 10, BOARD_TCXO_V);
+            // beginLRFHSS deja 3 cabeceras y la secuencia de saltos de serie de RadioLib (la misma para todos): aqui van las de la baliza
+            if (state == RADIOLIB_ERR_NONE) state = RLCompat::setLrFhssConfig(radio, lrfBw, lrfCr, Config.lrfhss.narrowGrid, (uint8_t)constrain((int)hdrCount, 1, 4), hopSeq);
             if (state == RADIOLIB_ERR_NONE) {
                 applyBoardRadioSettings();
-                setPower(Config.lrfhss.powerDbm);
+                setPower(constrain(powerDbm, -9, 22));
                 #if defined(TTGO_T_BEAM_1W)
                     digitalWrite(RADIO_RXEN, LOW);
                 #endif
@@ -1321,7 +1324,7 @@ namespace LoRa_Utils {
             operationDone = true;
             return state;
         #else
-            (void)data; (void)len;
+            (void)data; (void)len; (void)powerDbm; (void)hdrCount; (void)hopSeq;
             return -1;
         #endif
     }

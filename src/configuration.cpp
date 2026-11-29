@@ -526,6 +526,9 @@ namespace {
         FC(LRFHSSConfig, intervalMin, FF_KEEP, 0, 2, 60),
         FS(LRFHSSConfig, locator,     0, ""),
         FB(LRFHSSConfig, locatorLen,  FF_KEEP, 0),                                  // 4, 6 u 8: se comprueba al leer
+        FC(LRFHSSConfig, hdrCount,    FF_KEEP, 0, 1, 4),
+        FC(LRFHSSConfig, hopSeq,      FF_KEEP, 0, -1, 511),
+        FC(LRFHSSConfig, powerSteps,  FF_KEEP, 0, 1, 3),
     };
     #ifndef NO_IMAGE_MODES
     const Field kSsdvFields[] = {                                                  // los valores que faltan parten de setSsdvDefaults()
@@ -1368,6 +1371,9 @@ void Configuration::setLrfhssDefaults() {
     lrfhss.intervalMin = 10;
     lrfhss.locator     = "";
     lrfhss.locatorLen  = 6;
+    lrfhss.hdrCount    = 3;                     // las 3 cabeceras de LoRaWAN con CR 1/3
+    lrfhss.hopSeq      = -1;                    // secuencia de saltos repartida por el indicativo
+    lrfhss.powerSteps  = 1;                     // potencia fija
 }
 
 #ifndef NO_IMAGE_MODES

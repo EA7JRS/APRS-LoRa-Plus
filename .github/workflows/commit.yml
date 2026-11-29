@@ -73,6 +73,11 @@ jobs:
                   g++ -std=c++17 -O2 -Iinclude tools/test_sat_core.cpp src/sat_core.cpp src/sgp4/SGP4.cpp -o /tmp/test_sat_core
                   /tmp/test_sat_core
 
+            - name: Baliza LR-FHSS (mensaje, ranuras, secuencia de saltos, potencia escalonada)
+              run: |
+                  g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_lrfhss.cpp src/lrfhss.cpp -o /tmp/test_lrfhss
+                  /tmp/test_lrfhss
+
             - name: Tendencia de la presion de internet
               run: |
                   g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_press_trend.cpp -o /tmp/test_press_trend

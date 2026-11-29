@@ -121,6 +121,17 @@ namespace RLCompat {
 #endif
     }
 
+    // LR-FHSS: copias de la cabecera (1 a 4) y secuencia de saltos. En 7.8.x la rejilla solo se fija en beginLRFHSS()
+    template <class T>
+    inline int16_t setLrFhssConfig(T& r, uint8_t bw, uint8_t cr, bool narrowGrid, uint8_t hdrCount, uint16_t hopSeqId) {
+#if RLCOMPAT_V8
+        return r.setLrFhssConfig(bw, cr, narrowGrid, hdrCount, hopSeqId);
+#else
+        (void)narrowGrid;
+        return r.setLrFhssConfig(bw, cr, hdrCount, hopSeqId);
+#endif
+    }
+
     // Frecuencia: en 8.0.0 setFrequency() toma uint32_t en Hz; en 7.x era float en MHz
     template <class T> inline int16_t setFreqMHz(T& r, float mhz) {
 #if RLCOMPAT_V8
