@@ -54,7 +54,7 @@ namespace SATRX_Utils {
     void        cwLine(char* out, size_t n);       // texto CW en curso (ultimos caracteres)
     uint32_t    eventSeq();                        // cambia con cada linea nueva (para el evento BLE)
 
-    // Tramas enteras (5.5.1): las ultimas RAW_N, en bruto, para que la pantalla o la app decodifiquen la telemetria. AX.25 sin FCS
+    // Tramas enteras (5.5.3): las ultimas RAW_N, en bruto, para que la pantalla o la app decodifiquen la telemetria. AX.25 sin FCS
     // (FSK / G3RUH) o el paquete LoRa. n crece con cada una (1, 2, 3...; 0 = ninguna).
     constexpr int    RAW_N   = 12;
     constexpr size_t RAW_MAX = 330;

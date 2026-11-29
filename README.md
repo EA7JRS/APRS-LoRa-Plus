@@ -31,6 +31,10 @@ El transponder AIS **MAPRS** (LilyGO T3, 433 MHz) es una variante del propio tra
 
 | Área | Qué aporta |
 |---|---|
+| **Páginas para APRS LoRa+ Display** *(5.5.3)* | Orden BLE `view` (`caps.view`): las pantallas Waveshare pequeñas dibujan ellas las páginas del tracker con sus datos (brújula, altímetro, pronóstico, rotor, monitor de grupo **GM** con la orden `goto`…). |
+| **Telemetría de satélites: tramas enteras** *(5.5.3)* | Orden `satfr`: las 12 últimas tramas recibidas en el modo SAT, en bruto (AX.25 o LoRa, hasta 330 B), para que la Display y la app decodifiquen la telemetría. |
+| **T-TWR: satélites de 9600 y la ISS en 437,825** *(5.5.3)* | En el modo SAT, los satélites FSK / GMSK de 9600 baudios de la banda del módulo con el demodulador G3RUH del SA868 (CroCube, GRBBeta, KOSTKA, LASARsat, Marina, KNACKSAT-2), y el APRS actual de la ISS (437,825 MHz) en el archivo de satélites. |
+| **Batería** *(5.5.3)* | Eco de pantalla y de GPS de serie, *modem sleep* de la WiFi con los servidores TCP y NTP cada 6 h. |
 | **SSDV: descarga de la imagen recibida a la app** *(5.5.1)* | Orden BLE nueva `ssdvrx`: el tracker guarda la última imagen SSDV recibida completa y la sirve por BLE a trozos (base64) para que la app Android la **vea, guarde y comparta**. El envío de SSDV desde la app (foto / galería / tarjeta QSL) y la recepción por el RTL-SDR del móvil ya iban con la 5.5.0. |
 | **MUF medida por ionosonda en HF** *(5.5.1)* | La app Android baja la ionosonda GIRO más cercana (servicio KC2G) y manda al tracker la **foF2 y la MUF(3000) medidas** en la orden `spacewx` (`fo` / `mu`). Con menos de 2 h, **TELEMETRY > HF usa esa MUF real** en vez de la estimada; el nombre de la ionosonda no se guarda ni se muestra. |
 | **Modos de funcionamiento** | Selector al arrancar: **APRS LoRa** mejorado, **APRS FSK 9600** (G3RUH, AX.25, FX.25, IL2P), **MORSE / CW**, **WSPR beacon**, **FT8 beacon**, **FT4 beacon**, **FST4W beacon** y **DAPNET pager** (receptor POCSAG, solo recepción). **LR-FHSS** (experimental; la recibe la app Android con un RTL-SDR) se activa desde la WebUI; viene apagado. |
