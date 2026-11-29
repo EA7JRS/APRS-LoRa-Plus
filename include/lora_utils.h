@@ -65,6 +65,8 @@ namespace LoRa_Utils {
     void cwSelect(bool beacon);         // MORSE: perfil de radio CW (true = CW Beacon, false = Telegrafia); sintoniza su frecuencia y potencia
     void cwKey(bool on);                // true: portadora encendida en la frecuencia del perfil; false: apagada
     void cwEnd();
+    bool cwSetPower(int dbm);           // potencia de la portadora CW solo para lo que se emita ahora (no cambia el perfil); false si la radio no la regula (SA868)
+    int  cwMinPower();                  // potencia minima del chip (dBm)
     bool wsprBegin(uint32_t frf, int powerDbm);   // WSPR: prepara frecuencia y potencia del SX126x (sin emitir)
     bool wsprStart(uint32_t frf);                 // enciende la portadora en la palabra PLL frf
     void wsprTone(uint32_t frf);                  // cambia la palabra PLL sin reiniciar la portadora

@@ -117,6 +117,11 @@ int main() {
         CHECK(r == "ABC", buf);
     }
 
+    // --- rayas de potencia escalonada de la baliza CW: 10 dB menos cada una, nunca por debajo del minimo del chip ---
+    CHECK(CWMorse::dashPowerDbm(22, 0, -9) == 22 && CWMorse::dashPowerDbm(22, 1, -9) == 12 && CWMorse::dashPowerDbm(22, 2, -9) == 2 && CWMorse::dashPowerDbm(22, 3, -9) == -8, "stepped dashes from 22 dBm");
+    CHECK(CWMorse::dashPowerDbm(17, 3, -9) == -9 && CWMorse::dashPowerDbm(5, 2, -9) == -9 && CWMorse::dashPowerDbm(17, 2, 2) == 2, "stepped dashes clamp to the chip minimum");
+    CHECK(CWMorse::dashPowerDbm(22, 9, -9) == -8, "stepped dashes: index past the last one");
+
     if (fails == 0) printf("All CW tests passed\n");
     else printf("%d CW test(s) FAILED\n", fails);
     return fails ? 1 : 0;

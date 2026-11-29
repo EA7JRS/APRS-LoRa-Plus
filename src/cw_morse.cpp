@@ -38,6 +38,11 @@ namespace CWMorse {
         return wpm < WPM_MIN ? WPM_MIN : (wpm > WPM_MAX ? WPM_MAX : wpm);
     }
 
+    int dashPowerDbm(int baseDbm, uint8_t index, int minDbm) {
+        const int p = baseDbm - DASH_STEP_DB * (int)(index < DASHES_MAX ? index : DASHES_MAX - 1);
+        return p < minDbm ? minDbm : p;
+    }
+
     uint32_t dotMs(uint8_t wpm) {
         return 1200u / clampWpm(wpm);
     }

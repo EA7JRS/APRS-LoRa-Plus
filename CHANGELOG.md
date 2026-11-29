@@ -6,7 +6,10 @@
 - **Baliza LR-FHSS: copias de la cabecera** (`lrfhss.hdrCount`, 1 a 4, 3 de serie): con 4, el receptor tiene una oportunidad más de sincronizar, a cambio de ≈ 0,23 s en el aire.
 - **Baliza LR-FHSS: potencia escalonada** (`lrfhss.powerSteps`, apagada de serie), como las balizas del IBP: balizas sucesivas a la potencia configurada, −10 dB y −20 dB (mínimo −9 dBm); el mensaje anuncia la potencia real de cada una y el escalón depende solo de la hora UTC de la ranura. La pantalla del modo muestra la potencia de la baliza siguiente.
 - **Baliza LR-FHSS: rejilla ancha con anchura pequeña**: la rejilla de 25,4 kHz solo existe desde 722,66 kHz; con menos, RadioLib devolvía un error en cada ranura. Ahora el modo lo dice (`LRF: grid needs 722k`) y la WebUI lo avisa al elegirlo.
-- Las tres opciones usan `setLrFhssConfig()` de RadioLib 8.0 (con su equivalente de 7.8 en `radiolib_compat.h`). Pruebas en PC en `tools/test_lrfhss.cpp`, que ahora pasa también la CI.
+- **WSPR: mensajes tipo 2 y 3** (rama `balizas-mejoras`). *WSPR callsign* admite indicativos compuestos (`EA8/EA7JRS`, `EA7JRS/P`), que salen como tipo 2 alternado con el tipo 3; *6-character locator* alterna el mensaje normal con un tipo 3 (hash del indicativo + locator de 6). Apagado de serie. El locator fijo puede tener 4 o 6 caracteres. Comprobado símbolo a símbolo contra `wsprsim` de WSJT-X (`tools/test_wspr.cpp`, en la CI). Detalle en `docs/WSPR.md`.
+- **Baliza CW: rayas de potencia escalonada** (`cw.beaconDashes`, apagadas de serie; SX1262/SX1268): tras el texto, 2 a 4 rayas de 1 s, cada una 10 dB por debajo de la anterior, como las balizas del IBP.
+- **FT8 / FT4: «CQ» con indicativo no estándar**: `CQ EG7XYZAB` (indicativo de evento, sin barra) salía como `CQ <...>`, que nadie puede leer; ahora sale como en WSJT-X (mensaje tipo 4, sin locator), igual que ya hacían los compuestos (`CQ EA8/EA7JRS`). Un texto que no es un mensaje FT8 ni cabe como texto libre ya no se emite convertido en un mensaje sin sentido: el modo avisa «Msg not FT8». Prueba en `tools/ft/test_ft_msg.cpp`, en la CI.
+- Las tres opciones de LR-FHSS usan `setLrFhssConfig()` de RadioLib 8.0 (con su equivalente de 7.8 en `radiolib_compat.h`). Pruebas en PC en `tools/test_lrfhss.cpp`, que ahora pasa también la CI.
 
 ## 5.5.3 — 2026-11-29
 

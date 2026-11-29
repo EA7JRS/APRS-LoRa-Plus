@@ -41,6 +41,27 @@ namespace WSPR {
     bool     callValid(const char* call);
     bool     gridValid(const char* grid);
 
+    // ---- Mensajes tipo 2 y 3 (WSJT-X): indicativos compuestos y locator de 6 caracteres. Mismos bits que wsprsim (K9AN) ----
+    // Tipo 2: indicativo compuesto y potencia, sin locator: "PJ4/K1ABC 37", "K1ABC/P 33". Prefijo de 1 a 3 letras o cifras, o sufijo de una
+    //         letra o cifra o de dos cifras; la parte principal debe valer como tipo 1.
+    // Tipo 3: hash de 15 bits del indicativo (simple o compuesto), locator de 6 caracteres y potencia: "<K1ABC> EN50WC 33". Quien lo recibe
+    //         solo ve el indicativo si antes ha oido un tipo 1 o 2 de la misma estacion: por eso se alternan.
+    enum Kind : uint8_t { KIND_NONE = 0, KIND_TYPE1 = 1, KIND_TYPE2 = 2, KIND_TYPE3 = 3 };
+    bool     isCompound(const char* call);          // lleva '/'
+    bool     compoundValid(const char* call);       // indicativo compuesto que cabe en un tipo 2
+    bool     grid6Valid(const char* grid);          // AA00AA .. RR99XX, en mayusculas
+    uint16_t hash15(const char* call);              // nhash() de WSJT-X (lookup3 de Bob Jenkins, semilla 146), 15 bits
+    bool     encodeType2(const char* compound, int dbm, uint8_t symbols[SYMBOLS]);
+    bool     encodeType3(const char* call, const char* grid6, int dbm, uint8_t symbols[SYMBOLS]);
+    // Mensaje de la ranura que empieza en slotMsOfDay (hora UTC), segun el ciclo del dia (hora / intervalo), como hace WSJT-X al alternar:
+    //   indicativo simple, sin locator de 6 -> siempre tipo 1
+    //   indicativo simple, con locator de 6 -> ciclos pares tipo 1, impares tipo 3
+    //   indicativo compuesto                -> ciclos pares tipo 2, impares tipo 3 (el tipo 2 no lleva locator)
+    // KIND_NONE si el indicativo no vale para WSPR.
+    Kind     messageKind(const char* call, bool grid6, uint32_t slotMsOfDay, uint16_t intervalMin);
+    // Codifica el mensaje de esa clase. grid4 para el tipo 1, grid6 para el tipo 3 (el tipo 2 no usa locator)
+    bool     encodeKind(Kind kind, const char* call, const char* grid4, const char* grid6, int dbm, uint8_t symbols[SYMBOLS]);
+
     // Inicio del simbolo i, en microsegundos desde el comienzo de la transmision (duracion total 110,59 s)
     uint32_t symbolStartUs(uint8_t i);
 

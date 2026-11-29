@@ -22,6 +22,14 @@ namespace CWMorse {
     // Character for a ".-" pattern; 0 if unknown
     char charForPattern(const char* pattern);
 
+    // CW beacon with stepped-power dashes, as the NCDXF / IARU beacons do: after the text, [dashes] carriers of DASH_MS each,
+    // every one DASH_STEP_DB below the one before and never under [minDbm]. Power of dash [index] (0 = the first, at full power).
+    const uint8_t  DASHES_MAX   = 4;
+    const uint16_t DASH_MS      = 1000;
+    const uint16_t DASH_GAP_MS  = 500;
+    const int      DASH_STEP_DB = 10;
+    int dashPowerDbm(int baseDbm, uint8_t index, int minDbm);
+
     // Total on-air time of a text in ms (including the final letter gap)
     uint32_t totalMs(const char* text, uint8_t wpm);
 

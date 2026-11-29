@@ -1214,6 +1214,19 @@ namespace LoRa_Utils {
         operationDone = true;
     }
 
+    // Rayas de potencia escalonada de la baliza CW: cambia la potencia con la portadora apagada, sin tocar la del perfil
+    bool cwSetPower(int dbm) {
+        #if defined(HAS_SX1262) || defined(HAS_SX1268)
+            radio.standby();
+            return radio.setOutputPower(validPower(dbm)) == RADIOLIB_ERR_NONE;
+        #else
+            (void)dbm;
+            return false;
+        #endif
+    }
+
+    int cwMinPower() { return CHIP_MIN_POWER; }
+
     void cwEnd() {
         #if defined(HAS_SX1262) || defined(HAS_SX1268)
             radio.standby();

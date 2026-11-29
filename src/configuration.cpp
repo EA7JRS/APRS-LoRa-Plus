@@ -293,6 +293,7 @@ namespace {
         FC(CWConfig, trainerGapWpm, FF_KEEP, 0, 0, 40),
         FC(CWConfig, squelchDbm,    FF_KEEP, 0, -130, 0),
         FC(CWConfig, beaconMin,     FF_REQUIRED | FF_KEEP, 0, 0, 240),
+        FC(CWConfig, beaconDashes,  FF_KEEP, 0, 0, 4),
         FB(CWConfig, beaconFreq,    0, 0),                                          // 0 = se completa con el perfil CW al terminar de leer
         FB(CWConfig, beaconPower,   0, 0),
         FC(CWConfig, beaconRegion,  0, 1, 1, 3),
@@ -331,6 +332,8 @@ namespace {
         FC(WSPRConfig, powerDbm,     FF_KEEP, 0, 0, 20),
         FC(WSPRConfig, intervalMin,  FF_KEEP, 0, 2, 60),
         FS(WSPRConfig, locator,      0, ""),
+        FS(WSPRConfig, callsign,     0, ""),
+        FB(WSPRConfig, locator6,     FF_KEEP, 0),
         FB(WSPRConfig, dither,       FF_KEEP, 0),
         FB(WSPRConfig, screenOff,    FF_KEEP, 0),
         FC(WSPRConfig, driftTenths,  FF_KEEP, 0, -200, 200),
@@ -1477,6 +1480,8 @@ void Configuration::setWsprDefaults() {
     wspr.powerDbm = 10;
     wspr.intervalMin = 10;
     wspr.locator = "";
+    wspr.callsign = "";                         // el de la baliza
+    wspr.locator6 = false;                      // solo el mensaje tipo 1
     wspr.dither = true;
     wspr.screenOff = false;
     wspr.driftTenths = 0;
@@ -1508,6 +1513,7 @@ void Configuration::setCwDefaults() {
     cw.trainerGapWpm = 10;
     cw.squelchDbm    = 0;
     cw.beaconMin = 0;
+    cw.beaconDashes = 0;                        // sin rayas de potencia escalonada
     cw.beaconFreq = 432050000; cw.beaconPower = 17; cw.beaconRegion = 1;
     cw.keyFreq    = 432050000; cw.keyPower    = 17; cw.keyRegion    = 1;
     cw.beaconText = "DE {CALL}/B {LOC} V{VBAT}";

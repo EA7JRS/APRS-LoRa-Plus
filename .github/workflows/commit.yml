@@ -73,6 +73,17 @@ jobs:
                   g++ -std=c++17 -O2 -Iinclude tools/test_sat_core.cpp src/sat_core.cpp src/sgp4/SGP4.cpp -o /tmp/test_sat_core
                   /tmp/test_sat_core
 
+            - name: WSPR (mensajes tipo 1, 2 y 3 contra los simbolos de referencia de WSJT-X)
+              run: |
+                  g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_wspr.cpp src/wspr.cpp -o /tmp/test_wspr
+                  /tmp/test_wspr
+
+            - name: FT8 / FT4 (mensajes legibles: indicativos compuestos y no estandar)
+              run: |
+                  for f in lib/ft8lib/ft8/*.c; do gcc -O2 -Ilib/ft8lib -c "$f" -o "/tmp/ft8_$(basename "$f" .c).o"; done
+                  g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Ilib/ft8lib tools/ft/test_ft_msg.cpp src/ft_beacon.cpp /tmp/ft8_*.o -o /tmp/test_ft_msg
+                  /tmp/test_ft_msg
+
             - name: Baliza LR-FHSS (mensaje, ranuras, secuencia de saltos, potencia escalonada)
               run: |
                   g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_lrfhss.cpp src/lrfhss.cpp -o /tmp/test_lrfhss
