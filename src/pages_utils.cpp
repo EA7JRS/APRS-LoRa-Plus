@@ -4741,6 +4741,21 @@ namespace PAGES_Utils {
         run.next = millis();
         CWMorse::Hooks hooks = { cwKeyHook, cwWaitHook, cwProgressHook, &run };
         bool finished = CWMorse::send(run.text, run.wpm, hooks);
+        // Baliza CW con rayas de potencia escalonada (como las del IBP): tras el texto, rayas de 1 s a P, P-10, P-20 y P-30 dB.
+        // Quien la oye sabe con que margen llega segun cuantas rayas distingue. El boton aborta igual que en el texto.
+        const uint8_t dashes = beacon ? (uint8_t)constrain(Config.cw.beaconDashes, 0, (int)CWMorse::DASHES_MAX) : 0;
+        if (finished && dashes >= 2) {
+            const int base = LoRa_Utils::getPower();
+            run.next = millis();
+            for (uint8_t i = 0; i < dashes && finished; i++) {
+                if (!cwWaitHook(&run, CWMorse::DASH_GAP_MS)) { finished = false; break; }
+                if (!LoRa_Utils::cwSetPower(CWMorse::dashPowerDbm(base, i, LoRa_Utils::cwMinPower()))) break;     // radio sin potencia regulable: sin rayas
+                cwKeyHook(&run, true);
+                finished = cwWaitHook(&run, CWMorse::DASH_MS);
+                cwKeyHook(&run, false);
+            }
+            LoRa_Utils::cwSetPower(base);                           // la potencia del perfil, para la baliza siguiente
+        }
         if (run.tone) NOTIFICATION_Utils::sidetone(false);         // por si se aborto con la tecla pulsada
         LoRa_Utils::cwEnd();
         cwAppendString(String(">") + run.text + " ");
@@ -5145,11 +5160,40 @@ namespace PAGES_Utils {
         snprintf(out, 8, "%s", bare.c_str());
     }
 
-    // Locator de 4 caracteres: el fijo de la WebUI o el del GPS (la baliza "sigue" la posicion)
+    // Indicativo del mensaje WSPR: el de la WebUI (puede ser compuesto: EA8/EA7JRS, EA7JRS/P) o, vacio, el de la baliza sin SSID
+    void wsprMsgCall(char out[12]) {
+        String own = Config.wspr.callsign;
+        own.trim();
+        own.toUpperCase();
+        if (own.length() >= 3 && own.length() <= 10) { snprintf(out, 12, "%s", own.c_str()); return; }
+        char bare[8];
+        wsprCall(bare);
+        snprintf(out, 12, "%s", bare);
+    }
+
+    // Locator de 6 caracteres para el mensaje tipo 3: el fijo de la WebUI si tiene 6, o el del GPS
+    bool wsprGrid6(char out[7]) {
+        String fixed = Config.wspr.locator;
+        fixed.trim();
+        fixed.toUpperCase();
+        if (fixed.length() == 6 && WSPR::grid6Valid(fixed.c_str())) { snprintf(out, 7, "%s", fixed.c_str()); return true; }
+        double lat, lon;
+        if (!ownPosition(lat, lon)) return false;
+        const char* loc = Utils::getMaidenheadLocator(lat, lon, 6);
+        char g[7];
+        for (int i = 0; i < 6; i++) g[i] = (char)toupper(loc[i]);
+        g[6] = '\0';
+        if (!WSPR::grid6Valid(g)) return false;
+        memcpy(out, g, 7);
+        return true;
+    }
+
+    // Locator de 4 caracteres: el fijo de la WebUI (los 4 primeros si tiene 6) o el del GPS (la baliza "sigue" la posicion)
     bool wsprGrid(char out[5]) {
         String fixed = Config.wspr.locator;
         fixed.trim();
         fixed.toUpperCase();
+        if (fixed.length() == 6 && WSPR::grid6Valid(fixed.c_str())) fixed = fixed.substring(0, 4);
         if (fixed.length() == 4 && WSPR::gridValid(fixed.c_str())) { snprintf(out, 5, "%s", fixed.c_str()); return true; }
         double lat, lon;
         if (!ownPosition(lat, lon)) return false;                   // posicion GPS en vivo o la ultima conocida
@@ -5188,8 +5232,8 @@ namespace PAGES_Utils {
         char right[8];
         snprintf(right, sizeof(right), "%s", wsprProgress >= 0 ? "TX" : (wsprOn ? "ON" : "OFF"));
         header(PAGE_TITLES[PAGE_WSPR], right);
-        char call[8], grid[5] = "----";
-        wsprCall(call);
+        char call[12], grid[5] = "----";
+        wsprMsgCall(call);
         wsprGrid(grid);
         row(0, "%s %s %ddBm", call, grid, WSPR::nearestValidPower(Config.wspr.powerDbm));
         row(1, "%.4fMHz %+dHz", Config.wspr.freqHz / 1e6, wsprCorrHz());
@@ -5306,20 +5350,24 @@ namespace PAGES_Utils {
     }
 
     // Emite una baliza WSPR: ms hasta el inicio (minuto par + 1 s). Bloquea hasta terminar (~110,6 s); el boton aborta
-    void wsprTransmit(uint32_t msToStart) {
-        char call[8], grid[5];
-        wsprCall(call);
+    // kind: el mensaje de esta ranura (tipo 1, 2 o 3; ver WSPR::messageKind)
+    void wsprTransmit(uint32_t msToStart, WSPR::Kind kind) {
+        char call[12], grid[5], grid6[7] = "";
+        wsprMsgCall(call);
         if (!wsprGrid(grid)) return;
+        if (kind == WSPR::KIND_TYPE3 && !wsprGrid6(grid6)) kind = WSPR::isCompound(call) ? WSPR::KIND_TYPE2 : WSPR::KIND_TYPE1;   // sin locator de 6 no hay tipo 3: sale el otro mensaje
         uint8_t symbols[WSPR::SYMBOLS];
         const int dbm = WSPR::nearestValidPower(Config.wspr.powerDbm);
-        if (!WSPR::encode(call, grid, dbm, symbols)) { snprintf(wsprStatus, sizeof(wsprStatus), "Callsign not WSPR"); wsprOn = false; return; }
+        if (!WSPR::encodeKind(kind, call, grid, grid6, dbm, symbols)) { snprintf(wsprStatus, sizeof(wsprStatus), "Callsign not WSPR"); wsprOn = false; return; }
         WSPR::Tones tones;
         tones.begin((double)Config.wspr.freqHz, (double)wsprCorrHz(), Config.wspr.dither, (double)wsprDriftTenths() / 10.0);
         const bool dark = Config.wspr.screenOff;                // pantalla apagada durante la emision (menos consumo y calor junto al TCXO)
         displayToggle(true);
         displayState = true;                                    // el modo ECO solo apaga la pantalla si displayState es cierto
         wsprStatus[0] = '\0';
-        logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "WSPR", "Tx %s %s %ddBm in %lu ms", call, grid, dbm, (unsigned long)msToStart);
+        if (kind == WSPR::KIND_TYPE3)      logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "WSPR", "Tx type 3 <%s> %s %ddBm in %lu ms", call, grid6, dbm, (unsigned long)msToStart);
+        else if (kind == WSPR::KIND_TYPE2) logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "WSPR", "Tx type 2 %s %ddBm in %lu ms", call, dbm, (unsigned long)msToStart);
+        else                               logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "WSPR", "Tx %s %s %ddBm in %lu ms", call, grid, dbm, (unsigned long)msToStart);
         if (!LoRa_Utils::wsprBegin(tones.exact(symbols[0], 0), dbm)) { snprintf(wsprStatus, sizeof(wsprStatus), "Radio error"); wsprOn = false; return; }
         const uint32_t t0 = micros() + msToStart * 1000UL;
         bool armed = !cwButtonDown(), aborted = false, started = false;
@@ -5623,15 +5671,16 @@ namespace PAGES_Utils {
         if (submenuOpen || sosState != SOS_IDLE || alarmShown) return;
         uint32_t msDay;
         if (!wsprMsOfDay(msDay)) { wsprNextAt = 0; if (strncmp(wsprStatus, "Sent", 4) != 0 && strncmp(wsprStatus, "Aborted", 7) != 0) wsprStatus[0] = '\0'; return; }
-        char call[8], grid[5];
-        wsprCall(call);
-        if (!WSPR::callValid(call)) { snprintf(wsprStatus, sizeof(wsprStatus), "Callsign not WSPR"); wsprNextAt = 0; return; }
+        char call[12], grid[5];
+        wsprMsgCall(call);
+        if (WSPR::isCompound(call) ? !WSPR::compoundValid(call) : !WSPR::callValid(call)) { snprintf(wsprStatus, sizeof(wsprStatus), "Callsign not WSPR"); wsprNextAt = 0; return; }
         if (!wsprGrid(grid)) { snprintf(wsprStatus, sizeof(wsprStatus), "WAIT GPS POSITION"); wsprNextAt = 0; return; }
         if (wsprStatus[0] && strncmp(wsprStatus, "Sent", 4) != 0 && strncmp(wsprStatus, "Aborted", 7) != 0) wsprStatus[0] = '\0';
         const uint16_t interval = wsprInterval();
         const uint32_t until = WSPR::msUntilSlot(msDay, interval, WSPR::slotOffset(call, interval));
         wsprNextAt = millis() + until;
-        if (until <= 3000UL) wsprTransmit(until);
+        // indicativo compuesto o locator de 6: los mensajes se alternan segun la hora UTC de la ranura
+        if (until <= 3000UL) wsprTransmit(until, WSPR::messageKind(call, Config.wspr.locator6, (msDay + until) % 86400000UL, interval));
     }
 
     // Portadora sin modular en la frecuencia central (mas la correccion) para medirla con un SDR y ajustar el desplazamiento

@@ -74,7 +74,7 @@ Pantalla única con el texto decodificado. **LP** abre el submenú:
 | **Listen CW (RF)** | Decodifica CW recibido por RF (portadora a ±2 kHz, ≥ 6 dB sobre el ruido) |
 | **Trainer: listen** | Suenan 5 caracteres Koch; los identificas de oído y a 1,5 s se revelan |
 | **Trainer: keying** | Teclea con tu manipulador el carácter que se muestra; cuenta aciertos |
-| **CW beacon: ON/OFF** | Baliza CW cada N min (WebUI): `DE {CALL}/B {LOC} V{VBAT}` |
+| **CW beacon: ON/OFF** | Baliza CW cada N min (WebUI): `DE {CALL}/B {LOC} V{VBAT}`; opcional, rayas de potencia escalonada al final |
 | **Clear text / Change mode** | Borra la pantalla / vuelve al selector |
 
 - El **botón** aborta cualquier envío, escucha o trainer.

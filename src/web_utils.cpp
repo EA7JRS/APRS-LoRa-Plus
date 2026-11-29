@@ -39,6 +39,7 @@
 #include "net_wx.h"
 #include "mtcheck.h"
 #include "ais_vessel.h"
+#include "wspr.h"
 
 extern Configuration               Config;
 extern String                      versionNumber;
@@ -576,9 +577,17 @@ namespace WEB_Utils {
             String loc = getParamStringSafe("wspr.locator", Config.wspr.locator);
             loc.trim();
             loc.toUpperCase();
-            if (loc.length() != 4) loc = "";
+            if (!((loc.length() == 4 && WSPR::gridValid(loc.c_str())) || (loc.length() == 6 && WSPR::grid6Valid(loc.c_str())))) loc = "";
             Config.wspr.locator = loc;
         }
+        {
+            String wc = getParamStringSafe("wspr.callsign", Config.wspr.callsign);     // vacio = el de la baliza; compuesto = mensajes tipo 2 y 3
+            wc.trim();
+            wc.toUpperCase();
+            if (!(WSPR::isCompound(wc.c_str()) ? WSPR::compoundValid(wc.c_str()) : WSPR::callValid(wc.c_str()))) wc = "";
+            Config.wspr.callsign = wc;
+        }
+        Config.wspr.locator6    = request->hasParam("wspr.locator6", true);
         Config.wspr.dither      = request->hasParam("wspr.dither", true);
         Config.wspr.screenOff   = request->hasParam("wspr.screenOff", true);
         Config.wspr.driftTenths = constrain(getParamIntSafe("wspr.driftTenths", Config.wspr.driftTenths), -200, 200);
@@ -712,6 +721,7 @@ namespace WEB_Utils {
             Config.lrfhss.powerSteps  = constrain(getParamIntSafe("lrfhss.powerSteps", Config.lrfhss.powerSteps), 1, 3);
         }
         Config.cw.beaconMin = constrain(getParamIntSafe("cw.beaconMin", Config.cw.beaconMin), 0, 240);
+        { const int d = constrain(getParamIntSafe("cw.beaconDashes", Config.cw.beaconDashes), 0, 4); Config.cw.beaconDashes = d == 1 ? 0 : d; }
         Config.cw.beaconFreq   = constrain((long)getParamDoubleSafe("cw.beaconFreq", Config.cw.beaconFreq), 137000000L, 1020000000L);
         Config.cw.beaconPower  = LoRa_Utils::validPower(getParamIntSafe("cw.beaconPower", Config.cw.beaconPower));
         Config.cw.beaconRegion = constrain(getParamIntSafe("cw.beaconRegion", Config.cw.beaconRegion), 1, 3);

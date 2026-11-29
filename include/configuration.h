@@ -231,7 +231,9 @@ public:
     bool    useGlobalPpm;                       // true: la correccion es la global en ppm (radioPpm1000) aplicada a la frecuencia WSPR; false: corrHz
     int     powerDbm;                           // potencia del mensaje y de la radio: 0, 3, 7, 10, 13, 17 o 20
     int     intervalMin;                        // una emision cada N minutos (par: 2, 4, 6, 10, 12, 20, 30, 60)
-    String  locator;                            // locator fijo de 4 caracteres; vacio = el del GPS
+    String  locator;                            // locator fijo de 4 o 6 caracteres; vacio = el del GPS
+    String  callsign;                           // indicativo del mensaje WSPR; vacio = el de la baliza sin SSID. Admite compuestos (EA8/EA7JRS, EA7JRS/P): tipos 2 y 3
+    bool    locator6;                           // locator de 6 caracteres: alterna el mensaje tipo 1 (locator de 4) con el tipo 3 (hash del indicativo + locator de 6)
     bool    dither;                             // afinado de tonos: cada simbolo en dos tramos (dos pasos del PLL) para acercar la separacion a 1,4648 Hz
     bool    screenOff;                          // apaga la pantalla durante la emision (menos consumo y calor junto al TCXO)
     int     driftTenths;                        // compensacion de deriva en decimas de Hz/min (-200..200); positivo = la frecuencia sube durante la emision
@@ -555,6 +557,7 @@ public:
     int     squelchDbm;                         // CW por RF en recepcion: la portadora solo cuenta si supera este nivel (dBm, -130..-40); 0 = sin squelch (solo deteccion automatica)
     int     trainerGapWpm;                      // Farnsworth: velocidad efectiva de los espacios en el trainer (0 = igual que wpm)
     int     beaconMin;                          // baliza CW autonoma: minutos entre emisiones (0 = desactivada)
+    int     beaconDashes;                       // rayas de 1 s a potencia escalonada tras el texto de la baliza (0 = ninguna; 2 a 4: P, P-10, P-20, P-30 dB), como las balizas del IBP
     // Dos perfiles de radio: baliza CW (perfil 1) y telegrafia con manipulador / mensajes / trainer (perfil 2)
     long    beaconFreq;                         // perfil CW Beacon: frecuencia (Hz)
     int     beaconPower;                        // perfil CW Beacon: potencia (dBm)

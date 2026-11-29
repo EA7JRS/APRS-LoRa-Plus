@@ -100,6 +100,39 @@ namespace FTX {
         ftx_message_init(&msg);
         const ftx_message_rc_t rc = ftx_message_encode(&msg, nullptr, text);
         if (rc != FTX_MESSAGE_RC_OK) return false;
+        // ft8_lib empaqueta como hash cualquier palabra que no valga como indicativo estandar, y sin tabla de indicativos el mensaje se
+        // lee "CQ <...> IM67": ilegible. Si el mensaje codificado lleva un hash:
+        //  - "CQ <indicativo> [locator]" con un indicativo no estandar sin barra (EG7XYZAB, de evento especial) sale como en WSJT-X:
+        //    mensaje tipo 4, "CQ EG7XYZAB", sin locator. Los que llevan barra (EA8/EA7JRS, EA7JRS/QRP) ya salian asi; /P y /R caben en
+        //    el mensaje estandar con su locator.
+        //  - un texto de hasta 13 caracteres sale como texto libre.
+        //  - lo demas no se emite (antes salia un mensaje sin sentido).
+        char back[FTX_MAX_MESSAGE_LENGTH + 1] = "";
+        ftx_message_offsets_t off;
+        if (ftx_message_decode(&msg, nullptr, back, &off) != FTX_MESSAGE_RC_OK) return false;
+        if (strchr(back, '<') != nullptr) {
+            bool fixed = false;
+            ftx_message_t alt;
+            if (strncmp(text, "CQ ", 3) == 0) {
+                char de[16];
+                size_t n = 0;
+                const char* q = text + 3;
+                while (*q == ' ') q++;
+                while (*q != '\0' && *q != ' ' && n + 1 < sizeof(de)) de[n++] = *q++;
+                de[n] = '\0';
+                if (n >= 3 && n <= 11 && (*q == '\0' || *q == ' ')) {                   // el tipo 4 lleva hasta 11 caracteres
+                    ftx_message_init(&alt);
+                    if (ftx_message_encode_nonstd(&alt, nullptr, "CQ", de, "") == FTX_MESSAGE_RC_OK
+                        && ftx_message_decode(&alt, nullptr, back, &off) == FTX_MESSAGE_RC_OK && strchr(back, '<') == nullptr && strstr(back, de) != nullptr) fixed = true;
+                }
+            }
+            if (!fixed && strlen(text) <= 13) {
+                ftx_message_init(&alt);
+                if (ftx_message_encode_free(&alt, text) == FTX_MESSAGE_RC_OK) fixed = true;
+            }
+            if (!fixed) return false;
+            msg = alt;
+        }
         if (p == PROTO_FT4) ft4_encode(msg.payload, tones);
         else                ft8_encode(msg.payload, tones);
         return true;

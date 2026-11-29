@@ -72,6 +72,8 @@ namespace LoRa_Utils {
         SA868::cwKey(on);
     }
     void cwEnd()                    { SA868::cwEnd(); transmitFlag = true; operationDone = true; }
+    bool cwSetPower(int)            { return false; }       // el SA868 solo tiene potencia alta / baja
+    int  cwMinPower()               { return 0; }
     bool wsprBegin(uint32_t, int)   { return false; }
     bool wsprStart(uint32_t)        { return false; }
     void wsprTone(uint32_t)         {}

@@ -840,6 +840,10 @@ body.radio-sa868 .lora-only,body.radio-sa868 .radio-word{display:none!important;
                                         <input type="text" class="form-control form-control-sm" name="cw.beaconText" id="cw.beaconText" maxlength="60" value="DE {CALL}/B {LOC} V{VBAT}" />
                                         <label for="cw.beaconText">CW beacon text ({CALL}, {LOC}, {VBAT})</label>
                                     </div>
+                                    <div class="form-floating col-12 col-md-6 px-1 mb-2">
+                                        <select class="form-select form-select-sm" name="cw.beaconDashes" id="cw.beaconDashes"><option value="0" selected>None</option><option value="2">2 dashes: P, P-10 dB</option><option value="3">3 dashes: P, P-10, P-20 dB</option><option value="4">4 dashes: P, P-10, P-20, P-30 dB</option></select>
+                                        <label for="cw.beaconDashes">Stepped-power dashes after the beacon text (SX126x)</label>
+                                    </div>
                                 </div>
                                 <small class="text-muted d-block mb-2">3.5 mm jack: tip = key / dit, ring = dah, sleeve = GND. Pins are inputs with pull-up (contact to ground); use free pins. The decoder needs the speed above close to yours with a straight key.</small>
                                 <div class="form-check form-switch">
@@ -1324,14 +1328,23 @@ body.radio-sa868 .lora-only,body.radio-sa868 .radio-word{display:none!important;
                                         <label for="wspr.intervalMin">Transmit</label>
                                     </div>
                                     <div class="form-floating col-12 col-md-6 px-1 mb-2">
-                                        <input type="text" class="form-control form-control-sm" name="wspr.locator" id="wspr.locator" maxlength="4" placeholder="AA00" />
-                                        <label for="wspr.locator">Fixed locator (4 chars, empty = GPS)</label>
+                                        <input type="text" class="form-control form-control-sm" name="wspr.locator" id="wspr.locator" maxlength="6" placeholder="AA00" />
+                                        <label for="wspr.locator">Fixed locator (4 or 6 chars, empty = GPS)</label>
+                                    </div>
+                                    <div class="form-floating col-12 col-md-6 px-1 mb-2">
+                                        <input type="text" class="form-control form-control-sm" name="wspr.callsign" id="wspr.callsign" maxlength="10" placeholder="EA8/EA7JRS" />
+                                        <label for="wspr.callsign">WSPR callsign (empty = beacon callsign; PFX/CALL or CALL/P allowed)</label>
                                     </div>
                                     <div class="form-floating col-12 col-md-6 px-1 mb-2">
                                         <input type="number" class="form-control form-control-sm" name="wspr.driftTenths" id="wspr.driftTenths" min="-200" max="200" step="1" value="0" />
                                         <label for="wspr.driftTenths">Drift compensation (0.1 Hz/min)</label>
                                     </div>
                                 </div>
+                                <div class="form-check form-switch">
+                                    <input type="checkbox" name="wspr.locator6" id="wspr.locator6" class="form-check-input" />
+                                    <label for="wspr.locator6" class="form-label">6-character locator: alternate the normal message with a type 3 message (hashed callsign + 6-char locator)</label>
+                                </div>
+                                <div class="small text-muted mb-2">A compound callsign (prefix of 1 to 3 characters, or a suffix of one character or two digits) is sent as a type 2 message (callsign and power, no locator) alternated with a type 3 one. Receivers show the callsign of a type 3 message only after hearing the other message of the same station.</div>
                                 <div class="form-check form-switch">
                                     <input type="checkbox" name="wspr.dither" id="wspr.dither" class="form-check-input" />
                                     <label for="wspr.dither" class="form-label">Fine tone spacing (two PLL steps per symbol)</label>

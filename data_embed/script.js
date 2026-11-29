@@ -799,6 +799,7 @@ function loadSettings(settings) {
         document.getElementById("cw.trainerGapWpm").value = cw.trainerGapWpm ?? 10;
         document.getElementById("cw.squelchDbm").value = cw.squelchDbm ?? 0;
         document.getElementById("cw.beaconMin").value = cw.beaconMin ?? 0;
+        document.getElementById("cw.beaconDashes").value = String(cw.beaconDashes ?? 0);
         const cwProfiles = document.getElementById("cw-profiles");
         const baseLora = (settings.lora && settings.lora[0]) || { frequency: 433775000, power: 17 };
         const cwDefs = [
@@ -1075,6 +1076,8 @@ function loadSettings(settings) {
         document.getElementById("wspr.powerDbm").value = String(wspr.powerDbm ?? 10);
         document.getElementById("wspr.intervalMin").value = String(wspr.intervalMin ?? 10);
         document.getElementById("wspr.locator").value = wspr.locator ?? "";
+        document.getElementById("wspr.callsign").value = wspr.callsign ?? "";
+        document.getElementById("wspr.locator6").checked = wspr.locator6 ?? false;
         document.getElementById("wspr.dither").checked = wspr.dither ?? true;
         document.getElementById("wspr.screenOff").checked = wspr.screenOff ?? false;
         document.getElementById("wspr.driftTenths").value = wspr.driftTenths ?? 0;
