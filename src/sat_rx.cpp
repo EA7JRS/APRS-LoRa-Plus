@@ -13,6 +13,7 @@
 
 #include <Arduino.h>
 #include <ctype.h>
+#include <time.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <freertos/semphr.h>
@@ -76,6 +77,30 @@ namespace SATRX_Utils {
         struct Preset { uint8_t sf; float bw; };
         const Preset PRESETS[] = { {12,125.0f}, {11,125.0f}, {10,125.0f}, {9,125.0f}, {8,125.0f}, {7,125.0f}, {10,250.0f}, {9,250.0f}, {8,500.0f}, {7,500.0f}, {9,62.5f}, {7,62.5f} };
         const int NPRESETS = sizeof(PRESETS) / sizeof(PRESETS[0]);
+
+        // tramas enteras para la pantalla / la app
+        RawFrame       raw[RAW_N];
+        int            rawHead = 0;
+        uint32_t       rawN = 0;
+        uint32_t       curNorad = 0;
+
+        void pushRaw(const uint8_t* d, size_t len, int rssi, float snr) {
+            if (!d || !len) return;
+            const time_t t = time(nullptr);
+            portENTER_CRITICAL(&mux);
+            RawFrame& r = raw[rawHead];
+            r.n = ++rawN;
+            r.utc = t > 1600000000 ? (uint32_t)t : 0;
+            r.norad = curNorad;
+            r.hz = (uint32_t)(tunedHz > 0 ? tunedHz : 0);
+            r.rssi = (int16_t)rssi;
+            r.snr = (int8_t)constrain((int)lroundf(snr), -128, 127);
+            r.kind = curKind;
+            r.len = (uint16_t)(len > RAW_MAX ? RAW_MAX : len);
+            memcpy(r.d, d, r.len);
+            rawHead = (rawHead + 1) % RAW_N;
+            portEXIT_CRITICAL(&mux);
+        }
 
         void setMsg(const char* m) { portENTER_CRITICAL(&mux); snprintf(msg, sizeof(msg), "%s", m); portEXIT_CRITICAL(&mux); }
 
@@ -181,6 +206,11 @@ namespace SATRX_Utils {
             if (now - lastRssiMs >= 250) { lastRssiMs = now; lastRssi = LoRa_Utils::satRxLevel(); }
             if (r == 0) return;
             lastRssi = (float)rssi;
+            if (r == 1 || r == 3) {                         // la trama entera, para decodificar la telemetria fuera
+                const uint8_t* fr = nullptr;
+                const size_t fl = LoRa_Utils::satRxLastFrame(fr);
+                pushRaw(fr, fl, rssi, 0);
+            } else pushRaw(buf, len, rssi, snr);
             char line[LINE_LEN];
             if (r == 1) {                                   // trama AX.25 UI en TNC2
                 printable(buf, len, line, sizeof(line));
@@ -399,6 +429,7 @@ namespace SATRX_Utils {
         curKind = k;
         curTx = txIdx;
         curSat = SAT_Utils::selected();
+        curNorad = b->noradId;
         nominalHz = SatCore::txDownCenter(curT);
         double rx = 0, tx = 0;
         SAT_Utils::doppler(curT, rx, tx);
@@ -475,6 +506,20 @@ namespace SATRX_Utils {
 
     size_t logCount() { return (size_t)logN; }
 
+    uint32_t rawLast() { portENTER_CRITICAL(&mux); const uint32_t v = rawN; portEXIT_CRITICAL(&mux); return v; }
+
+    bool rawGet(uint32_t from, RawFrame& out) {
+        bool ok = false;
+        uint32_t best = 0;
+        portENTER_CRITICAL(&mux);
+        for (int i = 0; i < RAW_N; i++) {
+            const RawFrame& r = raw[i];
+            if (r.n && r.n >= from && (!ok || r.n < best)) { best = r.n; ok = true; out = r; }
+        }
+        portEXIT_CRITICAL(&mux);
+        return ok;
+    }
+
     bool logLine(size_t newestFirst, char* out, size_t n, int* rssiOut) {
         bool ok = false;
         portENTER_CRITICAL(&mux);
@@ -531,6 +576,8 @@ namespace SATRX_Utils {
     bool logLine(size_t, char*, size_t, int*) { return false; }
     void cwLine(char* out, size_t n) { if (n) out[0] = 0; }
     uint32_t eventSeq() { return 0; }
+    uint32_t rawLast() { return 0; }
+    bool rawGet(uint32_t, RawFrame&) { return false; }
 }
 
 #endif

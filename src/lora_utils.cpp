@@ -1009,6 +1009,16 @@ namespace LoRa_Utils {
         #endif
     }
 
+    size_t satRxLastFrame(const uint8_t*& data) {
+        #if defined(HAS_SAT) && (defined(HAS_SX1262) || defined(HAS_SX1268))
+            data = satFrame;
+            return satFrameLen;
+        #else
+            data = nullptr;
+            return 0;
+        #endif
+    }
+
     int satRxPoll(uint8_t* out, size_t outMax, size_t& len, int& rssi, float& snr, int& freqErr) {
         len = 0; rssi = 0; snr = 0; freqErr = 0;
         #if defined(HAS_SAT) && (defined(HAS_SX1262) || defined(HAS_SX1268))

@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Tramas enteras del modo SAT** (orden y evento `satfr`, campo `fs` del evento `satrx`, `caps.satfr`): el tracker guarda las 12 últimas tramas recibidas del satélite en bruto (AX.25 de FSK / G3RUH o el paquete LoRa, hasta 330 B) con hora, nivel, frecuencia y NORAD, para que APRS LoRa+ Display y la app decodifiquen la telemetría (antes solo llegaba una línea de texto de 100 caracteres, cortada en las tramas binarias). Sin decodificadores en el tracker.
 - **Datos de las páginas para APRS LoRa+ Display** (orden `view` y `sub` `view`, `caps.view` = 1; `docs/BLE_CONTROL.md`, «Datos de las páginas»): lo que necesita una pantalla externa para dibujar ella las páginas del tracker y que no salía en otros eventos (baliza, última estación, zona horaria, rumbo fundido y destino de la brújula, altímetro y su perfil, pronóstico, y el rotor: estado, fuente, objetivo y posición). Sin hora del tracker salvo que sea buena (GPS / NTP): la pantalla lleva su reloj.
 - **Grupo para la pantalla GM de APRS LoRa+ Display**: `view` lleva la vigilancia de grupo (miembros, estado, cuándo se oyeron, posición, límites) y la orden nueva `goto` hace GO TO a una estación oida desde fuera.
 

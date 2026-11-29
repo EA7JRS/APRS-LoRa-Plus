@@ -95,6 +95,7 @@ namespace LoRa_Utils {
     float satRxLevel();                             // RSSI instantaneo (dBm)
     // Mira si ha llegado algo. Devuelve 0 nada, 1 trama AX.25 (texto TNC2 o volcado hexadecimal en out), 2 paquete LoRa (bytes en out)
     int  satRxPoll(uint8_t* out, size_t outMax, size_t& len, int& rssi, float& snr, int& freqErr);
+    size_t satRxLastFrame(const uint8_t*& data);    // tras satRxPoll = 1 o 3: la trama AX.25 entera (sin FCS) de la que salio la linea
     void satRxEnd();                                // devuelve el chip al perfil normal
     // Emision (fase 3). Todo bloquea; el que llama (sat_tx.cpp) ya ha parado la escucha y activado el secuenciador
     bool satTxBegin(const SatTxParams& p);          // carga el modem y la potencia y deja el chip listo para emitir (sin emitir)

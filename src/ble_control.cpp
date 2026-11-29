@@ -370,6 +370,9 @@ namespace {
         #ifdef HAS_SAT
             caps["satMax"] = (long)SAT_Utils::maxDataBytes();       // bytes del archivo de satelites que caben (ordenes "satdata"; la app filtra por grupos)
             caps["satFav"] = true;                                   // favoritos y categorias ("satfav", "satcat")
+            #ifndef HAS_SA868
+                caps["satfr"] = true;                                // tramas enteras recibidas del satelite (orden y evento "satfr")
+            #endif
             #ifdef HAS_SA868
                 caps["satFm"] = true;                                // el VFO de FM sigue al satelite (FM / APRS AFSK, ruta sat.aprsPath)
             #endif
@@ -1176,6 +1179,7 @@ namespace {
                 j.num("rssi", lroundf(SATRX_Utils::rssi()));
                 j.num("n", SATRX_Utils::frames());
                 j.num("tx", SATRX_Utils::txIndex());
+                j.unum("fs", SATRX_Utils::rawLast());              // ultima trama entera guardada (orden satfr)
             }
             char line[112];
             if (withText && SATRX_Utils::logLine(0, line, sizeof(line))) j.text("txt", line);
@@ -1970,6 +1974,30 @@ namespace {
                 } else if (strcmp(st, "abort") == 0) {
                     ssdvUpActive = false;
                 } else { reply(cmd, id, "bad step"); return; }
+                reply(cmd, id);
+            #else
+                reply(cmd, id, "not available");
+            #endif
+        }
+        else if (strcmp(cmd, "satfr") == 0) {                     // trama entera recibida del satelite: la primera con numero >= n (no transmite)
+            #if defined(HAS_SAT) && !defined(HAS_SA868)
+                static SATRX_Utils::RawFrame fr;                  // 350 B: fuera de la pila
+                const uint32_t from = doc["n"] | 0;
+                JW j("satfr");
+                j.unum("last", SATRX_Utils::rawLast());
+                if (SATRX_Utils::rawGet(from, fr)) {
+                    char b64[((SATRX_Utils::RAW_MAX + 2) / 3) * 4 + 4];
+                    base64Encode(fr.d, fr.len, b64, sizeof(b64));
+                    j.unum("n", fr.n);
+                    j.text("k", SATRX_Utils::kindText(fr.kind));
+                    if (fr.utc) j.unum("t", fr.utc);
+                    j.num("r", fr.rssi);
+                    if (fr.kind == SATRX_Utils::K_LORA) j.num("s", fr.snr);
+                    j.unum("f", fr.hz);
+                    j.unum("sat", fr.norad);
+                    j.text("d", b64);
+                }
+                j.send(sendLine);
                 reply(cmd, id);
             #else
                 reply(cmd, id, "not available");
