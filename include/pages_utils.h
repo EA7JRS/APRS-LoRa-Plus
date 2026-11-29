@@ -116,6 +116,7 @@ namespace PAGES_Utils {
     const char* screenRight();
     const char* screenRow(uint8_t r);
     uint8_t     screenRows();
+    void        viewData(int page, String& out);   // datos de las paginas para una pantalla externa (orden BLE "view"): pares "k":v con coma delante
     uint32_t    screenAgeMs();
     void    cwRemoteSession();          // modo MORSE: manipulador conectado al movil (eventos BLE_Control::KeyEvent)
 

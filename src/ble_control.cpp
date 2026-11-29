@@ -381,6 +381,9 @@ namespace {
         caps["ais"] = true;                                      // receptor AIS: eventos "ais", ordenes "aislist", "aisin", "aisset" (modo 12 en la T-TWR, modulo por UART)
         caps["netreq"] = true;                                   // el tracker puede pedir a la app que baje el tiempo o los satelites (evento "netreq")
         caps["rkeys"] = true;                                    // "screen" con k: el boton del equipo (siguiente / anterior / atras)
+        #ifdef HAS_APRS_PAGES
+            caps["view"] = 1;                                    // orden "view" y sub "view": datos de las paginas para APRS LoRa+ Display
+        #endif
         caps["wxnet"] = true;                                    // tiempo de internet de la app para TELEMETRY (orden "wxnet")
         caps["alerts"] = true;                                   // avisos oficiales de la app ("alert", "alertdel", "alertclr", "spacewx"; eventos "alertsv", "alerts", "alert", "spacewx")
         #ifdef HAS_SA868
@@ -656,6 +659,18 @@ namespace {
     // ---------------------------------------------------------------- app: acciones, pantalla, mensajes, estaciones, configuracion
 
     uint32_t screenEveryMs = 0, screenLastMs = 0;
+    uint32_t viewEveryMs = 0, viewLastMs = 0;
+
+    // Datos de las paginas para una pantalla externa que las dibuja ella (APRS LoRa+ Display): ver docs/BLE_CONTROL.md, "view"
+    void sendView(int page) {                                    // page: lo pesado de esa pagina (perfil de altitud); -1 = lo comun
+        #ifdef HAS_APRS_PAGES
+            String s = "{\"e\":\"view\",\"p\":";
+            s += page;
+            PAGES_Utils::viewData(page, s);
+            s += "}\n";
+            sendLine(s);
+        #endif
+    }
     uint32_t msgSeen = 0;
 
     void sendScreen() {
@@ -1636,11 +1651,14 @@ namespace {
         else if (strcmp(cmd, "gnss") == 0)    sendGnss();
         else if (strcmp(cmd, "sky") == 0)     sendSky();
         else if (strcmp(cmd, "dapnet") == 0)  sendDapnet();
+        else if (strcmp(cmd, "view") == 0)    sendView(doc["p"] | -1);
         else if (strcmp(cmd, "sub") == 0) {
             const int s = doc["sensors"] | -1;
             const int g = doc["gnss"] | -1;
             const int sc = doc["screen"] | -1;
             const int sk = doc["sky"] | -1;
+            const int vw = doc["view"] | -1;
+            if (vw >= 0) viewEveryMs = vw == 0 ? 0 : (uint32_t)max(vw, 1) * 1000UL;
             if (sk >= 0) skyEveryMs = sk == 0 ? 0 : (uint32_t)max(sk, 2) * 1000UL;
             if (sc >= 0) screenEveryMs = sc == 0 ? 0 : (uint32_t)max(sc, 1) * 1000UL;
             if (s >= 0) sensorsEveryMs = s == 0 ? 0 : (uint32_t)max(s, 2) * 1000UL;
@@ -2488,6 +2506,7 @@ namespace BLE_Control {
         gnssEveryMs    = 0;
         skyEveryMs     = 0;
         screenEveryMs  = 0;
+        viewEveryMs    = 0;
         cfgAbort();
     }
 
@@ -2546,6 +2565,7 @@ namespace BLE_Control {
         if (gnssEveryMs && now - gnssLastMs >= gnssEveryMs)          { gnssLastMs = now; sendGnss(); }
         if (skyEveryMs && now - skyLastMs >= skyEveryMs)             { skyLastMs = now; sendSky(); }
         if (screenEveryMs && now - screenLastMs >= screenEveryMs)    { screenLastMs = now; sendScreen(); }
+        if (viewEveryMs && now - viewLastMs >= viewEveryMs)          { viewLastMs = now; sendView(-1); }
     }
 
     void nmea(const char* text, size_t length) {

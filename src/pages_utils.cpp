@@ -7642,6 +7642,198 @@ namespace PAGES_Utils {
         return false;
     }
 
+    // Datos de las paginas para una pantalla externa que las dibuja a su manera (APRS LoRa+ Display, orden BLE "view"; EA7JRS).
+    // Solo lo que no sale ya en otros eventos (status, gnss, sky, sensors, heard, msgs, alerts...). Escribe pares "k":v sueltos
+    // (sin llaves) en out.
+    namespace {
+        struct VW {
+            String& s;
+            explicit VW(String& out) : s(out) {}
+            void key(const char* k) { s += ",\""; s += k; s += "\":"; }
+            void esc(const char* v) {
+                s += '"';
+                for (; v && *v; v++) {
+                    const unsigned char c = (unsigned char)*v;
+                    if (c == '"' || c == '\\') { s += '\\'; s += (char)c; }
+                    else if (c < 0x20) s += ' ';
+                    else if (c >= 0x80) s += '?';              // la pantalla del tracker es ASCII (0xF7 = grado no se manda)
+                    else s += (char)c;
+                }
+                s += '"';
+            }
+            void text(const char* k, const char* v) { key(k); esc(v); }
+            void num(const char* k, long v) { key(k); s += v; }
+            void flt(const char* k, double v, int d = 1) {
+                if (isnan(v) || isinf(v)) return;
+                key(k);
+                char b[24];
+                snprintf(b, sizeof(b), "%.*f", d, v);
+                s += b;
+            }
+            void flag(const char* k, bool v) { key(k); s += v ? "true" : "false"; }
+        };
+    }
+
+    void viewData(int want, String& out) {
+        VW w(out);
+        const uint32_t nowMs = millis();
+        w.num("cur", page);
+        w.num("home", modeHomePage());
+        {   // paginas que se ven en el modo de ahora, en orden
+            w.key("vis");
+            out += '[';
+            bool first = true;
+            for (uint8_t i = 0; i < PAGE_COUNT; i++) {
+                if (!pageVisible(i)) continue;
+                if (!first) out += ',';
+                out += (int)i;
+                first = false;
+            }
+            out += ']';
+        }
+        w.flag("aprs", aprsMode());
+        w.num("u", unitSystem);
+        w.num("cf", coordFormat);
+        w.text("bat", batteryText());
+        w.flag("sos", sosState == SOS_ACTIVE);
+        time_t t = now();
+
+        // MAIN: baliza y ultima estacion
+        w.text("bm", beaconManualMode ? "M" : (smartBeaconActive ? "S" : "A"));
+        if (!beaconManualMode && !sendUpdate && lastTxTime != 0) {
+            const uint32_t interval = smartBeaconActive ? txInterval : (uint32_t)Config.nonSmartBeaconRate * 60UL * 1000UL;
+            const uint32_t elapsed = nowMs - lastTxTime;
+            w.num("ntx", elapsed >= interval ? 0 : (long)((interval - elapsed) / 1000));
+        }
+        if (sendUpdate) w.flag("txnow", true);
+        w.text("call", currentBeacon->callsign.c_str());
+        if (currentBeacon->symbol.length() > 0) { char sy[3] = { currentBeacon->symbol[0], currentBeacon->overlay.length() ? currentBeacon->overlay[0] : '/', 0 }; w.text("sym", sy); }
+        w.flag("ga", gpsIsActive);
+        if (!gpsIsActive && gpsOffSinceMs) w.num("goff", (long)((nowMs - gpsOffSinceMs) / 1000));
+        if (lastRxCall[0]) { w.text("lrc", lastRxCall); w.num("lra", (long)((nowMs - lastRxMs) / 1000)); }
+        if (MSG_Utils::getNumWLNKMails() > 0) w.num("wl", MSG_Utils::getNumWLNKMails());
+        {
+            const char* tag = "--";
+            if (LoRa_Utils::isAisActive()) tag = "AIS";
+            else switch (loraIndex) { case 0: tag = "Eu"; break; case 1: tag = "PL"; break; case 2: tag = "UK"; break; case 3: tag = "US"; break; default: break; }
+            #ifdef HAS_SA868
+            tag = SA868::modeM17() ? "M17" : (SA868::mode9600() ? "9k6" : "1k2");
+            #endif
+            w.text("band", tag);
+        }
+        {   // satelites a la vista y constelaciones
+            #ifdef GPS_CONFIG_CONSTELLATIONS
+                w.num("inview", GPS_Utils::satsInView());
+            #endif
+            char tags[12];
+            gnssTags(tags, sizeof(tags));
+            if (tags[0]) w.text("gt", tags);
+        }
+
+        // CLOCK: zona y formato (la pantalla externa lleva su propia hora con su RTC; "t" solo le sirve para corregirla, y se
+        // manda solo si la hora del tracker es buena: GPS, NTP o DAPNET)
+        if (year(t) >= 2024) {
+            bool dst = false;
+            const int offsetMin = zoneOffsetMinutes(zoneMode, zoneHalfHours, (int64_t)t, &dst);
+            w.num("tz", offsetMin);
+            w.flag("dst", dst);
+            if (zoneMode == ZONE_AUTO_EU) w.text("zn", zoneAbbreviation(zoneMode, dst));
+            const bool gpsTime = gpsIsActive && gps.time.isValid() && gps.time.age() < 10000;
+            const bool netTime = TIME_Utils::source() == TIME_Utils::SRC_NTP || TIME_Utils::source() == TIME_Utils::SRC_DAPNET;
+            if (gpsTime || netTime) { w.num("t", (long)t); w.text("ts", gpsTime ? "GPS" : TIME_Utils::sourceName()); }
+        }
+        w.flag("h24", clock24h);
+
+        // COMPASS: rumbo fundido (referido al norte elegido), origen, declinacion y destino
+        {
+            const bool valid = fusion.valid();
+            const float decl = currentDeclination();
+            const float trueHeading = valid ? fusion.heading() : 0.0f;
+            if (valid) w.flt("hdg", northTrue ? trueHeading : wrap360(trueHeading - decl), 1);
+            const char* source = "---";
+            switch (fusion.source()) { case HSRC_MAG: source = "MAG"; break; case HSRC_GPS: source = "GPS"; break; case HSRC_GYRO: source = "GYRO"; break; default: break; }
+            w.text("hs", source);
+            if (compassMode != 2 && !MAG_Utils::isHeadingValid()) w.flag("mp", true);
+            w.flag("nt", northTrue);
+            w.flt("dec", decl, 1);
+            const Station* target = compassStation();
+            if (target) {
+                w.text("tc", target->call);
+                if (target->hasPosition) { w.flt("tla", target->lat, 6); w.flt("tlo", target->lon, 6); }
+                char sy[3] = { target->symbol, target->table, 0 };
+                if (target->symbol) w.text("tsy", sy);
+            }
+        }
+
+        // ALTIMETER
+        if (altitudeAvailable()) { w.text("as", altitudeSource()); w.flt("alt", GPS_Utils::getAltitudeMeters(), 1); }
+        w.flt("vs", vsStopped ? 0.0f : altProfile.verticalSpeedMpm(), 1);
+        w.flt("asc", altProfile.ascentM(), 0);
+        w.flt("dsc", altProfile.descentM(), 0);
+        #ifdef GPS_BARO_ALTITUDE
+            {
+                const float q = BARO_Utils::getQnh();
+                if (q > 0.0f) { w.flt("qnh", q, 1); w.text("qf", BARO_Utils::isManualQnh() ? "*" : (BARO_Utils::isNetQnh() ? "N" : "")); }
+            }
+        #endif
+        if (want == PAGE_ALT && altProfile.count() > 0) {       // perfil entero solo si se pide esta pagina (hasta 120 puntos)
+            w.num("aps", (long)altProfile.stepMs());
+            w.key("ap");
+            out += '[';
+            for (uint8_t i = 0; i < altProfile.count(); i++) { if (i) out += ','; out += (int)lroundf(altProfile.at(i)); }
+            out += ']';
+        }
+
+        // TELEMETRY: pronostico del tracker con su barometro (o la presion de internet), tendencia y helada
+        {
+            WX_Utils::Reading r;
+            NET_WX::Data nd;
+            const bool haveNet = NET_WX::get(nd);
+            const bool haveSensor = WX_Utils::getReading(r);
+            const bool netP = !(haveSensor && r.hasPressure) && haveNet && nd.hasP;
+            if ((haveSensor && r.hasPressure) || netP) {
+                float pressure = netP ? nd.pressureHpa : r.pressureHpa;
+                #ifdef GPS_BARO_ALTITUDE
+                    if (!netP) {
+                        float reduced = BARO_Utils::reducedPressure(r.pressureHpa, r.tempC);
+                        if (reduced > 800.0f && reduced < 1100.0f) pressure = reduced;
+                    }
+                #endif
+                float delta = 0;
+                bool hasDelta = netP ? NET_WX::delta3h(delta) : pressureTrend.delta3h(delta);
+                Trend tr = netP ? (hasDelta ? PressureTrend::classifyDelta(delta) : TREND_UNKNOWN) : pressureTrend.trend();
+                bool netTrend = false;
+                if (!netP && (!hasDelta || tr == TREND_UNKNOWN) && haveNet && nd.hasP && NET_WX::delta3h(delta)) {
+                    hasDelta = true;
+                    tr = PressureTrend::classifyDelta(delta);
+                    netTrend = true;
+                }
+                const bool netH = !(haveSensor && r.hasHumidity) && haveNet && nd.hasH && nd.hasT;
+                const float fT = netH ? nd.tempC : (haveSensor ? r.tempC : (nd.hasT ? nd.tempC : 15.0f));
+                const float fH = netH ? nd.humidity : (haveSensor && r.hasHumidity ? r.humidity : -1.0f);
+                const float dew = fH >= 0 ? dewPointC(fT, fH) : 0.0f;
+                ForecastExtra ex;
+                if (haveNet) {
+                    if (nd.hasWind) { ex.windDeg = nd.windDeg; ex.windMs = nd.windMs; }
+                    if (nd.hasClouds) ex.clouds = nd.clouds;
+                    if (nd.hasRain) ex.rainMmH = nd.rainMmH;
+                    double la, lo;
+                    if (ownPosition(la, lo)) ex.north = la >= 0;
+                }
+                char forecast[20];
+                forecastText(pressure, hasDelta, tr, fT, fH, dew, ex, forecast, sizeof(forecast), hasDelta ? delta : NAN);
+                w.text("fc", forecast);
+                w.flag("fcn", netP || netH || netTrend || ex.any());
+                w.flt("msl", pressure, 1);
+                if (hasDelta) { w.flt("d3", delta, 1); if (netTrend || netP) w.flag("d3n", true); }
+                w.text("trd", PressureTrend::trendShort(tr));
+            }
+            if (haveSensor && r.hasHumidity && year(t) >= 2024 && frostSampleT != 0 && t >= frostSampleT && t - frostSampleT < 16UL * 3600UL)
+                w.flt("frost", frostMinC(frostT18, frostTd18), 0);
+            if (haveSensor && r.hasGas && !iaq.ready()) w.num("iaqw", (long)((iaq.warmupRemainingSec(nowMs) + 59) / 60));
+        }
+    }
+
 }
 
 #endif

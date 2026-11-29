@@ -174,6 +174,7 @@ Regla del proyecto: **todas las funciones del tracker se controlan desde la app 
 | `actlist` | — | Un evento `actlist` por página: `{"e":"actlist","p":2,"pt":"MORSE","items":[{"n":"CW0","l":"Send CW 1","ok":false?}]}`; al final `{"e":"actlist","end":true,"pages":N}`. Solo salen las páginas visibles en el modo actual. `ok:false` = la opción existe pero no se ejecuta por BLE. |
 | `act` | `a` = nombre (`n` de `actlist`, sin distinguir mayúsculas) | `ok` o `err` (`accion desconocida`, `no disponible por BLE`, `no disponible en este modo`). Ejecuta **cualquier** opción de los menús del equipo (baliza, perfil, mensajes, brújula, SOS, rotor, SAT, DAPNET, CW, reloj...). Si la opción es de otra página, el equipo cambia a esa página. No se ejecutan por `act`: abrir submenús, `MENU`, `MODE_CHANGE` (usa `mode`), escucha / entrenador CW interactivos y las sintonías WSPR / CW-baliza (tienen su orden propia) |
 | `screen` | `p` página (opc.), `k` botón del equipo (opc.; 1 siguiente, −1 anterior —vistas de la página y luego páginas, saltando las que el modo no tiene—, 0 atrás; `caps.rkeys`), `every` segundos (opc., 0 = no) | `ok` si cambia algo y evento `screen`: `{"e":"screen","p","cur","t":título,"r":derecha,"age":ms,"on":pantalla encendida,"rows":["...", ...]}`: el texto de la última pantalla dibujada (las filas de texto; gráficos como brújula o mapas no salen). También `sub` con `"screen":s` |
+| `view` | `p` página (opc.; con `13` = ALTIMETER añade el perfil de altitud) | evento `view` con los datos de las páginas que no van en otros eventos, para una pantalla que las dibuja ella (APRS LoRa+ Display: 3.5, 2.8B y 1.69; `caps.view` = 1). También `sub` con `"view":s` (sin perfil). Ver «Datos de las páginas» |
 | `msgs` | `from`, `cnt` (1–20, 10) | `{"e":"msgs","tot","unread","from","items":[{"i","d":"R"\|"T","ep","st","ack","c","t"}]}`; `st`: 0 sin leer, 1 leído, 2 enviado, 3 esperando ack, 4 con ack, 5 fallido. 0 = el más reciente |
 | `msg` | `to`, `t` (≤ 67), `ack` (true) | `{"e":"ok","c":"msg","ack":n}` y el mensaje sale por el aire con la siguiente ventana. Solo en modos APRS (también M17: va como paquete M17 de protocolo APRS) |
 | `m17sms` | `to` (≤ 9; vacío = `@ALL`), `t` (≤ 800, una línea) | SMS M17 (protocolo 0x05) a otra radio M17; un solo envío, sin confirmación. `ok` cuando ha salido; `err` `not in M17 mode`, `not sent (callsign not valid for M17?)`. Solo con `caps.m17` y en el modo M17. Emite: la app exige indicativo validado |
@@ -197,6 +198,28 @@ Regla del proyecto: **todas las funciones del tracker se controlan desde la app 
 | `cfgset` | `s`:`begin` (`n` = bytes totales, `reboot` true) → `s`:`c` (`d` = texto, ≤ 180 caracteres por orden) → `s`:`end` (o `abort`) | **Sustituye el fichero entero**: la app lee la configuración con `cfgget`, cambia lo que toque y la sube completa. Un trozo por orden y espera de `ok`. Al `end` el tracker comprueba el tamaño y que llaves y corchetes cuadren, guarda y reinicia (salvo `reboot:false`); al arrancar, `Configuration::readFile()` pone el valor por defecto a lo que falte o esté fuera de rango. Las claves (WiFi, PIN...) viajan tal cual: el enlace va cifrado y emparejado con PIN |
 
 `sensors` incluye ahora todos los sensores: además de los anteriores, `wxSensor`, `gas` (kΩ), `iaq`/`iaqLabel`, `accel` y `gyro` ([x,y,z]), `flat`, `magCal`/`magAlign`/`magOff`, `charging`, `chg` (estado del cargador de la AXP2101: `trickle`, `pre`, `cc`, `cv`, `done`, `stop`), `vbus`, `pmuTemp`, `battMa`, `battPct` y `heap`. También `bst` (estado de la batería: `none`, `unknown`, `discharging`, `charging`, `full`; sin PMU se deduce de la tendencia de la tensión), `bLeftH` (horas hasta vaciarse o llenarse, si se puede estimar), `bPctH` (%/h de la última media hora) y `bSave` (ahorro automático activo: descargando y por debajo de `battery.saveBelow` %).
+
+
+## Datos de las páginas (orden `view`, `caps.view` = 1)
+
+Para una pantalla externa que dibuja las páginas del tracker a su manera (APRS LoRa+ Display en las placas pequeñas). Solo lo que no sale ya en `status`, `gnss`, `sky`, `sensors`, `heard`, `msgs`, `alerts` o `spacewx`; la hora, el sol, la luna, el locator, las distancias y los rumbos los calcula la pantalla. Cada campo solo si hay dato.
+
+```json
+{"e":"view","p":-1,"cur":0,"home":0,"vis":[0,1,9,10,11,12,13,14,15,16,17],"aprs":true,"u":0,"cf":0,"bat":"87%","sos":false,
+ "bm":"S","ntx":135,"call":"EA7JRS-7","sym":">/","ga":true,"lrc":"EA7ABC-9","lra":42,"band":"Eu","inview":14,"gt":"GEBR+S",
+ "tz":60,"dst":false,"zn":"CET","t":1795932960,"ts":"GPS","h24":true,
+ "hdg":118.2,"hs":"GPS","nt":true,"dec":0.8,"tc":"EA7JRS-9","tla":37.215,"tlo":-3.89,"tsy":">/",
+ "as":"BARO","alt":512.4,"vs":1.5,"asc":120,"dsc":80,"qnh":1015.2,"qf":"",
+ "fc":"Fair, stable","fcn":false,"msl":1016.1,"d3":-0.4,"trd":"steady"}
+```
+
+- Páginas (`cur`, `home`, `vis`): números del `enum Page` de `pages_utils.cpp` (0 MAIN, 1 MESSAGES, 2 MORSE, 3 CW BEACON, 4 WSPR, 5 LR-FHSS, 6 DAPNET, 7 SATELLITE, 8 ROTOR, 9 LAST APRS, 10 STATIONS, 11 GPS, 12 COMPASS, 13 ALTIMETER, 14 TELEMETRY, 15 CLOCK, 16 LORA, 17 SYSTEM, 18 GROUP, 19 FM, 20 BCAST, 21 AIS, 22 SSDV, 23 RTTY), los mismos de `actlist`. `vis` = las que tiene el modo de ahora, en orden.
+- `u` unidades (0 métrico, 1 imperial, 2 náutico), `cf` coordenadas (0 grados, 1 grados y minutos, 2 grados, minutos y segundos), `bat` el texto de la batería de la cabecera, `sos` baliza de emergencia en curso.
+- MAIN: `bm` baliza manual / automática / SmartBeaconing (M / A / S), `ntx` segundos hasta la siguiente (si se sabe), `txnow`, `call` y `sym` (código y tabla) del perfil, `ga` GPS encendido (`goff` s apagado), `lrc` / `lra` última estación recibida y hace cuánto, `wl` correos Winlink, `band` (Eu, PL, UK, US, AIS; en la T-TWR 1k2, 9k6, M17), `inview` satélites a la vista, `gt` constelaciones.
+- CLOCK: `tz` desfase en minutos de la zona elegida, `dst`, `zn` (CET / CEST con la zona automática europea), `h24`. `t` (hora Unix) y `ts` solo si la hora del tracker es buena (GPS, NTP o DAPNET): la pantalla lleva su propio reloj y solo lo corrige con ella.
+- COMPASS: `hdg` rumbo fundido referido al norte elegido (`nt` true = verdadero), `hs` origen (MAG, GPS, GYRO), `mp` magnetómetro con problema, `dec` declinación, `tc` / `tla` / `tlo` / `tsy` destino de la brújula.
+- ALTIMETER: `as` origen (BARO, GPS), `alt`, `vs` m/min, `asc` / `dsc` m, `qnh` con `qf` (`*` manual, `N` de internet); con `p` = 13, `ap` (perfil en m, el más antiguo primero) y `aps` (ms entre puntos).
+- TELEMETRY: `fc` pronóstico del tracker (`fcn` = con datos de internet), `msl` presión al nivel del mar, `d3` cambio en 3 h (`d3n` de internet), `trd` tendencia, `frost` mínima prevista si hay riesgo de helada, `iaqw` minutos que faltan para el IAQ.
 
 ## Modos
 
