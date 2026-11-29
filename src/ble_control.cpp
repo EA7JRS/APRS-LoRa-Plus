@@ -62,6 +62,8 @@
 #include "sleep_utils.h"
 #include <SPIFFS.h>
 #include "freertos/stream_buffer.h"
+#include "keyboard_utils.h"
+#include "rdisp.h"
 #ifdef FAN_CTRL_PIN
     #include "thermal_utils.h"
 #endif
@@ -74,6 +76,7 @@
 #define CONTROL_EVT_UUID        "4c6f5261-2b00-4ea7-a000-000000000003"
 #define CONTROL_NMEA_UUID       "4c6f5261-2b00-4ea7-a000-000000000004"
 #define CONTROL_OTA_UUID        "4c6f5261-2b00-4ea7-a000-000000000005"
+#define CONTROL_DRAW_UUID       "4c6f5261-2b00-4ea7-a000-000000000006"   // pantalla remota: tramas binarias de la pantalla (rdisp.h)
 
 #define CONTROL_PROTOCOL        1
 #define CONTROL_LINE_MAX        256
@@ -109,6 +112,8 @@ extern bool             smartBeaconActive;
 extern bool             sosActive;
 extern bool             batteryConnected;
 extern bool             displayState;
+extern int              menuDisplay;
+extern uint32_t         displayTime;
 
 // Modo pedido para el siguiente arranque: sobrevive a ESP.restart() (no al apagado) sin escribir la flash
 RTC_NOINIT_ATTR uint32_t    bootModeMagic;
@@ -123,6 +128,10 @@ namespace {
     NimBLECharacteristic*   evtChar         = nullptr;
     NimBLECharacteristic*   nmeaChar        = nullptr;
     NimBLECharacteristic*   otaChar         = nullptr;
+    NimBLECharacteristic*   drawChar        = nullptr;     // pantalla remota (APRS LoRa+ Display)
+    uint8_t                 drawPkt[256];                  // paquete en curso: si la notificacion no sale, se repite
+    size_t                  drawPktLen      = 0;
+    uint32_t                drawLastMs      = 0;
     StreamBufferHandle_t    otaStream       = nullptr;
     volatile bool           otaActive       = false;
     volatile bool           otaOverflow     = false;
@@ -381,6 +390,9 @@ namespace {
         caps["ais"] = true;                                      // receptor AIS: eventos "ais", ordenes "aislist", "aisin", "aisset" (modo 12 en la T-TWR, modulo por UART)
         caps["netreq"] = true;                                   // el tracker puede pedir a la app que baje el tiempo o los satelites (evento "netreq")
         caps["rkeys"] = true;                                    // "screen" con k: el boton del equipo (siguiente / anterior / atras)
+        #ifdef HAS_APRS_PAGES
+            caps["draw"] = RDISP::VERSION;                       // pantalla remota: tramas de la pantalla por ...0006 (docs: Pantalla remota)
+        #endif
         caps["wxnet"] = true;                                    // tiempo de internet de la app para TELEMETRY (orden "wxnet")
         caps["alerts"] = true;                                   // avisos oficiales de la app ("alert", "alertdel", "alertclr", "spacewx"; eventos "alertsv", "alerts", "alert", "spacewx")
         #ifdef HAS_SA868
@@ -2105,8 +2117,22 @@ namespace {
                 if (key == 1) PAGES_Utils::next();
                 else if (key == -1) PAGES_Utils::previous();
                 else if (key == 0) PAGES_Utils::back();
+                else if (key >= 2 && key <= 5) {                // pantalla remota: el boton del equipo tal cual (tambien en los menus)
+                    if (!displayState && key != 4) {            // con la pantalla apagada, la primera pulsacion solo la enciende
+                        displayToggle(true);
+                        displayTime = millis();
+                    } else if (key == 4) KEYBOARD_Utils::downArrow();       // 1P: siguiente
+                    else if (key == 5) KEYBOARD_Utils::upArrow();           // anterior
+                    else if (key == 2) KEYBOARD_Utils::rightArrow();        // LP: submenu / elegir
+                    else {                                                  // 2P: atras / menu
+                        displayTime = millis();
+                        if (menuDisplay == 0) { if (!PAGES_Utils::back()) menuDisplay = 1; }
+                        else menuDisplay = 0;
+                    }
+                }
                 const int every = doc["every"] | -1;
                 if (every >= 0) screenEveryMs = every == 0 ? 0 : (uint32_t)max(every, 1) * 1000UL;
+                if (doc["draw"].is<bool>() && doc["draw"].as<bool>()) RDISP::forceNext();   // pantalla remota: la trama de ahora, aunque no cambie
                 if (p >= 0 || every >= 0 || key != -99) reply(cmd, id);
                 sendScreen();
             #else
@@ -2427,6 +2453,16 @@ namespace {
         }
     };
 
+    // Pantalla remota (EA7JRS): con la suscripcion se graban las pantallas (rdisp) y el bucle las manda por partes
+    class DrawCallbacks : public NimBLECharacteristicCallbacks {
+        void onSubscribe(NimBLECharacteristic* characteristic, NimBLEConnInfo& connInfo, uint16_t subValue) override {
+            #ifdef HAS_APRS_PAGES
+                RDISP::setWanted(subValue != 0);
+                drawPktLen = 0;
+            #endif
+        }
+    };
+
 }
 
 extern bool messageLed;     // msg_utils.cpp: mensajes sin leer (LED de aviso)
@@ -2453,6 +2489,10 @@ namespace BLE_Control {
         otaChar->setCallbacks(new OtaCallbacks());
         cmdChar->setCallbacks(new CommandCallbacks());
         nmeaChar->setCallbacks(new NmeaCallbacks());
+        #ifdef HAS_APRS_PAGES
+            drawChar = service->createCharacteristic(CONTROL_DRAW_UUID, NIMBLE_PROPERTY::NOTIFY);
+            drawChar->setCallbacks(new DrawCallbacks());
+        #endif
         dapnetSeen = DAPNET_Utils::received();
         logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "BLE Ctrl", "Control service ready (protocol %d)", CONTROL_PROTOCOL);
     }
@@ -2484,6 +2524,10 @@ namespace BLE_Control {
         if (otaActive) { FW_Update::bleAbort(); otaStop(); displayPopup("Firmware update", "Cancelled", "Link lost", -1, 1500); }
         keyDelay       = KEY_DELAY_DEFAULT_MS;
         nmeaWanted     = false;
+        #ifdef HAS_APRS_PAGES
+            RDISP::setWanted(false);
+            drawPktLen     = 0;
+        #endif
         sensorsEveryMs = 0;
         gnssEveryMs    = 0;
         skyEveryMs     = 0;
@@ -2501,6 +2545,17 @@ namespace BLE_Control {
             logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "BLE Ctrl", "Command queue full: %lu commands lost", (unsigned long)queueDropsLogged);
         }
         GPS_Utils::aidPump();
+        #ifdef HAS_APRS_PAGES
+            // pantalla remota: un paquete por vuelta (nunca bloquea el bucle); si la pila no lo acepta, se repite en la siguiente
+            if (drawChar && connected && authed && (drawPktLen || RDISP::pending()) && millis() - drawLastMs >= 4) {
+                if (!drawPktLen) drawPktLen = RDISP::nextPacket(drawPkt, chunkSize() < sizeof(drawPkt) ? chunkSize() : sizeof(drawPkt));
+                if (drawPktLen) {
+                    drawChar->setValue(drawPkt, drawPktLen);
+                    if (drawChar->notify()) drawPktLen = 0;
+                    drawLastMs = millis();
+                }
+            }
+        #endif
         if (connected && authed) sendLeds(ledSent == 0xFFFFFFFF);
         if (keyEventWaiting()) {
             #ifdef HAS_APRS_PAGES

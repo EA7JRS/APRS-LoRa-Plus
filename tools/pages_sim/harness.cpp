@@ -5,6 +5,7 @@
  * en un color; sin el, 160x80 a color como las TFT. Si una pagina nueva usa algo que aqui no existe, se anade su sustituto. */
 #include "Arduino.h"
 #include "Adafruit_GFX.h"
+#include "rdisp.h"
 #include <TimeLib.h>
 #include <vector>
 #include "pages_core.h"
@@ -52,10 +53,10 @@ static const uint32_t PALL[]={0xF4F7FA,0xFFFFFF,0x131A22,0x1B8DB8,0xB05E00,0x1E9
 const uint32_t* PAL = PALD; uint32_t curInk = PALD[2];
 #ifdef OLED
 bool pagesHasColor() { return false; }
-void pagesInk(uint8_t) { curInk = 0x9FE8FF; }
+void pagesInk(uint8_t i) { curInk = 0x9FE8FF; RDISP::ink(i); }
 #else
 bool pagesHasColor() { return true; }
-void pagesInk(uint8_t i) { curInk = PAL[2 + (i < INK_COUNT ? i : 0)]; }
+void pagesInk(uint8_t i) { curInk = PAL[2 + (i < INK_COUNT ? i : 0)]; RDISP::ink(i); }
 #endif
 static uint32_t bgColor() {
 #ifdef OLED
@@ -68,14 +69,16 @@ void Canvas::clear() { for (auto& r : px) for (auto& p : r) p = bgColor(); pages
 void Canvas::drawPixel(int16_t x, int16_t y, uint16_t c) { if (x >= 0 && x < SW && y >= 0 && y < SH) px[y][x] = c ? curInk : bgColor(); }
 
 void pagesZone(uint8_t) {}
-void pagesFillRect(int x, int y, int w, int h, bool on) { display.fillRect(x, y, w, h, on ? 1 : 0); }
-void pagesDrawRect(int x, int y, int w, int h, bool on) { display.drawRect(x, y, w, h, on ? 1 : 0); }
-void pagesDrawLine(int x0, int y0, int x1, int y1, bool on) { display.drawLine(x0, y0, x1, y1, on ? 1 : 0); }
-void pagesDrawCircle(int x, int y, int r, bool on) { display.drawCircle(x, y, r, on ? 1 : 0); }
-void pagesFillCircle(int x, int y, int r, bool on) { display.fillCircle(x, y, r, on ? 1 : 0); }
-void pagesFillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, bool on) { display.fillTriangle(x0, y0, x1, y1, x2, y2, on ? 1 : 0); }
+int pagesCanvasY(int y) { return y; }
+void pagesFillRect(int x, int y, int w, int h, bool on) { RDISP::fillRect(x, y, w, h, on); display.fillRect(x, y, w, h, on ? 1 : 0); }
+void pagesDrawRect(int x, int y, int w, int h, bool on) { RDISP::rect(x, y, w, h, on); display.drawRect(x, y, w, h, on ? 1 : 0); }
+void pagesDrawLine(int x0, int y0, int x1, int y1, bool on) { RDISP::line(x0, y0, x1, y1, on); display.drawLine(x0, y0, x1, y1, on ? 1 : 0); }
+void pagesDrawCircle(int x, int y, int r, bool on) { RDISP::circle(x, y, r, on); display.drawCircle(x, y, r, on ? 1 : 0); }
+void pagesFillCircle(int x, int y, int r, bool on) { RDISP::fillCircle(x, y, r, on); display.fillCircle(x, y, r, on ? 1 : 0); }
+void pagesFillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, bool on) { RDISP::triangle(x0, y0, x1, y1, x2, y2, on); display.fillTriangle(x0, y0, x1, y1, x2, y2, on ? 1 : 0); }
 static uint32_t rgb565(uint16_t c) { uint32_t r = (c >> 11) & 31, g = (c >> 5) & 63, b = c & 31; return ((r * 255 / 31) << 16) | ((g * 255 / 63) << 8) | (b * 255 / 31); }
 void pagesIcon4(int x, int y, int size, const uint16_t* colors, const uint8_t* alphas, const uint8_t* pixels, bool onInk) {
+    RDISP::icon4(x, y, size, colors, alphas, pixels, onInk);
     for (int j = 0; j < size; j++) for (int i = 0; i < size; i++) {
         const int k = j * size + i; const uint8_t b = pixels[k >> 1]; const uint8_t v = (k & 1) ? (b & 0x0F) : (b >> 4);
         if (!v) continue;
@@ -86,6 +89,7 @@ void pagesIcon4(int x, int y, int size, const uint16_t* colors, const uint8_t* a
     }
 }
 void pagesText(int x, int y, const char* text, uint8_t size, bool inverted) {
+    RDISP::text(x, y, text, size, inverted);
     display.setTextSize(size);
     if (inverted) display.setTextColor(0, 1); else display.setTextColor(1);
     display.setCursor(x, y);
@@ -123,6 +127,7 @@ namespace ALERTS {
     bool hasSpace() { return true; }
     uint32_t spaceAgeS() { return 600; }
     float spaceSsn() { return ssn; }
+    float spaceMuf() { return 21.4f; }
     float hp = 3.3f; float spaceHp() { return hp; }
     float spaceGeomag(bool* isHp = nullptr) { if (isHp) *isHp = true; return hp; }
 }
@@ -243,13 +248,22 @@ static void png(const char* path, int scale) {
 
 static void shot(const char* name, void (*fn)()) {
     display.clear();
+    RDISP::forceNext();
+    RDISP::frameBegin(SW, SH);
     fn();
+    RDISP::frameEnd(fakeMillis);
+    { size_t n = 0; const uint8_t* f = RDISP::lastFrame(n); char q[256]; snprintf(q, sizeof(q), "%s/%s.bin", getenv("OUTDIR") ? getenv("OUTDIR") : "out", name);
+      FILE* o = fopen(q, "wb"); fwrite(f, 1, n, o); fclose(o); }
     char p[256]; snprintf(p, sizeof(p), "%s/%s.png", getenv("OUTDIR") ? getenv("OUTDIR") : "out", name);
     png(p, 4);
     printf("%s\n", p);
 }
 
 int main(int argc, char** argv) {
+#ifndef OLED
+    RDISP::setColorSource(true);
+#endif
+    RDISP::setWanted(true);
     fakeMillis = 3000 * 1000;
     const char* t = argc > 1 ? argv[1] : "2026-11-19T13:30:00";
     struct tm m = {}; strptime(t, "%Y-%m-%dT%H:%M:%S", &m); fakeNow = timegm(&m);

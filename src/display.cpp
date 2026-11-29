@@ -27,6 +27,7 @@
 #include "display.h"
 #include "pages_utils.h"
 #include "TimeLib.h"
+#include "rdisp.h"
 
 
 #ifdef HAS_TFT
@@ -317,6 +318,9 @@ void displayToggle(bool toggle) {
     // displayState sigue siempre al estado real de la pantalla (EA7JRS): antes, las ventanas de mensaje o de aviso la
     // encendian sin marcarla, la primera pulsacion se gastaba en «despertarla» y el modo ECO ya no la volvia a apagar
     displayState = toggle;
+    #ifdef HAS_APRS_PAGES
+        RDISP::screenOn(toggle, millis());                       // pantalla remota: se apaga y se enciende con la del equipo
+    #endif
     if (toggle) {
         #ifdef HAS_TFT
             analogWrite(TFT_BL, screenBrightness);
@@ -344,6 +348,7 @@ void displayToggle(bool toggle) {
 void displayShow(const String& header, const String& line1, const String& line2, int wait) {
     #ifdef HAS_APRS_PAGES
         if (pagesRunning && menuDisplay == 0) return;   // el carrusel de paginas gobierna la pantalla: no se pinta el aviso legacy ni su simbolo APRS (Manuel - EA7JRS)
+        if (RDISP::recording()) { const char* l[2] = {line1.c_str(), line2.c_str()}; RDISP::legacy(header.c_str(), l, 2, PAGES_W, PAGES_H, millis()); }
     #endif
     #ifdef HAS_TFT
         #if defined(TTGO_T_DECK_GPS) || defined(TTGO_T_DECK_PLUS)
@@ -526,6 +531,10 @@ void drawSymbol(int symbolIndex, bool bluetoothActive) {
 void displayShow(const String& header, const String& line1, const String& line2, const String& line3, const String& line4, const String& line5, int wait) {
     #ifdef HAS_APRS_PAGES
         if (pagesRunning && menuDisplay == 0) return;   // el carrusel de paginas gobierna la pantalla: no se pinta el aviso legacy ni su simbolo APRS (Manuel - EA7JRS)
+        if (RDISP::recording()) {                       // menus antiguos: tambien a la pantalla remota (EA7JRS)
+            const char* l[5] = {line1.c_str(), line2.c_str(), line3.c_str(), line4.c_str(), line5.c_str()};
+            RDISP::legacy(header.c_str(), l, 5, PAGES_W, PAGES_H, millis());
+        }
     #endif
     #ifdef HAS_TFT
         #if defined(TTGO_T_DECK_GPS) || defined(TTGO_T_DECK_PLUS)
@@ -709,12 +718,16 @@ void displayShow(const String& header, const String& line1, const String& line2,
 
     bool pagesHasColor() { return true; }
 
+    int pagesCanvasY(int y) { return y + pagesDy; }      // coordenada del lienzo entero (pantalla remota)
+
     void pagesSetLight(bool light) {
+        RDISP::setLight(light);
         pagesPal = light ? &PAL_LIGHT : &PAL_DARK;
         pagesInkColor = pagesPal->ink[INK_TEXT];
     }
 
     void pagesInk(uint8_t ink) {
+        RDISP::ink(ink);
         pagesInkColor = pagesPal->ink[ink < INK_COUNT ? ink : INK_TEXT];
     }
 
@@ -723,26 +736,32 @@ void displayShow(const String& header, const String& line1, const String& line2,
     }
 
     void pagesBegin() {
+        RDISP::setColorSource(true);
+        RDISP::frameBegin(PAGES_W, PAGES_H);
         pagesInk(INK_TEXT);
         pagesZone(PZ_BODY);
         sprite.fillSprite(pagesPal->bg);
     }
 
     void pagesFlush() {
+        RDISP::frameEnd(millis());
         sprite.pushSprite(0, 0);
     }
 
     void pagesFillRect(int x, int y, int w, int h, bool on) {
+        RDISP::fillRect(x, y + pagesDy, w, h, on);
         sprite.fillRect(PAGES_X(x), PAGES_Y(y), w * PAGES_SCALE, h * PAGES_SCALE, PAGES_COLOR(on));
     }
 
     void pagesDrawRect(int x, int y, int w, int h, bool on) {
+        RDISP::rect(x, y + pagesDy, w, h, on);
         for (int i = 0; i < PAGES_SCALE; i++) {      // el trazo crece hacia dentro para conservar el tamano
             sprite.drawRect(PAGES_X(x) + i, PAGES_Y(y) + i, w * PAGES_SCALE - 2 * i, h * PAGES_SCALE - 2 * i, PAGES_COLOR(on));
         }
     }
 
     void pagesDrawLine(int x0, int y0, int x1, int y1, bool on) {
+        RDISP::line(x0, y0 + pagesDy, x1, y1 + pagesDy, on);
         sprite.drawLine(PAGES_X(x0), PAGES_Y(y0), PAGES_X(x1), PAGES_Y(y1), PAGES_COLOR(on));
         #if PAGES_SCALE > 1
             sprite.drawLine(PAGES_X(x0) + 1, PAGES_Y(y0), PAGES_X(x1) + 1, PAGES_Y(y1), PAGES_COLOR(on));
@@ -751,6 +770,7 @@ void displayShow(const String& header, const String& line1, const String& line2,
     }
 
     void pagesDrawCircle(int x, int y, int r, bool on) {
+        RDISP::circle(x, y + pagesDy, r, on);
         sprite.drawCircle(PAGES_X(x), PAGES_Y(y), r * PAGES_SCALE, PAGES_COLOR(on));
         #if PAGES_SCALE > 1
             sprite.drawCircle(PAGES_X(x), PAGES_Y(y), r * PAGES_SCALE - 1, PAGES_COLOR(on));
@@ -758,15 +778,18 @@ void displayShow(const String& header, const String& line1, const String& line2,
     }
 
     void pagesFillCircle(int x, int y, int r, bool on) {
+        RDISP::fillCircle(x, y + pagesDy, r, on);
         sprite.fillCircle(PAGES_X(x), PAGES_Y(y), r * PAGES_SCALE, PAGES_COLOR(on));
     }
 
     void pagesFillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, bool on) {
+        RDISP::triangle(x0, y0 + pagesDy, x1, y1 + pagesDy, x2, y2 + pagesDy, on);
         sprite.fillTriangle(PAGES_X(x0), PAGES_Y(y0), PAGES_X(x1), PAGES_Y(y1), PAGES_X(x2), PAGES_Y(y2), PAGES_COLOR(on));
     }
 
     // Mapa de bits de 2 bits por pixel (0 fondo, 1..3 capas). En color: ondas, pin y L+ con los colores del logo
     void pagesBitmap2(int x, int y, int w, int h, const uint8_t* data) {
+        RDISP::bitmap2(x, y + pagesDy, w, h, data);
         for (int j = 0; j < h; j++) {
             for (int i = 0; i < w; i++) {
                 uint16_t n = (uint16_t)(j * w + i);
@@ -778,6 +801,7 @@ void displayShow(const String& header, const String& line1, const String& line2,
 
     // Imagen RGB565 (un uint16_t por pixel, fila a fila) en coordenadas del lienzo
     void pagesImage565(int x, int y, int w, int h, const uint16_t* data) {
+        RDISP::image565(x, y + pagesDy, w, h, data);
         for (int j = 0; j < h; j++) {
             for (int i = 0; i < w; i++) {
                 sprite.fillRect(PAGES_X(x + i), PAGES_Y(y + j), PAGES_SCALE, PAGES_SCALE, pgm_read_word(data + j * w + i));
@@ -786,6 +810,7 @@ void displayShow(const String& header, const String& line1, const String& line2,
     }
 
     void pagesIcon4(int x, int y, int size, const uint16_t* colors, const uint8_t* alphas, const uint8_t* pixels, bool onInk) {
+        RDISP::icon4(x, y + pagesDy, size, colors, alphas, pixels, onInk);
         const uint16_t under = onInk ? pagesInkColor : pagesPal->bg;
         for (int j = 0; j < size; j++) {
             for (int i = 0; i < size; i++) {
@@ -801,6 +826,7 @@ void displayShow(const String& header, const String& line1, const String& line2,
     }
 
     void pagesText(int x, int y, const char* text, uint8_t size, bool inverted) {
+        RDISP::text(x, y + pagesDy, text, size, inverted);
         sprite.setTextFont(0);
         sprite.setTextSize(size * PAGES_SCALE);
         if (inverted) sprite.setTextColor(pagesPal->onInk, pagesInkColor);
@@ -810,16 +836,23 @@ void displayShow(const String& header, const String& line1, const String& line2,
 #else
     bool pagesHasColor() { return false; }
     void pagesSetLight(bool) {}
-    void pagesInk(uint8_t) {}
+    int pagesCanvasY(int y) { return y; }
+    void pagesInk(uint8_t ink) { RDISP::ink(ink); }       // en la OLED no hay color, pero la pantalla remota si lo tiene
     void pagesZone(uint8_t) {}
-    void pagesImage565(int, int, int, int, const uint16_t*) {}
-    void pagesIcon4(int, int, int, const uint16_t*, const uint8_t*, const uint8_t*, bool) {}
+    void pagesImage565(int x, int y, int w, int h, const uint16_t* data) { RDISP::image565(x, y, w, h, data); }
+    void pagesIcon4(int x, int y, int size, const uint16_t* colors, const uint8_t* alphas, const uint8_t* pixels, bool onInk) {
+        RDISP::icon4(x, y, size, colors, alphas, pixels, onInk);
+    }
 
     void pagesBegin() {
+        RDISP::setColorSource(false);
+        RDISP::frameBegin(PAGES_W, PAGES_H);
+        RDISP::ink(0);
         display.clearDisplay();
     }
 
     void pagesFlush() {
+        RDISP::frameEnd(millis());
         uint8_t* frame = display.getBuffer();
         if (frame && oledFrameKnown && oledLastContrast == (uint8_t)screenBrightness && memcmp(frame, oledLastFrame, sizeof(oledLastFrame)) == 0)
             return;                                         // misma imagen y mismo brillo: nada que mandar (EA7JRS)
@@ -838,31 +871,38 @@ void displayShow(const String& header, const String& line1, const String& line2,
     }
 
     void pagesFillRect(int x, int y, int w, int h, bool on) {
+        RDISP::fillRect(x, y, w, h, on);
         display.fillRect(x, y, w, h, on ? 1 : 0);
     }
 
     void pagesDrawRect(int x, int y, int w, int h, bool on) {
+        RDISP::rect(x, y, w, h, on);
         display.drawRect(x, y, w, h, on ? 1 : 0);
     }
 
     void pagesDrawLine(int x0, int y0, int x1, int y1, bool on) {
+        RDISP::line(x0, y0, x1, y1, on);
         display.drawLine(x0, y0, x1, y1, on ? 1 : 0);
     }
 
     void pagesDrawCircle(int x, int y, int r, bool on) {
+        RDISP::circle(x, y, r, on);
         display.drawCircle(x, y, r, on ? 1 : 0);
     }
 
     void pagesFillCircle(int x, int y, int r, bool on) {
+        RDISP::fillCircle(x, y, r, on);
         display.fillCircle(x, y, r, on ? 1 : 0);
     }
 
     void pagesFillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, bool on) {
+        RDISP::triangle(x0, y0, x1, y1, x2, y2, on);
         display.fillTriangle(x0, y0, x1, y1, x2, y2, on ? 1 : 0);
     }
 
     // Mapa de bits de 2 bits por pixel (0 fondo, 1..3 capas): en monocromo se enciende todo lo que no es fondo
     void pagesBitmap2(int x, int y, int w, int h, const uint8_t* data) {
+        RDISP::bitmap2(x, y, w, h, data);
         for (int j = 0; j < h; j++) {
             for (int i = 0; i < w; i++) {
                 uint16_t n = (uint16_t)(j * w + i);
@@ -872,6 +912,7 @@ void displayShow(const String& header, const String& line1, const String& line2,
     }
 
     void pagesText(int x, int y, const char* text, uint8_t size, bool inverted) {
+        RDISP::text(x, y, text, size, inverted);
         display.setTextSize(size);
         if (inverted) display.setTextColor(0, 1);
         else display.setTextColor(1);

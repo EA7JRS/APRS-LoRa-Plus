@@ -60,6 +60,8 @@
 #include "wind.h"             // Beaufort
 #endif
 #include "cw_morse.h"
+#include <initializer_list>
+#include "rdisp.h"            // pantalla remota: dibujos con nombre (brujula, simbolo APRS, luna, cielo, bateria)
 #include "bcast_radio.h"
 #include "wspr.h"
 #include "ft_beacon.h"
@@ -829,6 +831,17 @@ namespace {
     }
 
     // Porcentaje de bateria para la cabecera (se refresca cada 2 s)
+    // Pantalla remota (EA7JRS): dibujos con nombre. Lo de dentro se graba igual (salvo con keep = false), asi que una pantalla
+    // que no conozca el dibujo pinta los trazos de siempre
+    static void wBegin(uint8_t kind, std::initializer_list<int> p, const uint8_t* data = nullptr, uint16_t len = 0, bool keep = true) {
+        if (!RDISP::recording()) return;
+        int16_t v[12];
+        uint8_t n = 0;
+        for (int x : p) if (n < 12) v[n++] = (int16_t)x;
+        RDISP::widgetBegin(kind, v, n, data, len, keep);
+    }
+    static void wEnd() { if (RDISP::recording()) RDISP::widgetEnd(); }
+
     const char* batteryText() {
         static char cached[8] = "";
         static uint32_t cachedMs = 0;
@@ -857,7 +870,12 @@ namespace {
         const bool sos = sosState == SOS_ACTIVE && ((millis() / 500) & 1);
         pagesInk(sos ? INK_BAD : INK_HEAD);
         pagesFillRect(0, 0, PW, 9, true);
-        pagesText(2, 1, batteryText(), 1, true);
+        {
+            const char* bt = batteryText();
+            wBegin(RDISP::W_BATTERY, {2, pagesCanvasY(1), 6 * (int)strlen(bt), 8, strcmp(bt, "USB") == 0 ? -1 : atoi(bt), 0});
+            pagesText(2, 1, bt, 1, true);
+            wEnd();
+        }
         pagesText((PW - 6 * (int)strlen(title)) / 2, 1, title, 1, true);
         if (sos) right = "SOS";                                 // emergencia en curso: parpadea en todas las paginas
         if (right) pagesText(PW - 2 - 6 * (int)strlen(right), 1, right, 1, true);
@@ -1219,6 +1237,7 @@ namespace {
     void miniCompass(int cx, int cy, int r, float bearing) {
         bool headingUp = gpsIsActive && gps.course.isValid() && gps.speed.isValid() && GPS_Utils::getSpeedKmph() >= 3.0f;
         float heading = headingUp ? GPS_Utils::getCourseDeg() : 0.0f;
+        wBegin(RDISP::W_COMPASS, {cx, pagesCanvasY(cy), r, (int)lroundf(heading * 10), (int)lroundf(bearing * 10), (headingUp ? 1 : 0) | 4});
         pagesInk(INK_FRAME);
         pagesDrawCircle(cx, cy, r, true);
         int x, y, xs, ys;
@@ -1232,6 +1251,7 @@ namespace {
         pagesInk(INK_MUTED);
         text(cx - 2, cy + r + 2, headingUp ? "H" : "N");
         pagesInk(INK_TEXT);
+        wEnd();
     }
 
     // Icono APRS (tabla primaria o secundaria): 40x40 a color en las TFT, 24x24 en las OLED; con superposicion, la letra o el
@@ -1241,8 +1261,15 @@ namespace {
     #else
         const int APRS_ICON_PX = APRS_ICON_SIZE;                // OLED: 28 px desde la 5.4.7 (antes 24)
     #endif
+    static bool drawAprsIconRaw(int x, int y, char symbol, char table);
     bool drawAprsIcon(int x, int y, char symbol, char table) {
         if (symbol < APRS_ICON_FIRST || symbol >= APRS_ICON_FIRST + APRS_ICON_COUNT) return false;
+        wBegin(RDISP::W_SYMBOL, {x, pagesCanvasY(y), APRS_ICON_PX, APRS_ICON_PX, (uint8_t)table, (uint8_t)symbol, 0});
+        const bool ok = drawAprsIconRaw(x, y, symbol, table);
+        wEnd();
+        return ok;
+    }
+    static bool drawAprsIconRaw(int x, int y, char symbol, char table) {
         #ifdef HAS_TFT
             {   // a color, como en la app y en aprs.fi; superposicion (letra o digito) con su propio dibujo (Manuel - EA7JRS)
                 const AprsIconColor40& ic = (table == '/' ? APRS_COLOR40_PRIMARY : APRS_COLOR40_SECONDARY)[symbol - APRS_ICON_FIRST];
@@ -1451,7 +1478,9 @@ namespace {
                 // pantalla a color y ancha (Heltec): el icono APRS pequeno en lugar de la letra del tipo (EA7JRS)
                 if (XR >= 16 && s->symbol >= APRS_ICON_FIRST && s->symbol < APRS_ICON_FIRST + APRS_ICON_COUNT) {
                     const AprsIconColor8& ic = (s->table == '/' ? APRS_COLOR8_PRIMARY : APRS_COLOR8_SECONDARY)[s->symbol - APRS_ICON_FIRST];
+                    wBegin(RDISP::W_SYMBOL, {0, pagesCanvasY(y - 1), 8, 8, (uint8_t)s->table, (uint8_t)s->symbol, selected ? 1 : 0});
                     pagesIcon4(0, y - 1, 8, ic.c, ic.a, ic.px, selected);
+                    wEnd();
                     snprintf(line, sizeof(line), "%-9.9s%7s %3s%4s", s->call, distance, course, age);   // rumbo hacia la estacion, en grados (EA7JRS)
                     pagesText(11, y, line, 1, selected);
                     iconDrawn = true;
@@ -1470,7 +1499,9 @@ namespace {
                     snprintf(line, sizeof(line), "%.9s", s->call);
                     distance[6] = '\0';
                     const char* last = showBrg ? course : age;
+                    wBegin(RDISP::W_SYMBOL, {0, pagesCanvasY(y), 6, 8, (uint8_t)s->table, (uint8_t)s->symbol, selected ? 1 : 0});
                     pagesText(0, y, kind, 1, selected);
+                    wEnd();
                     pagesText(11, y, line, 1, selected);
                     pagesText(106 - 6 * (int)strlen(distance), y, distance, 1, selected);
                     pagesText(PW - 6 * (int)strlen(last), y, last, 1, selected);
@@ -1780,6 +1811,21 @@ namespace {
         // cielo a la derecha: anillos de 0 y 45 grados de elevacion, norte arriba; relleno = usado en el fix
         // mismo tamano y sitio que la rosa de COMPASS (EA7JRS): 22 px en x 100 en las OLED, 28 px en las TFT
         const int r = 22 + PAGES_EXTRA * 3 / 8, cx = PAGES_EXTRA ? PW - 4 - r : 100 + XR, cy = 37 + PAGES_EXTRA / 4;
+        if (RDISP::recording()) {                       // pantalla remota: los satelites como datos (sistema, elevacion, azimut, SNR, usado)
+            uint8_t sats[6 * 48];
+            uint16_t len = 0;
+            for (uint8_t i = 0; i < n && len + 6 <= sizeof(sats); i++) {
+                const GNSS_Sky::Sat* p = GNSS_Sky::sat(i);
+                if (!p || p->elev < 0 || p->azim < 0) continue;
+                sats[len++] = (uint8_t)p->sys;
+                sats[len++] = (uint8_t)p->elev;
+                sats[len++] = (uint8_t)(p->azim & 0xFF);
+                sats[len++] = (uint8_t)(p->azim >> 8);
+                sats[len++] = (uint8_t)(p->snr > 0 ? p->snr : 0);
+                sats[len++] = p->used ? 1 : 0;
+            }
+            wBegin(RDISP::W_SKY, {cx, pagesCanvasY(cy), r, len / 6}, sats, len);
+        }
         pagesInk(INK_MUTED);
         pagesDrawCircle(cx, cy, r, true);
         pagesDrawCircle(cx, cy, r / 2, true);
@@ -1795,6 +1841,7 @@ namespace {
             else pagesFillRect(x, y, 1, 1, true);
         }
         pagesInk(INK_TEXT);
+        wEnd();
 
         rowLimit = min(COLS - 9, (cx - r - 2) / 6);         // las filas dejan libre el cielo
         if (n == 0) {
@@ -1956,6 +2003,30 @@ namespace {
         float heading = northTrue ? trueHeading : wrap360(trueHeading - decl);     // referido al norte elegido
         float shift = northTrue ? 0.0f : decl;                                     // para pasar rumbos verdaderos al norte elegido
 
+        // destino
+        double myLat = 0, myLon = 0;
+        const Station* target = compassStation();
+        bool targetOk = target && target->hasPosition && ownPosition(myLat, myLon);
+
+        // cabecera: destino a la izquierda del titulo y fuente del rumbo a la derecha ("!" = el magnetometro no sirve)
+        char title[20], right[8];
+        if (target) snprintf(title, sizeof(title), "TO %.9s", target->call);
+        else snprintf(title, sizeof(title), "%s", PAGE_TITLES[PAGE_COMPASS]);
+        const char* source = "---";
+        switch (fusion.source()) {
+            case HSRC_MAG:  source = "MAG";  break;
+            case HSRC_GPS:  source = "GPS";  break;
+            case HSRC_GYRO: source = "GYRO"; break;
+            default: break;
+        }
+        bool magProblem = compassMode != 2 && !MAG_Utils::isHeadingValid();
+        snprintf(right, sizeof(right), "%s%s", source, magProblem ? "!" : "");
+        header(title, right);
+
+        double bearing = 0;
+        if (targetOk) bearing = wrap360((float)bearingDeg(myLat, myLon, target->lat, target->lon) - shift);
+        wBegin(RDISP::W_COMPASS, {cx, pagesCanvasY(cy), radius, (int)lroundf(heading * 10), targetOk ? (int)lround(bearing * 10) : -1,
+                                  1 | (northTrue ? 2 : 0) | (valid ? 4 : 0)});
         // rosa: gira para que el rumbo actual quede arriba
         pagesInk(INK_FRAME);
         pagesDrawCircle(cx, cy, radius, true);
@@ -1978,29 +2049,7 @@ namespace {
         pagesFillTriangle(cx, cy - radius + 1, cx - 3, cy - radius - 4, cx + 3, cy - radius - 4, true);
         pagesInk(INK_TEXT);
 
-        // destino
-        double myLat = 0, myLon = 0;
-        const Station* target = compassStation();
-        bool targetOk = target && target->hasPosition && ownPosition(myLat, myLon);
-
-        // cabecera: destino a la izquierda del titulo y fuente del rumbo a la derecha ("!" = el magnetometro no sirve)
-        char title[20], right[8];
-        if (target) snprintf(title, sizeof(title), "TO %.9s", target->call);
-        else snprintf(title, sizeof(title), "%s", PAGE_TITLES[PAGE_COMPASS]);
-        const char* source = "---";
-        switch (fusion.source()) {
-            case HSRC_MAG:  source = "MAG";  break;
-            case HSRC_GPS:  source = "GPS";  break;
-            case HSRC_GYRO: source = "GYRO"; break;
-            default: break;
-        }
-        bool magProblem = compassMode != 2 && !MAG_Utils::isHeadingValid();
-        snprintf(right, sizeof(right), "%s%s", source, magProblem ? "!" : "");
-        header(title, right);
-
-        double bearing = 0;
         if (targetOk) {
-            bearing = wrap360((float)bearingDeg(myLat, myLon, target->lat, target->lon) - shift);
             int x, y, xs, ys;
             pagesInk(INK_SEL);
             polar(cx, cy, radius - 4, (float)bearing - heading, x, y);
@@ -2013,6 +2062,7 @@ namespace {
         } else {
             pagesFillCircle(cx, cy, 1, true);
         }
+        wEnd();
 
         // lectura numerica; en las TFT las lineas de abajo se reparten hasta la barra (EA7JRS)
         const int L1 = PAGES_EXTRA ? 41 : 38, L2 = PAGES_EXTRA ? 51 : 47, L3 = PAGES_EXTRA ? 61 : 56;
@@ -2993,7 +3043,14 @@ namespace {
         free(s_moonTex); s_moonTex = buf; s_moonTexR = r; s_moonTexSouth = south;
     }
 
+    static void drawMoonDiscRaw(int cx, int cy, int r, const MoonInfo& mi, bool south);
     static void drawMoonDisc(int cx, int cy, int r, const MoonInfo& mi, bool south) {
+        wBegin(RDISP::W_MOON, {cx, pagesCanvasY(cy), r, (int)lround(mi.lit * 1000), (int)lround(mi.elong * 10), (mi.waxing ? 1 : 0) | (south ? 2 : 0)},
+               nullptr, 0, false);
+        drawMoonDiscRaw(cx, cy, r, mi, south);
+        wEnd();
+    }
+    static void drawMoonDiscRaw(int cx, int cy, int r, const MoonInfo& mi, bool south) {
         const double th = (mi.waxing ? mi.elong : 360 - mi.elong) * DEG_TO_RAD;
         const double c = cos(th);
         const bool color = pagesHasColor();
