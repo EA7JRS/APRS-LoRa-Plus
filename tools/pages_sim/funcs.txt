@@ -1,5 +1,3 @@
-static void wBegin(uint8_t kind
-static void wEnd()
 void text(int x, int y, const char* s, uint8_t size = 1) {
 void row(uint8_t r, const char* format, ...) {
 void header(const char* title, const char* right = nullptr) {
@@ -18,13 +16,7 @@ struct MoonSpot {
 static const MoonSpot MOON_MARIA[] = {
 static const MoonSpot MOON_CRATERS[] = {
 static bool moonSpotAt(
-static uint8_t* s_moonTex = nullptr;
-static int      s_moonTexR = -1;
-static bool     s_moonTexSouth = false;
-static void moonBuildTex(int r, bool south) {
-static void drawMoonDiscRaw(int cx, int cy, int r, const MoonInfo& mi, bool south);
 static void drawMoonDisc(
-static void drawMoonDiscRaw(int cx, int cy, int r, const MoonInfo& mi, bool south) {
 static void drawSunIcon(
 static bool skyNow(
 static double azTenths(
@@ -57,9 +49,7 @@ void drawMessages() {
 const char* packetTypeName(int type) {
 void formatPosition(double lat, double lon, const char* state, char* out, size_t size) {
 void miniCompass(int cx, int cy, int r, float bearing) {
-static bool drawAprsIconRaw(int x, int y, char symbol, char table);
 bool drawAprsIcon(int x, int y, char symbol, char table) {
-static bool drawAprsIconRaw(int x, int y, char symbol, char table) {
 void drawMain() {
 void drawGps() {
 void drawLast() {

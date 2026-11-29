@@ -26,7 +26,6 @@ El servicio de control **exige un enlace cifrado y autenticado**: sin emparejar,
 | Eventos | `4c6f5261-2b00-4ea7-a000-000000000003` | NOTIFY, READ (cifrada, solo para provocar el emparejamiento) | tracker → móvil |
 | NMEA | `4c6f5261-2b00-4ea7-a000-000000000004` | NOTIFY | tracker → móvil |
 | Firmware | `4c6f5261-2b00-4ea7-a000-000000000005` | WRITE, WRITE_NR (cifrado + PIN) | móvil → tracker (imagen en binario) |
-| Pantalla | `4c6f5261-2b00-4ea7-a000-000000000006` | NOTIFY (solo con el enlace emparejado) | tracker → pantalla remota (tramas binarias; ver «Pantalla remota») |
 
 (`4c6f5261` = "LoRa", `2b` = "+".)
 
@@ -174,7 +173,7 @@ Regla del proyecto: **todas las funciones del tracker se controlan desde la app 
 |---|---|---|
 | `actlist` | — | Un evento `actlist` por página: `{"e":"actlist","p":2,"pt":"MORSE","items":[{"n":"CW0","l":"Send CW 1","ok":false?}]}`; al final `{"e":"actlist","end":true,"pages":N}`. Solo salen las páginas visibles en el modo actual. `ok:false` = la opción existe pero no se ejecuta por BLE. |
 | `act` | `a` = nombre (`n` de `actlist`, sin distinguir mayúsculas) | `ok` o `err` (`accion desconocida`, `no disponible por BLE`, `no disponible en este modo`). Ejecuta **cualquier** opción de los menús del equipo (baliza, perfil, mensajes, brújula, SOS, rotor, SAT, DAPNET, CW, reloj...). Si la opción es de otra página, el equipo cambia a esa página. No se ejecutan por `act`: abrir submenús, `MENU`, `MODE_CHANGE` (usa `mode`), escucha / entrenador CW interactivos y las sintonías WSPR / CW-baliza (tienen su orden propia) |
-| `screen` | `p` página (opc.), `k` botón del equipo (opc.; 1 siguiente, −1 anterior —vistas de la página y luego páginas, saltando las que el modo no tiene—, 0 atrás; `caps.rkeys`; pantalla remota, `caps.draw`: 4 pulsación corta, 5 anterior, 2 pulsación larga, 3 doble pulsación, tal cual el botón del equipo, también en los menús; con la pantalla apagada la primera solo la enciende), `draw` (opc., `true`: la trama de la pantalla de ahora por …0006 aunque no cambie), `every` segundos (opc., 0 = no) | `ok` si cambia algo y evento `screen`: `{"e":"screen","p","cur","t":título,"r":derecha,"age":ms,"on":pantalla encendida,"rows":["...", ...]}`: el texto de la última pantalla dibujada (las filas de texto; gráficos como brújula o mapas no salen). También `sub` con `"screen":s` |
+| `screen` | `p` página (opc.), `k` botón del equipo (opc.; 1 siguiente, −1 anterior —vistas de la página y luego páginas, saltando las que el modo no tiene—, 0 atrás; `caps.rkeys`), `every` segundos (opc., 0 = no) | `ok` si cambia algo y evento `screen`: `{"e":"screen","p","cur","t":título,"r":derecha,"age":ms,"on":pantalla encendida,"rows":["...", ...]}`: el texto de la última pantalla dibujada (las filas de texto; gráficos como brújula o mapas no salen). También `sub` con `"screen":s` |
 | `msgs` | `from`, `cnt` (1–20, 10) | `{"e":"msgs","tot","unread","from","items":[{"i","d":"R"\|"T","ep","st","ack","c","t"}]}`; `st`: 0 sin leer, 1 leído, 2 enviado, 3 esperando ack, 4 con ack, 5 fallido. 0 = el más reciente |
 | `msg` | `to`, `t` (≤ 67), `ack` (true) | `{"e":"ok","c":"msg","ack":n}` y el mensaje sale por el aire con la siguiente ventana. Solo en modos APRS (también M17: va como paquete M17 de protocolo APRS) |
 | `m17sms` | `to` (≤ 9; vacío = `@ALL`), `t` (≤ 800, una línea) | SMS M17 (protocolo 0x05) a otra radio M17; un solo envío, sin confirmación. `ok` cuando ha salido; `err` `not in M17 mode`, `not sent (callsign not valid for M17?)`. Solo con `caps.m17` y en el modo M17. Emite: la app exige indicativo validado |
@@ -198,47 +197,6 @@ Regla del proyecto: **todas las funciones del tracker se controlan desde la app 
 | `cfgset` | `s`:`begin` (`n` = bytes totales, `reboot` true) → `s`:`c` (`d` = texto, ≤ 180 caracteres por orden) → `s`:`end` (o `abort`) | **Sustituye el fichero entero**: la app lee la configuración con `cfgget`, cambia lo que toque y la sube completa. Un trozo por orden y espera de `ok`. Al `end` el tracker comprueba el tamaño y que llaves y corchetes cuadren, guarda y reinicia (salvo `reboot:false`); al arrancar, `Configuration::readFile()` pone el valor por defecto a lo que falte o esté fuera de rango. Las claves (WiFi, PIN...) viajan tal cual: el enlace va cifrado y emparejado con PIN |
 
 `sensors` incluye ahora todos los sensores: además de los anteriores, `wxSensor`, `gas` (kΩ), `iaq`/`iaqLabel`, `accel` y `gyro` ([x,y,z]), `flat`, `magCal`/`magAlign`/`magOff`, `charging`, `chg` (estado del cargador de la AXP2101: `trickle`, `pre`, `cc`, `cv`, `done`, `stop`), `vbus`, `pmuTemp`, `battMa`, `battPct` y `heap`. También `bst` (estado de la batería: `none`, `unknown`, `discharging`, `charging`, `full`; sin PMU se deduce de la tendencia de la tensión), `bLeftH` (horas hasta vaciarse o llenarse, si se puede estimar), `bPctH` (%/h de la última media hora) y `bSave` (ahorro automático activo: descargando y por debajo de `battery.saveBelow` %).
-
-## Pantalla remota (característica `…0006`, `caps.draw` = 1)
-
-Para APRS LoRa+ Display y otras pantallas: el tracker graba lo que dibujan sus páginas (y los menús antiguos) en un lienzo de
-`PAGES_W × PAGES_H` (160 × 80 en las TFT, 128 × 64 en las OLED) y lo manda por la característica `…0006` mientras haya alguien
-suscrito. Cada trazo lleva la tinta de la paleta de la app (`PagesInk`), también en los trackers con OLED: la pantalla remota
-pinta en color. Código: `include/rdisp.h`, `src/rdisp.cpp`; pruebas: `tools/test_rdisp.cpp`; tramas de ejemplo de cada página:
-`RDISP_OUT=<carpeta> tools/pages_sim/build.sh <Adafruit-GFX>`.
-
-- Se manda una trama cuando la pantalla cambia (como mucho cada 200 ms) y, si no cambia, cada 5 s. `screen` con `draw: true`
-  pide la de ahora. Al apagarse la pantalla del tracker llega una trama vacía con la marca de apagada.
-- **Paquetes**: `[id u8][parte u16][partes u16]` + datos (little endian). Las partes de una trama llevan el mismo `id` y van en
-  orden; si falta una, la trama se descarta (llegará otra). El tracker manda un paquete por vuelta del bucle: nunca se para.
-- **Trama**: `'R' 'D'`, versión (1), marcas (1 tema claro, 2 el tracker es de color, 4 pantalla apagada, 8 trama cortada),
-  ancho u16, alto u16, un byte reservado; después las órdenes (enteros de 16 bits con signo, little endian):
-
-| Código | Orden | Datos |
-|---|---|---|
-| 1 | tinta | u8 `PagesInk` (0 texto, 1 cabecera, 2 acento, 3 selección, 4 marco, 5 apagado, 6 bien, 7 aviso, 8 mal…) |
-| 2 / 3 | rectángulo lleno / borde | x y ancho alto, u8 encendido (0 = color del fondo) |
-| 4 | línea | x0 y0 x1 y1, u8 encendido |
-| 5 / 6 | círculo / círculo lleno | x y radio, u8 encendido |
-| 7 | triángulo lleno | x0 y0 x1 y1 x2 y2, u8 encendido |
-| 8 | texto | x y, u8 tamaño (celda de 6 × 8 por tamaño, fuente clásica de Adafruit GFX: `0xF7` = °), u8 invertido, u8 largo, bytes |
-| 9 | icono a color | x y, u8 lado, u8 sobre la tinta, u8 n, n × (u16 RGB565, u8 alfa), (lado² + 1) / 2 bytes de 4 bits (0 = fondo) |
-| 10 | mapa de 2 bits | x y, u8 ancho, u8 alto, bytes (0 fondo; 1–3 colores del logo) |
-| 11 | imagen RGB565 | x y, u8 ancho, u8 alto, ancho × alto u16 |
-| 16 | dibujo con nombre | u8 tipo, u8 n, n × i16, u16 largo, datos |
-| 17 | fin del dibujo con nombre | |
-
-**Dibujos con nombre**: lo que va entre 16 y 17 es el mismo dibujo en trazos; quien conoce el tipo lo dibuja a su manera y se
-salta el interior. Dentro de ellos no se mandan iconos ni imágenes (órdenes 9–11). La luna va sin interior (se pinta píxel a
-píxel): la pantalla tiene que conocerla.
-
-| Tipo | Dibujo | Parámetros | Datos |
-|---|---|---|---|
-| 1 | brújula | cx cy r, rumbo × 10, demora × 10 (−1 sin destino), marcas (1 rumbo arriba, 2 norte verdadero, 4 rumbo válido) | |
-| 2 | símbolo APRS | x y ancho alto, tabla, símbolo, marcas (1 seleccionado) | |
-| 3 | luna | cx cy r, iluminada × 1000, elongación × 10, marcas (1 creciente, 2 hemisferio sur) | |
-| 4 | cielo GNSS | cx cy r, n satélites | n × (sistema ASCII, elevación, azimut u16, SNR, usado) |
-| 5 | batería | x y ancho alto, porcentaje (−1 = USB), marcas | |
 
 ## Modos
 

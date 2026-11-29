@@ -1,9 +1,5 @@
 # Changelog
 
-## Sin publicar
-
-- **Pantalla remota** (pedido de Manuel, para las Waveshare 1.69, 2.8B y 3.5 de APRS LoRa+ Display): el tracker graba lo que dibujan sus páginas y menús (`src/rdisp.cpp`) y lo manda por una característica BLE nueva (`…0006`), en tramas binarias de unos 200–500 bytes, un paquete por vuelta del bucle (nunca lo para), cuando cambia la pantalla (como mucho cada 200 ms) y cada 5 s si no. Cada trazo va con su color de la paleta de la app, también desde los trackers con OLED. Dibujos con nombre para que la pantalla los haga a su manera: brújula (página COMPASS y la pequeña), símbolo APRS (también en la lista de las OLED, en lugar de la letra), luna, cielo GNSS y batería. Botones a distancia nuevos en `screen`: `k` 4 / 5 / 2 / 3 = pulsación corta, anterior, larga y doble, como el botón del equipo y también en los menús. `caps.draw`. Protocolo: `docs/BLE_CONTROL.md`, «Pantalla remota»; pruebas: `tools/test_rdisp.cpp`; `tools/pages_sim` vuelve a compilar y saca las tramas de cada página (`RDISP_OUT`).
-
 ## 5.5.1 — 2026-11-27
 
 - **Almanaque (`ephem`) afinado con datos oficiales** (`lib/aprs_formulas`, del plotter): el perihelio y el afelio de la Tierra se calculan en posición **geocéntrica** (antes, con la distancia al baricentro Tierra-Luna, se desviaban hasta un par de horas) y con una **búsqueda de extremos robusta**; contrastado con Skyfield/JPL y el Observatorio Astronómico Nacional. Lo usa ALMANAC de la pantalla CLOCK.

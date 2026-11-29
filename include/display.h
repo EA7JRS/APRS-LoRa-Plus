@@ -65,7 +65,6 @@ void displayPopup(const String& title, const String& line1, const String& line2,
                                                                                       // escalas de NOAA 1 a 5 (los mismos en los dos temas) y el texto negro sobre ellas
     void    pagesInk(uint8_t ink);                                          // vale hasta el siguiente pagesInk / pagesBegin (INK_TEXT)
     bool    pagesHasColor();
-    int     pagesCanvasY(int y);                                            // y en el lienzo entero (con la franja actual): pantalla remota
     void    pagesSetLight(bool light);                                      // tema claro (true) u oscuro
     void    pagesBegin();                                                   // borra el lienzo
     void    pagesFlush();                                                   // lo envia a la pantalla
