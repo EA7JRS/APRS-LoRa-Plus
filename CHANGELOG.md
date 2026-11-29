@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-- **Datos de las páginas para APRS LoRa+ Display** (orden `view` y `sub` `view`, `caps.view` = 1; `docs/BLE_CONTROL.md`, «Datos de las páginas»): lo que necesita una pantalla externa para dibujar ella las páginas del tracker y que no salía en otros eventos (baliza, última estación, zona horaria, rumbo fundido y destino de la brújula, altímetro y su perfil, pronóstico). Sin hora del tracker salvo que sea buena (GPS / NTP): la pantalla lleva su reloj.
+- **Datos de las páginas para APRS LoRa+ Display** (orden `view` y `sub` `view`, `caps.view` = 1; `docs/BLE_CONTROL.md`, «Datos de las páginas»): lo que necesita una pantalla externa para dibujar ella las páginas del tracker y que no salía en otros eventos (baliza, última estación, zona horaria, rumbo fundido y destino de la brújula, altímetro y su perfil, pronóstico, y el rotor: estado, fuente, objetivo y posición). Sin hora del tracker salvo que sea buena (GPS / NTP): la pantalla lleva su reloj.
 
 ## 5.5.1 — 2026-11-27
 

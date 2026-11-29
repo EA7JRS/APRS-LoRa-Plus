@@ -7784,6 +7784,26 @@ namespace PAGES_Utils {
             out += ']';
         }
 
+        // ROTOR: el rotor que mueve el tracker (lo mismo que su pagina ROTOR; el evento rot solo sale con su opcion de la WebUI)
+        #ifdef HAS_SAT
+        if (Config.rotor.enabled) {
+            w.text("rs", ROTOR_Utils::stateText());
+            w.num("rsrc", Config.rotor.source);
+            w.num("rti", Config.rotor.targetIndex);
+            float az, el;
+            bool trk;
+            if (ROTOR_Utils::target(az, el, trk)) {
+                w.flt("raz", az, 1); w.flt("rel", el, 1); w.flag("rtrk", trk);
+                if (ROTOR_Utils::targetName()[0]) w.text("rtn", ROTOR_Utils::targetName());
+                if (ROTOR_Utils::targetDistKm() > 0.0) w.num("rkm", (long)ROTOR_Utils::targetDistKm());
+            }
+            float ra, re;
+            if (ROTOR_Utils::actual(ra, re)) { w.flt("raa", ra, 1); w.flt("rae", re, 1); }
+            const RotorConfig::Target& tg = Config.rotor.targets[Config.rotor.targetIndex];
+            if (Config.rotor.source == 2 && tg.freqHz > 0) w.num("rf", (long)tg.freqHz);
+        }
+        #endif
+
         // TELEMETRY: pronostico del tracker con su barometro (o la presion de internet), tendencia y helada
         {
             WX_Utils::Reading r;

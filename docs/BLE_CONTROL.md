@@ -219,6 +219,7 @@ Para una pantalla externa que dibuja las páginas del tracker a su manera (APRS 
 - CLOCK: `tz` desfase en minutos de la zona elegida, `dst`, `zn` (CET / CEST con la zona automática europea), `h24`. `t` (hora Unix) y `ts` solo si la hora del tracker es buena (GPS, NTP o DAPNET): la pantalla lleva su propio reloj y solo lo corrige con ella.
 - COMPASS: `hdg` rumbo fundido referido al norte elegido (`nt` true = verdadero), `hs` origen (MAG, GPS, GYRO), `mp` magnetómetro con problema, `dec` declinación, `tc` / `tla` / `tlo` / `tsy` destino de la brújula.
 - ALTIMETER: `as` origen (BARO, GPS), `alt`, `vs` m/min, `asc` / `dsc` m, `qnh` con `qf` (`*` manual, `N` de internet); con `p` = 13, `ap` (perfil en m, el más antiguo primero) y `aps` (ms entre puntos).
+- ROTOR (con el rotor activado en la WebUI): `rs` estado (el de la cabecera de su página), `rsrc` fuente (0 satélite, 1 destino APRS, 2 objetivo fijo, 4 última estación oída, 5 baliza CW, 6 sol, 7 luna), `rti` objetivo fijo elegido, `raz` / `rel` / `rtrk` / `rtn` / `rkm` acimut, elevación, si sigue, nombre y distancia del objetivo, `raa` / `rae` posición que devuelve el rotor, `rf` frecuencia del objetivo fijo. Se maneja con `tgt` (`src`, `sel`) y `rotext` (`az` / `el` o `park`).
 - TELEMETRY: `fc` pronóstico del tracker (`fcn` = con datos de internet), `msl` presión al nivel del mar, `d3` cambio en 3 h (`d3n` de internet), `trd` tendencia, `frost` mínima prevista si hay riesgo de helada, `iaqw` minutos que faltan para el IAQ.
 
 ## Modos
