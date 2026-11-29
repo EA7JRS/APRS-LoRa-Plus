@@ -707,6 +707,9 @@ namespace WEB_Utils {
                 const int len = getParamIntSafe("lrfhss.locatorLen", Config.lrfhss.locatorLen);
                 Config.lrfhss.locatorLen = (len == 4 || len == 8) ? len : 6;
             }
+            Config.lrfhss.hdrCount    = constrain(getParamIntSafe("lrfhss.hdrCount", Config.lrfhss.hdrCount), 1, 4);
+            Config.lrfhss.hopSeq      = constrain(getParamIntSafe("lrfhss.hopSeq", Config.lrfhss.hopSeq), -1, 511);
+            Config.lrfhss.powerSteps  = constrain(getParamIntSafe("lrfhss.powerSteps", Config.lrfhss.powerSteps), 1, 3);
         }
         Config.cw.beaconMin = constrain(getParamIntSafe("cw.beaconMin", Config.cw.beaconMin), 0, 240);
         Config.cw.beaconFreq   = constrain((long)getParamDoubleSafe("cw.beaconFreq", Config.cw.beaconFreq), 137000000L, 1020000000L);

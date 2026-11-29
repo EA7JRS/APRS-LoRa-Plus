@@ -485,6 +485,9 @@ public:
     int     intervalMin;                        // una emision cada N minutos (par: 2, 4, 6, 8, 10, 12, 20, 30, 60)
     String  locator;                            // locator fijo de 4, 6 u 8 caracteres; vacio = el del GPS
     int     locatorLen;                         // precision del locator que se emite: 4, 6 (por defecto) u 8 caracteres (8 = unos 700 x 460 m: revela la posicion casi exacta)
+    int     hdrCount;                           // copias de la cabecera, 1 a 4 (3 por defecto); cada una anade unos 233 ms y hace mas facil la sincronia
+    int     hopSeq;                             // secuencia de saltos: -1 = repartida por el indicativo (por defecto); 0..511 = fija
+    int     powerSteps;                         // potencia escalonada: 1 = fija (por defecto); 2 o 3 = balizas sucesivas a powerDbm, -10 y -20 dB
 };
 
 // Modo SSDV (Slow Scan Digital Video): transmision de imagenes JPEG en paquetes SSDV (UKHAS) y recepcion/decodificacion.

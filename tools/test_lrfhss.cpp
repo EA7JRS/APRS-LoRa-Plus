@@ -63,6 +63,57 @@ int main() {
         }
     }
     CHECK(slotOffset("EA7JRS", 10) < 5);
+    // cabeceras: cada copia anade ~233 ms; fuera de 1..4 se recorta
+    CHECK(airtimeMs(20, 3) == airtimeMs(20, 3, 3));
+    CHECK(airtimeMs(20, 3, 4) - airtimeMs(20, 3, 3) >= 233 && airtimeMs(20, 3, 4) - airtimeMs(20, 3, 3) <= 234);
+    CHECK(airtimeMs(20, 3, 1) < airtimeMs(20, 3, 2) && airtimeMs(20, 3, 0) == airtimeMs(20, 3, 1) && airtimeMs(20, 3, 9) == airtimeMs(20, 3, 4));
+    CHECK(airtimeMs(26, 3, 4) < 6000);                                      // con 4 cabeceras sigue cabiendo antes del WSPR siguiente (segundo 114 + 6 s)
+    // secuencias de salto: mismas cuentas que RadioLib (SX126x::resetLRFHSS) y Semtech (lr_fhss_get_hop_sequence_count)
+    CHECK(hopSeqCount(0, true) == 384 && hopSeqCount(1, true) == 384 && hopSeqCount(2, true) == 384 && hopSeqCount(3, true) == 384);
+    CHECK(hopSeqCount(4, true) == 512 && hopSeqCount(5, true) == 512 && hopSeqCount(6, true) == 512 && hopSeqCount(9, true) == 512);
+    CHECK(hopSeqCount(0, false) == 0 && hopSeqCount(5, false) == 0);        // rejilla ancha: no existe por debajo de 722,66 kHz
+    CHECK(hopSeqCount(6, false) == 384 && hopSeqCount(7, false) == 384 && hopSeqCount(8, false) == 384 && hopSeqCount(9, false) == 384);
+    CHECK(hopSeqCount(10, true) == 0);
+    for (uint8_t bw = 0; bw < BW_COUNT; bw++) for (int narrow = 0; narrow < 2; narrow++) {
+        const uint16_t cnt = hopSeqCount(bw, narrow != 0);
+        for (const char* cs : { "EA7JRS", "EA7JRT", "EB7ABC", "K1ABC", "DL1XYZ/P", "A" }) {
+            const uint16_t s = hopSeqFor(cs, bw, narrow != 0);
+            CHECK(cnt == 0 ? s == 0 : s < cnt);
+            CHECK(hopSeqPick(-1, cs, bw, narrow != 0) == s);
+        }
+        CHECK(cnt == 0 ? hopSeqPick(500, "EA7JRS", bw, narrow != 0) == 0 : hopSeqPick(500, "EA7JRS", bw, narrow != 0) == 500 % cnt);
+    }
+    CHECK(hopSeqFor("EA7JRS", 0, true) == hopSeqFor("EA7JRS", 0, true));    // estable
+    CHECK(hopSeqFor("EA7JRS", 0, true) != hopSeqFor("EA7JRT", 0, true));    // indicativos vecinos, secuencias distintas
+    CHECK(hopSeqPick(314, "EA7JRS", 0, true) == 314 && hopSeqPick(0, "EA7JRS", 0, true) == 0);   // fija: la de serie de RadioLib (0x13A) u otra
+    {   // reparto: 2000 indicativos sobre 384 secuencias, ninguna con mas de 4 veces la media
+        int hist[384] = {0}; char cs[8];
+        for (int i = 0; i < 2000; i++) { snprintf(cs, sizeof(cs), "EA%d%c%c%c", i % 10, 'A' + i % 26, 'A' + (i / 26) % 26, 'A' + (i / 676) % 26); hist[hopSeqFor(cs, 0, true)]++; }
+        int mx = 0; for (int v : hist) if (v > mx) mx = v;
+        CHECK(mx <= 21);
+    }
+    // potencia escalonada: depende solo de la hora UTC de la ranura
+    CHECK(stepPowerDbm(22, 1, 0, 10) == 22 && stepPowerDbm(22, 0, 600000, 10) == 22);
+    CHECK(stepPowerDbm(22, 3, 114000, 10) == 22 && stepPowerDbm(22, 3, 714000, 10) == 12 && stepPowerDbm(22, 3, 1314000, 10) == 2 && stepPowerDbm(22, 3, 1914000, 10) == 22);
+    CHECK(stepPowerDbm(22, 2, 114000, 2) == 22 && stepPowerDbm(22, 2, 234000, 2) == 12 && stepPowerDbm(22, 2, 354000, 2) == 22);
+    CHECK(stepPowerDbm(5, 3, 1314000, 10) == -9 && stepPowerDbm(-9, 3, 714000, 10) == -9);     // nunca por debajo del minimo del chip
+    CHECK(stepPowerDbm(22, 7, 1314000, 10) == 2);                           // mas de 3 escalones = 3
+    for (int iv : {2, 4, 6, 8, 10, 12, 20, 30, 60}) {                        // el ciclo cierra a medianoche: tras la ultima ranura del dia vuelve la potencia base
+        const uint32_t cycles = 1440u / (uint32_t)iv;
+        CHECK(cycles % 2 == 0 && cycles % 3 == 0);
+        CHECK(stepPowerDbm(22, 3, 0, (uint16_t)iv) == 22 && stepPowerDbm(22, 3, 86400000UL - 1, (uint16_t)iv) == 2);
+        const uint8_t off = slotOffset("EA7JRS", (uint16_t)iv);              // y las balizas sucesivas de una estacion recorren los escalones en orden
+        uint32_t t = msUntilBeacon(0, (uint16_t)iv, off);
+        int prev = stepPowerDbm(22, 3, t, (uint16_t)iv);
+        for (int k = 0; k < 6; k++) {
+            t += msUntilBeacon(t + 1000, (uint16_t)iv, off) + 1000;
+            const int now = stepPowerDbm(22, 3, t % 86400000UL, (uint16_t)iv);
+            CHECK(now == (prev == 22 ? 12 : prev == 12 ? 2 : 22));
+            prev = now;
+        }
+    }
+    // el mensaje lleva la potencia de cada baliza, tambien negativa
+    CHECK(beaconEncode("EA7JRS", "IM67NG", -8, msg, sizeof(msg)) == strlen("PB1 EA7JRS IM67NG -8") && beaconParse(msg, c, sizeof(c), g, sizeof(g), &p) && p == -8);
     printf("fails=%d\n", fails);
     return fails != 0;
 }

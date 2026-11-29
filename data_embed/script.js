@@ -845,6 +845,9 @@ function loadSettings(settings) {
         document.getElementById("lrfhss.intervalMin").value = String(lr.intervalMin ?? 10);
         document.getElementById("lrfhss.locator").value = lr.locator ?? "";
         document.getElementById("lrfhss.locatorLen").value = String(lr.locatorLen ?? 6);
+        document.getElementById("lrfhss.hdrCount").value = String(lr.hdrCount ?? 3);
+        document.getElementById("lrfhss.hopSeq").value = lr.hopSeq ?? -1;
+        document.getElementById("lrfhss.powerSteps").value = String(lr.powerSteps ?? 1);
         lrfhssWire();
         const ssdv = settings.ssdv;                                    // SSDV / RTTY: no existen en placas de hasta 4 MB (modos minimos)
         if (ssdv) {
@@ -1937,6 +1940,7 @@ function ftWire() {
 function lrfhssWire() {
     const BW = [39.06, 85.94, 136.72, 183.59, 335.94, 386.72, 722.66, 773.44, 1523.4, 1574.2];
     const f = document.getElementById("lrfhss.freqHz"), b = document.getElementById("lrfhss.bwIdx"), info = document.getElementById("lrfhss.info");
+    const ng = document.getElementById("lrfhss.narrowGrid");
     const upd = () => {
         const hz = parseFloat(f.value), bw = BW[parseInt(b.value, 10)] || BW[0];
         const half = (bw / 2 + 2) * 1000, lo = hz - half, hi = hz + half;
@@ -1946,10 +1950,12 @@ function lrfhssWire() {
         else if (hi > 435e6 && lo < 438e6) t += " Overlaps 435-438 MHz (satellite service): refused.";
         else if (bw > 125) t += " Wider than 125 kHz: the IARU R1 note (p) for LoRa-like data does not cover it.";
         else { t += " Within the 125 kHz data-like-LoRa limit (IARU R1, centre 434.000 MHz)."; bad = false; }
+        // same rule as LRFHSS::hopSeqCount(): the wide (25.4 kHz) grid only exists from 722.66 kHz up
+        if (ng && !ng.checked && parseInt(b.value, 10) < 6) { t += " The wide grid needs 722.66 kHz or more: with this width the firmware will not transmit; use the narrow grid."; bad = true; }
         info.textContent = t;
         info.className = bad ? "text-danger fw-semibold" : "text-muted";
     };
-    f.addEventListener("input", upd); b.addEventListener("change", upd); upd();
+    f.addEventListener("input", upd); b.addEventListener("change", upd); if (ng) ng.addEventListener("change", upd); upd();
 }
 
 // ---- Pin guide for every board: which GPIO is free, which one the board uses, and a suggested assignment ----

@@ -1,5 +1,13 @@
 # Changelog
 
+## Sin publicar (rama `lrfhss-mejoras`)
+
+- **Baliza LR-FHSS: secuencia de saltos por indicativo** (`lrfhss.hopSeq`, −1 de serie): hasta ahora salía siempre la secuencia de serie de RadioLib, la misma para todos, y dos balizas en la misma ranura se pisaban salto a salto. Cada indicativo usa ahora una de las 384 secuencias de la anchura de 39 kHz (512 desde 335,94 kHz); el receptor la lee de la cabecera. Un valor de 0 a 511 la deja fija (314 = la de serie de RadioLib 8.0).
+- **Baliza LR-FHSS: copias de la cabecera** (`lrfhss.hdrCount`, 1 a 4, 3 de serie): con 4, el receptor tiene una oportunidad más de sincronizar, a cambio de ≈ 0,23 s en el aire.
+- **Baliza LR-FHSS: potencia escalonada** (`lrfhss.powerSteps`, apagada de serie), como las balizas del IBP: balizas sucesivas a la potencia configurada, −10 dB y −20 dB (mínimo −9 dBm); el mensaje anuncia la potencia real de cada una y el escalón depende solo de la hora UTC de la ranura. La pantalla del modo muestra la potencia de la baliza siguiente.
+- **Baliza LR-FHSS: rejilla ancha con anchura pequeña**: la rejilla de 25,4 kHz solo existe desde 722,66 kHz; con menos, RadioLib devolvía un error en cada ranura. Ahora el modo lo dice (`LRF: grid needs 722k`) y la WebUI lo avisa al elegirlo.
+- Las tres opciones usan `setLrFhssConfig()` de RadioLib 8.0 (con su equivalente de 7.8 en `radiolib_compat.h`). Pruebas en PC en `tools/test_lrfhss.cpp`, que ahora pasa también la CI.
+
 ## 5.5.3 — 2026-11-29
 
 Versión alineada con la app Android 5.5.3 y con APRS LoRa+ Display 5.5.3 (la 5.5.2 del tracker no se publicó).
