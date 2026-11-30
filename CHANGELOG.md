@@ -1,5 +1,12 @@
 # Changelog
 
+## Sin publicar
+
+Mejoras traídas del iGate / digipeater (`EA7JRS/APRS-LoRa-Plus-I-Gateway`):
+
+- **Estado Mic-E leído del destino** según APRS 1.2: `L` cuenta como bit 0 (antes como 1, con lo que una **emergencia** con ambigüedad de posición no se detectaba), los estados personalizados salen como `Custom-n` y la mezcla de estándar y personalizado como `Unknown`.
+- **Digipeater**: una trama que ya lleva nuestro indicativo en la ruta no se repite otra vez (algoritmo de WB2OSZ).
+
 ## 5.5.3 — 2026-11-29
 
 Versión alineada con la app Android 5.5.3 y con APRS LoRa+ Display 5.5.3 (la 5.5.2 del tracker no se publicó).

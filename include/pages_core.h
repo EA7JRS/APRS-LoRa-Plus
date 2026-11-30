@@ -62,6 +62,10 @@ namespace PAGES_Core {
     void        deviceName(const char* tocall, int type, const char* comment, char* out, size_t size, const char** rest);
     // Estado Mic-E a partir de los tres bits del tocall ("111" = Off Duty ... "000" = Emergency)
     const char* miceStatusName(const char* bits);
+    // Estado Mic-E leido del destino (APRS 1.2, cap. 10): 0-9 y L = bit 0; P-Z = 1 estandar; A-K = 1 personalizado.
+    // Mezcla de estandar y personalizado = "Unknown"; destino que no es Mic-E = "". 000 siempre es emergencia.
+    const char* miceStatusOf(const char* tocall);
+    bool        miceEmergency(const char* tocall);
     // Copia el comentario sin el bloque de altitud "/A=001234"
     void        cleanComment(const char* in, char* out, size_t size);
     // Nombre del objeto (9 caracteres tras ';') sin espacios finales

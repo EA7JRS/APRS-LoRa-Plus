@@ -114,6 +114,11 @@ jobs:
                   g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_cw.cpp src/cw_morse.cpp -o /tmp/test_cw
                   /tmp/test_cw
 
+            - name: Estado Mic-E (bits del destino, emergencia)
+              run: |
+                  g++ -std=c++17 -O2 -Wall -Wextra -Iinclude -Ilib/aprs_formulas/src tools/test_mice.cpp src/pages_core.cpp lib/aprs_formulas/src/[a-z]*.cpp -o /tmp/test_mice
+                  /tmp/test_mice
+
             - name: Comprobacion de la configuracion de la WebUI (Config check)
               run: node tools/test_cfg_check.js
 

@@ -782,6 +782,37 @@ namespace PAGES_Core {
         return names[index];
     }
 
+    // -1 = no es Mic-E; si no, bits 0..7 y, en *kind, 0 = sin letras, 1 = estandar, 2 = personalizado, 3 = mezcla
+    static int miceBits(const char* tocall, int* kind) {
+        if (tocall == nullptr) return -1;
+        int bits = 0, k = 0;
+        for (int i = 0; i < 3; i++) {
+            const char c = tocall[i];
+            int bit = 0;
+            if ((c >= '0' && c <= '9') || c == 'L') bit = 0;
+            else if (c >= 'P' && c <= 'Z') { bit = 1; k |= 1; }
+            else if (c >= 'A' && c <= 'K') { bit = 1; k |= 2; }
+            else return -1;
+            bits = bits * 2 + bit;
+        }
+        if (kind) *kind = k;
+        return bits;
+    }
+
+    bool miceEmergency(const char* tocall) { return miceBits(tocall, nullptr) == 0; }
+
+    const char* miceStatusOf(const char* tocall) {
+        static const char* const custom[8] = { "", "Custom-6", "Custom-5", "Custom-4", "Custom-3", "Custom-2", "Custom-1", "Custom-0" };
+        int kind = 0;
+        const int bits = miceBits(tocall, &kind);
+        if (bits < 0) return "";
+        if (bits == 0) return "Emergency!";
+        if (kind == 3) return "Unknown";
+        if (kind == 2) return custom[bits];
+        char three[4] = { (char)('0' + ((bits >> 2) & 1)), (char)('0' + ((bits >> 1) & 1)), (char)('0' + (bits & 1)), 0 };
+        return miceStatusName(three);
+    }
+
     namespace {
         // Coincidencia de un tocall con un patron: ? cualquier caracter, n digito, * el resto. Devuelve literales coincidentes o -1.
         int tocallMatch(const char* pattern, const char* tocall) {
