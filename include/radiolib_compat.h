@@ -45,9 +45,12 @@ namespace RLCompat {
     inline uint32_t hzFromKHz(float khz)  { return (uint32_t)lroundf(khz * 1e3f); }
     inline uint32_t bpsFromKbps(float kb) { return (uint32_t)lroundf(kb * 1e3f); }
 
-    // setTCXO() solo existe en el SX126x: la sobrecarga Rank1 casa ahi; en el SX127x cae en la Rank0 (no hace nada)
+    // El TCXO solo existe en el SX126x: la sobrecarga Rank1 casa ahi; en el SX127x cae en la Rank0 (no hace nada).
+    // No se llama a setTCXO() aqui: antes de begin() el modulo aun no esta iniciado (ni reset ni SPI). Se deja la tension
+    // en el campo de configuracion y begin() la aplica en su momento. Con 0 V queda el valor de RadioLib (1,6 V), que
+    // pasa a cristal el solo si el modulo no lleva TCXO.
     template <class T> inline auto applyTcxoDisp(T& r, float v, Rank1) -> decltype(r.setTCXO(VoltageNone), void()) {
-        if (v > 0.5f) r.setTCXO(tcxoVoltage(v));
+        if (v > 0.5f) r.tcxoVoltage = tcxoVoltage(v);
     }
     template <class T> inline void applyTcxoDisp(T&, float, Rank0) {}
     template <class T> inline void applyTcxo(T& r, float v) { applyTcxoDisp(r, v, Rank1{}); }
