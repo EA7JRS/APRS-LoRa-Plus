@@ -43,16 +43,6 @@
     .dev button small { display:block; }
     .dev button.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
     a.dl { display:inline-block; padding: 12px 18px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
-    .tablewrap { overflow-x: auto; margin: 4px 0 12px; }
-    table.modes { border-collapse: collapse; width: 100%; font-size: .9rem; }
-    table.modes th, table.modes td { border: 1px solid var(--line); padding: 6px 9px; text-align: center; white-space: nowrap; }
-    table.modes th:first-child, table.modes td:first-child { text-align: left; white-space: normal; }
-    table.modes thead th { background: var(--bg); font-weight: 600; }
-    table.modes td.y { color: var(--ok); font-weight: 700; }
-    table.modes td.x { color: var(--bad); font-weight: 700; }
-    table.modes td.n { color: var(--muted); }
-    .boards { display: flex; flex-wrap: wrap; gap: 6px; }
-    .boards span { border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; color: var(--muted); font-size: .85rem; background: var(--bg); }
 .btn-donate{display:inline-flex;align-items:center;gap:8px;background:#0070e0;color:#fff!important;border-radius:999px;padding:8px 18px;font-weight:600;text-decoration:none;font-size:14px}.btn-donate:hover{background:#003087;color:#fff}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAwFBMVEVap5tHstYqZmdh2qc2pZlg1eGK37cjbJJHkXc6nnWg6tAcJS4ZKU8gLTc92KYiQz5JfG4/sNgcJS4dMzocJS4dN0YcRUMgOUMiR0gkV1EmZVkbR2pr6akviLFS6KNy9LQcVk432JUcVXgrdJMkaIoxeGY2hmxL5JwgND2U+MQcZVZWp4lK25qG9rseZIgcJS42lbtP2ahv2qis+NE1mcU6pMwcJS5Pt40XQj1NyJEcJS4cJS5HlnpoxpswyZBSyes+MFLPAAAAQHRSTlP//////////////17////////+/wH//////////////////////////////////83///////8x////bLr/////1JGC+AAABxVJREFUeNq9mol2okgUhovNJd2dmSmGpQirCmhQowSDJmre/63mrwLtdJ+Ogt3MPTkGSPw/7lK3gIL8+9FeXt+e6G/Z09vryw+S5MP262+KnyGvvwT8KfmfEGfAG/2j9vYT4IX+cXv5COhA/0QgnenXBAGgHdkJ8NYV4K0CfKGd2RcBeOoO8MQBHTrAXSBdOsBdIC+0U3shr90CXkmzGtV/aU0qlTw10jVMYXZt1V4T0hNppF9pC9Xt1jzvGQ0IpJF8pc2c+O8B7G/HCc2tOLq9iiBX9bnQ1nQI6d3dPdd21yPEMbc/BKot4KwPeQbx5+dZr+fW1lvMnp97NcO4iLgC4EGPyd1s4Squu5jNxPnPsIt97CoJR9wEOOnrDnmeuakbLGZ3PYVUpnCHFvzoLI95CC8QyKX4mLqdzRZ+6s5mPTKIH79bPEDUAE6DBXH0kxNtAVs9zoM08hc9kjiPDrdKnm+Fj3HWEwh3sL1AIJ/qG/o2C/xoHriZEwptOU5IlmVkn8SP/EjoZL2FP/eD0tTN9gDdPgTzyA8gz5wwjDNEflZbT8kSTgXCdaMoOLBPCeRz/VzBV/M4ZCx09gpKJ6iLFAUVAJLFHCEfQFByprcF2Gsf+iQMWcj2+SLwUz9AKXEDyecV1OPOsXDvwtE1awn4a+4fo2BvQj/JUZG8UFGmGa/S7JD3ZgFn5AkIZgJCOv+E8BlgB30/0W2TlQt3jmrMEfWqgPhnkuW9IIVTJQNBdqOjv7PbePDX/D4KhH6VaWUvKomF3ES9OsnB9aM0yOUQBL92oXmI7F0wNJjJeKb9XMiHTB7wMs32scMYYImC2ChubLJt7O5YyyRvHbQABycZ+SXkGYsRlUXAbbHIy4Tx2s14fl2Z/6fdPMnf+zRToO/uTZRKfIC4j1KqLAgOon6r/OJcDGPadhygUwyUY+Qm0Gd7V6QU5vIPP00Vt3TgROwjvyVmOKv1QIOxne8OTGY7O96SAveQDeI4TvZlHoj8xryC/HQuG5/qfwqY2pjo9e1guGW27IpMD+TQNHndmxjZuYg+vDOTkum2NW3Vi4Cw0FsM3uhRqS5veSWE2dlCp3TTKPVlMV2fAqS3bNdTS1yn7NLjHJk2GSFiH/UTxw7ym0bR3BGXMVZbQE0whF6J+CemGWuapIsDIXl+zh5DPrp2js3Pv45Qa4BlW8w2zHie4ONO00gNOCwW5NExY3/ATBs/JwduAOhEYwYU+IZUecDYIwAHdCWMZsRNMS7pX5z0p5Zha9r7mEdeV88A5/HAxxnvF/b4/V1zDMu47apiatFY20ga4R6MNekdADPLlRyTTuAqShkS7X2j7Q2M40+vvC6HiBJts5EkBIGO3zcCsFPqboEMm9q7JGkl/twWMNWBmBoWLbViIxFdAAps1ID1Gh9pqRMOUEzhgN7+0hHfU6SikMaUA6QVJ9lOMhzOo2g3TBJHh1sbKa8idMOlo2FY602x+gDABhpFqB6PwxB9Q5ffN8XGZbd6wGd+dbWSJhXA+2eFDV6nqqoOUUI2AEWhrm8HwAPV8yoPJhtv42EDBLO8Xw9F7cKt1Wpt3wQQMdI5QOjSSdEvBAAEB/HnDYKqkuepAFg3AlBFAKwka8oB4xUAUxjOGJXJD642AOyMmz2waKL0ESOZWlT2Jp7HK174YPPf1JJWnqdk1LoRMLV0tvaqGAGwXHrFaoUfbt5qrPO8eP11TK1bbqHqgbBT4cLGpgCM+svJZMxtMllOCri18fp9b32pUVzxQMRo3B97HvbH/eXJ+iOuT70CLJLpIkJW65vAKSYRCyPBg0oxptQA57tNKALEvVk73FG0lttuY1GJ90uEpIDgN+uDIWab8WS8VEs4cFuI6ixgMCP0y8Kz6Lfpt2/nv40LcCdjPowN/XYAXIjXiPoEFTQRYa4YsrfCwUlfGVLjogP02rMKfFtVRzjXEYbBWOaxsWwZm+KYOjev6F/zwEK7sNdQ6/dHo2W/znB/Mhr1cUTGGPhNQDWc70eQrwxj4bz9oA7rDN8IqG9nLf2oPozOqg/f9REg64oDDQA4SdsH4eFHGz3IvlPPxjcD6knBos79z/qwdUKvnv81gBjP6M00Of4sb5QqvX7+VwHchyn3QVWNH/XVnW5czXADQJ1oA4n+SDASkeAGjx6vAkRXhZYdJcaDUdmDIadMNNHp1UebjQCcoLMo/loDoO/QJvFpBDiXEovkivDVnsv00gVvW4DFnUApORH7Wuk3KtDGgNMNlVERvtq7hNYXi/qfAQBRDQgagyD0Gz+7bgioxgPyIEfx8aTf7IstAHACmT7GrfRbAYSsTps/2xeA5isseu1HC3X+eL/FIlrbxYlqgaLzJZbOF4k6X+bqfqGu86XG7hdLO1/u7X7Buvsl985fGuj+tYfuX9z4H1496f7lmY5e//kPJSDz296URR4AAAAASUVORK5CYII=">
@@ -75,25 +65,6 @@
             <button type="button" data-dev="gateway"><b>Gateway</b><small data-i="dGateway"></small></button>
             <button type="button" data-dev="display"><b>Display</b><small data-i="dDisplay"></small></button>
             <button type="button" data-dev="nautica"><b data-i="gNautica"></b><small data-i="dPlotter"></small></button>
-        </div>
-    </div>
-
-    <div class="card">
-        <h2 data-i="boardsT"></h2>
-        <p class="muted" data-i="boardsL"></p>
-        <div class="tablewrap">
-            <table class="modes">
-                <thead><tr><th data-i="mode"></th><th>SX1262 / SX1268</th><th>SX1276 / SX1278</th><th>LLCC68</th><th>SA868 (T-TWR)</th></tr></thead>
-                <tbody>
-                    <tr><td>APRS LoRa</td><td class="y">✔</td><td class="y">✔</td><td class="y">✔</td><td class="n">–</td></tr>
-                    <tr><td>APRS FSK 9600 (G3RUH)</td><td class="y">✔</td><td class="y">✔</td><td class="x">✘</td><td class="n">–</td></tr>
-                    <tr><td>CW · WSPR · FT8 · FT4 · FST4W · DAPNET</td><td class="y">✔</td><td class="x">✘</td><td class="x">✘</td><td class="n">–</td></tr>
-                    <tr><td data-i="rowAfsk"></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="y">✔</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="boards">
-            <span>LilyGO T-Beam S3 Supreme</span><span>LilyGO T-Beam v1.x / 1W</span><span>LilyGO T-Deck / T-Deck Plus</span><span>LilyGO T-TWR Plus (FM)</span><span>LilyGO T3 / T3S3</span><span>TTGO LoRa32</span><span>Heltec Wireless Tracker</span><span>Heltec V2 / V3</span><span>Heltec Wireless Stick Lite V3</span><span>LightTracker Plus</span><span>MeshCom</span><span>ESP32-C3</span><span>DIY SX127x / E22 / E220</span>
         </div>
     </div>
 
@@ -144,7 +115,6 @@
             devNone: "Aún no hay versión publicada de este dispositivo en el instalador.", otherDev: "La placa conectada es otro dispositivo: ",
             uf2btn: "Descargar firmware (.uf2)", uf2help: "Raspberry Pi Pico 2 / Pico 2 W: conéctala con el botón BOOTSEL pulsado, aparece una unidad USB (RP2350); copia en ella el archivo .uf2 y la placa se reinicia con el firmware nuevo. La configuración se conserva.",
             nobrowser: "Este navegador no puede hablar con el puerto USB (Web Serial). Usa Chrome o Edge en un ordenador, o Chrome en Android con cable OTG.",
-            boardsT: "Placas y modos", boardsL: "Conserva todas las placas de la base y añade la LilyGO T-TWR Plus. No todos los modos están en todos los chips de radio:", mode: "Modo", rowAfsk: "APRS AFSK 1200 · M17 · FM de voz · AIS",
             s1: "1. Reconocer la placa conectada", s1help: "Conecta la placa por USB y pulsa el botón: se lee la placa y la versión instalada.",
             detect: "Detectar placa", s2: "2. Versión disponible", board: "Placa", s3: "3. Instalar / actualizar",
             s3help: "Se conserva la configuración guardada en la placa (indicativo, WiFi, pines…). Cierra otros programas que usen el puerto serie.",
@@ -168,7 +138,6 @@
             devNone: "No release of this device is in the installer yet.", otherDev: "The connected board is another device: ",
             uf2btn: "Download firmware (.uf2)", uf2help: "Raspberry Pi Pico 2 / Pico 2 W: plug it in while holding BOOTSEL, a USB drive (RP2350) shows up; copy the .uf2 file to it and the board restarts with the new firmware. Settings are kept.",
             nobrowser: "This browser cannot talk to the USB port (Web Serial). Use Chrome or Edge on a computer, or Chrome on Android with an OTG cable.",
-            boardsT: "Boards & modes", boardsL: "Keeps every board of the base and adds the LilyGO T-TWR Plus. Not every mode is available on every radio chip:", mode: "Mode", rowAfsk: "APRS AFSK 1200 · M17 · FM voice · AIS",
             s1: "1. Recognise the connected board", s1help: "Connect the board over USB and press the button: the board and the installed version are read.",
             detect: "Detect board", s2: "2. Available version", board: "Board", s3: "3. Install / update",
             s3help: "The settings stored in the board (callsign, WiFi, pins…) are kept. Close other programs that use the serial port.",
