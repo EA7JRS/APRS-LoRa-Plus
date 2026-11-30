@@ -31,6 +31,7 @@ El transponder AIS **MAPRS** (LilyGO T3, 433 MHz) es una variante del propio tra
 
 | Área | Qué aporta |
 |---|---|
+| **Emergencias Mic-E y digipeater** *(5.5.4)* | El estado Mic-E se lee del destino según la norma: una emergencia con ambigüedad de posición ya se detecta. El digipeater no repite lo que ya lleva su indicativo en la ruta. |
 | **Páginas para APRS LoRa+ Display** *(5.5.3)* | Orden BLE `view` (`caps.view`): las pantallas Waveshare pequeñas dibujan ellas las páginas del tracker con sus datos (brújula, altímetro, pronóstico, rotor, monitor de grupo **GM** con la orden `goto`…). |
 | **Telemetría de satélites: tramas enteras** *(5.5.3)* | Orden `satfr`: las 12 últimas tramas recibidas en el modo SAT, en bruto (AX.25 o LoRa, hasta 330 B), para que la Display y la app decodifiquen la telemetría. |
 | **T-TWR: satélites de 9600 y la ISS en 437,825** *(5.5.3)* | En el modo SAT, los satélites FSK / GMSK de 9600 baudios de la banda del módulo con el demodulador G3RUH del SA868 (CroCube, GRBBeta, KOSTKA, LASARsat, Marina, KNACKSAT-2), y el APRS actual de la ISS (437,825 MHz) en el archivo de satélites. |
