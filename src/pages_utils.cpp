@@ -3952,14 +3952,14 @@ namespace PAGES_Utils {
         heard.update(packet.sender.c_str(), symbol, packet.type, hasPosition, packet.latitude, packet.longitude,
                      packet.altitude, packet.speed, packet.course, packet.rssi, packet.snr, nowMs,
                      packet.tocall.c_str(), packet.path.c_str(), (packet.type == 1 || packet.type == 3 || packet.type == 6) ? nullptr : info,
-                     packet.type == 4 ? miceStatusName(packet.miceType.c_str()) : nullptr, table);
+                     packet.type == 4 ? miceStatusOf(packet.tocall.c_str()) : nullptr, table);
         teamOnPacket(packet, hasPosition, nowMs);
         if (packet.type == 1) teamOnMessage(packet, nowMs);
         {   // alarmas: estado Mic-E Emergency o palabras SOS / EMERGENCY / MOB en el mensaje o comentario
             const char* body = (packet.type == 1 || packet.type == 0 || packet.type == 2 || packet.type == 4 || packet.type == 5) ? packet.payload.c_str() : "";
             AlarmKind kind = alarmFromText(body);
             const char* detail = body;
-            if (kind == ALARM_NONE && packet.type == 4 && packet.miceType == "000") { kind = ALARM_EMERGENCY; detail = "Mic-E: Emergency!"; }
+            if (kind == ALARM_NONE && packet.type == 4 && miceEmergency(packet.tocall.c_str())) { kind = ALARM_EMERGENCY; detail = "Mic-E: Emergency!"; }
             if (kind != ALARM_NONE) triggerAlarm(packet.sender.c_str(), kind, detail, nowMs, packet.type == 1);
         }
         snprintf(lastRxCall, sizeof(lastRxCall), "%s", packet.sender.c_str());
