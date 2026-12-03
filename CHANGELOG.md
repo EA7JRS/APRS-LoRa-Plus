@@ -1,5 +1,10 @@
 # Changelog
 
+## Sin publicar (tras la 5.5.4)
+
+- **Librerías revisadas** contra su última versión: suben NimBLE-Arduino a 2.6.0, Adafruit GFX a 2.0.0 y Adafruit SSD1306 a 2.5.18; el resto ya estaba al día. La plataforma se queda en espressif32 8.0.0: con la 9.0.0 (ESP-IDF 6) no compila el Bluetooth clásico (SPP) de las placas ESP32.
+- **TCXO**: la tensión de la placa va en el campo de configuración de RadioLib 8 y la aplica `begin()`.
+
 ## 5.5.4 — 2026-11-30
 
 Versión alineada con el iGate / digipeater 5.5.4 y la app Android 5.5.4. Mejoras traídas del iGate (`EA7JRS/APRS-LoRa-Plus-I-Gateway`):
