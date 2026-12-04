@@ -176,7 +176,7 @@ Las placas sin botón (ESP32-C3 SuperMini DIY, Heltec HT-CT62) no tienen selecto
 
 ## Compilar
 
-Requiere [PlatformIO](https://platformio.org/) (Arduino-ESP32 3.x, plataforma `espressif32 @ 8.0.0`).
+Requiere [PlatformIO](https://platformio.org/) (Arduino-ESP32 4.x, plataforma `espressif32 @ 9.0.0`).
 
 ```bash
 git clone https://github.com/EA7JRS/APRS-LoRa-Plus.git && cd APRS-LoRa-Plus
