@@ -31,6 +31,7 @@ El transponder AIS **MAPRS** (LilyGO T3, 433 MHz) es una variante del propio tra
 
 | Área | Qué aporta |
 |---|---|
+| **Librerías al día y TCXO** *(5.5.5)* | NimBLE-Arduino 2.6.0, Adafruit GFX 2.0.0 y Adafruit SSD1306 2.5.18; la tensión del TCXO de cada placa va en la configuración de RadioLib 8. |
 | **Emergencias Mic-E y digipeater** *(5.5.4)* | El estado Mic-E se lee del destino según la norma: una emergencia con ambigüedad de posición ya se detecta. El digipeater no repite lo que ya lleva su indicativo en la ruta. |
 | **Páginas para APRS LoRa+ Display** *(5.5.3)* | Orden BLE `view` (`caps.view`): las pantallas Waveshare pequeñas dibujan ellas las páginas del tracker con sus datos (brújula, altímetro, pronóstico, rotor, monitor de grupo **GM** con la orden `goto`…). |
 | **Telemetría de satélites: tramas enteras** *(5.5.3)* | Orden `satfr`: las 12 últimas tramas recibidas en el modo SAT, en bruto (AX.25 o LoRa, hasta 330 B), para que la Display y la app decodifiquen la telemetría. |
