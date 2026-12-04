@@ -24,7 +24,7 @@
 #if FW_UPDATE_SUPPORTED
     #include <esp_ota_ops.h>
     #include <esp_partition.h>
-    #include <mbedtls/sha256.h>
+    #include "crypto_compat.h"
     #include "freertos/FreeRTOS.h"
     #include "freertos/task.h"
     #include "freertos/semphr.h"
@@ -163,7 +163,7 @@ namespace FW_Update {
 
     // ---- image sent by the APRS LoRa+ app over BLE (EA7JRS) -----------------------------------------------------------
 
-    static mbedtls_sha256_context bleSha;
+    static CryptoCompat::Sha256   bleSha;
     static bool                   bleActive   = false;
     static size_t                 bleSize     = 0;
     static char                   bleShaHex[65] = "";
@@ -182,8 +182,7 @@ namespace FW_Update {
         if (esp_ota_begin(up.part, OTA_WITH_SEQUENTIAL_WRITES, &up.handle) != ESP_OK) { error = "Could not prepare the flash"; return false; }
         up.started = true;
         stBusy     = true;                   // no WebUI upload meanwhile
-        mbedtls_sha256_init(&bleSha);
-        mbedtls_sha256_starts(&bleSha, 0);
+        if (!CryptoCompat::sha256Begin(bleSha)) { esp_ota_abort(up.handle); up.started = false; stBusy = false; error = "Could not start the checksum"; return false; }
         snprintf(bleShaHex, sizeof(bleShaHex), "%s", sha256Hex);
         bleSize   = size;
         bleActive = true;
@@ -195,7 +194,7 @@ namespace FW_Update {
         if (!bleActive)                      { error = "No update in progress"; return false; }
         if (up.written + length > bleSize)   { bleAbort(); error = "More data than announced"; return false; }
         scanForBoardId(data, length);
-        mbedtls_sha256_update(&bleSha, data, length);
+        if (!CryptoCompat::sha256Update(bleSha, data, length)) { bleAbort(); error = "Checksum failed"; return false; }
         if (esp_ota_write(up.handle, data, length) != ESP_OK) { bleAbort(); error = "The data is not a valid firmware for this chip"; return false; }
         up.written += length;
         return true;
@@ -207,10 +206,10 @@ namespace FW_Update {
         if (!bleActive)                      { error = "No update in progress"; return false; }
         if (up.written != bleSize)           { bleAbort(); error = "Incomplete image"; return false; }
         uint8_t digest[32];
-        mbedtls_sha256_finish(&bleSha, digest);
-        mbedtls_sha256_free(&bleSha);
+        const bool hashed = CryptoCompat::sha256Finish(bleSha, digest);
         bleActive = false;
         stBusy    = false;
+        if (!hashed)                         { esp_ota_abort(up.handle); error = "Checksum failed: the firmware was not installed"; return false; }
         char hex[65];
         for (int i = 0; i < 32; i++) snprintf(hex + 2 * i, 3, "%02x", digest[i]);
         if (strcasecmp(hex, bleShaHex) != 0) { esp_ota_abort(up.handle); error = "Checksum does not match: the firmware was not installed"; return false; }
@@ -225,7 +224,7 @@ namespace FW_Update {
     void bleAbort() {
         if (!bleActive) return;
         esp_ota_abort(up.handle);
-        mbedtls_sha256_free(&bleSha);
+        CryptoCompat::sha256Abort(bleSha);
         bleActive = false;
         stBusy    = false;
     }

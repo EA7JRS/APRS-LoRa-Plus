@@ -571,7 +571,7 @@ namespace SA868 {
         if (spkSdm) return true;
         sdm_config_t sc = {};
         sc.clk_src = SDM_CLK_SRC_DEFAULT;
-        sc.gpio_num = SA868_SPK_PIN;
+        sc.gpio_num = (gpio_num_t)SA868_SPK_PIN;       // ESP-IDF 6: el campo pasa de int a gpio_num_t
         sc.sample_rate_hz = 1000000;                        // 1 MHz: el filtro RC de la placa deja la voz
         if (sdm_new_channel(&sc, &spkSdm) != ESP_OK) return false;
         sdm_channel_enable(spkSdm);

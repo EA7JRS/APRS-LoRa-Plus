@@ -12,10 +12,7 @@
 #include "tx_unlock_key.h"
 #include <Preferences.h>
 #include <esp_mac.h>
-#include <mbedtls/ecdsa.h>
-#include <mbedtls/ecp.h>
-#include <mbedtls/bignum.h>
-#include <mbedtls/sha256.h>
+#include "crypto_compat.h"
 #include <logger.h>
 
 extern logging::Logger logger;
@@ -63,15 +60,8 @@ namespace TX_Unlock {
         char msg[48];
         snprintf(msg, sizeof(msg), "APRS-LoRa-Plus TX unlock %s", deviceId());
         uint8_t hash[32];
-        mbedtls_sha256((const uint8_t*)msg, strlen(msg), hash, 0);
-        mbedtls_ecp_group grp; mbedtls_ecp_point q; mbedtls_mpi r, s;
-        mbedtls_ecp_group_init(&grp); mbedtls_ecp_point_init(&q); mbedtls_mpi_init(&r); mbedtls_mpi_init(&s);
-        bool good = mbedtls_ecp_group_load(&grp, MBEDTLS_ECP_DP_SECP256R1) == 0 &&
-                    mbedtls_ecp_point_read_binary(&grp, &q, pub, sizeof(pub)) == 0 &&
-                    mbedtls_mpi_read_binary(&r, sig, 32) == 0 && mbedtls_mpi_read_binary(&s, sig + 32, 32) == 0 &&
-                    mbedtls_ecdsa_verify(&grp, hash, sizeof(hash), &q, &r, &s) == 0;
-        mbedtls_mpi_free(&r); mbedtls_mpi_free(&s); mbedtls_ecp_point_free(&q); mbedtls_ecp_group_free(&grp);
-        return good;
+        if (!CryptoCompat::sha256((const uint8_t*)msg, strlen(msg), hash)) return false;
+        return CryptoCompat::ecdsaP256Verify(pub, hash, sig);
     }
 
     bool unlocked() {

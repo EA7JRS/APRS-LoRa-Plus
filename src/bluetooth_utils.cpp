@@ -52,7 +52,12 @@ namespace BLUETOOTH_Utils {
 
         serialReceived.reserve(255);
 
-        SerialBT.register_callback(BLUETOOTH_Utils::bluetoothCallback);
+        #if ESP_ARDUINO_VERSION_MAJOR >= 4
+            SerialBT.onConnect([](const BTAddress&) { BLUETOOTH_Utils::onPeerConnected(); });
+            SerialBT.onDisconnect([](const BTAddress&) { BLUETOOTH_Utils::onPeerDisconnected(); });
+        #else
+            SerialBT.register_callback(BLUETOOTH_Utils::bluetoothCallback);
+        #endif
         SerialBT.onData(BLUETOOTH_Utils::getData); // callback instead of while to avoid RX buffer limit when NMEA data received
 
         String BTid = Config.bluetooth.deviceName;
@@ -67,23 +72,29 @@ namespace BLUETOOTH_Utils {
         logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Bluetooth", "Bluetooth Classic init done!");
     }
 
-    void bluetoothCallback(esp_spp_cb_event_t event, esp_spp_cb_param_t *param) {
-        if (event == ESP_SPP_SRV_OPEN_EVT) {
-            logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Bluetooth", "Client connected !");
-            bluetoothConnected = true;
-            #ifdef RPC_MicroTracker
-                digitalWrite(13, LOW);    // Led BT/BLE
-            #endif
-        } else if (event == ESP_SPP_CLOSE_EVT) {
-            logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Bluetooth", "Client disconnected !");
-            bluetoothConnected = false;
-            #ifdef RPC_MicroTracker
-                digitalWrite(13, HIGH);    // Led BT/BLE
-            #endif
-        } else {
-            logger.log(logging::LoggerLevel::LOGGER_LEVEL_DEBUG, "Bluetooth", "Status: %d", event);
-        }
+    void onPeerConnected() {
+        logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Bluetooth", "Client connected !");
+        bluetoothConnected = true;
+        #ifdef RPC_MicroTracker
+            digitalWrite(13, LOW);    // Led BT/BLE
+        #endif
     }
+
+    void onPeerDisconnected() {
+        logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Bluetooth", "Client disconnected !");
+        bluetoothConnected = false;
+        #ifdef RPC_MicroTracker
+            digitalWrite(13, HIGH);    // Led BT/BLE
+        #endif
+    }
+
+    #if ESP_ARDUINO_VERSION_MAJOR < 4
+    void bluetoothCallback(esp_spp_cb_event_t event, esp_spp_cb_param_t *param) {
+        if (event == ESP_SPP_SRV_OPEN_EVT)      onPeerConnected();
+        else if (event == ESP_SPP_CLOSE_EVT)    onPeerDisconnected();
+        else logger.log(logging::LoggerLevel::LOGGER_LEVEL_DEBUG, "Bluetooth", "Status: %d", event);
+    }
+    #endif
 
     void getData(const uint8_t *buffer, size_t size) {
         if (size == 0) return;

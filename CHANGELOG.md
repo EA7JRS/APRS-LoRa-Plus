@@ -2,7 +2,14 @@
 
 ## Sin publicar (tras la 5.5.4)
 
-- **Librerías revisadas** contra su última versión: suben NimBLE-Arduino a 2.6.0, Adafruit GFX a 2.0.0 y Adafruit SSD1306 a 2.5.18; el resto ya estaba al día. La plataforma se queda en espressif32 8.0.0: con la 9.0.0 (ESP-IDF 6) no compila el Bluetooth clásico (SPP) de las placas ESP32.
+- **Librerías revisadas** contra su última versión: suben NimBLE-Arduino a 2.6.0, Adafruit GFX a 2.0.0 y Adafruit SSD1306 a 2.5.18; el resto ya estaba al día.
+- **Plataforma espressif32 9.0.0** (Arduino core 4.0, ESP-IDF 6), como el iGate. Las T-Deck siguen en la 6.3.1. Cambios para ello:
+  - Bluetooth clásico (SPP): el core 4 ya no da los eventos SPP en bruto; la conexión y la desconexión llegan por `onConnect` / `onDisconnect`.
+  - SHA-256 de la actualización por BLE y firma ECDSA del desbloqueo de emisión de la T-TWR: por PSA Crypto (ESP-IDF 6 trae mbedTLS 4, sin las funciones directas). `include/crypto_compat.h` elige la interfaz según la plataforma.
+  - La tabla AIS (13 kB) pasa al montón: en el ESP32 la memoria fija se quedaba corta por unos cientos de bytes.
+  - T-TWR: pin del altavoz como `gpio_num_t`.
+  - *Size report* admite elegir la plataforma y lista los símbolos que más RAM ocupan.
+  - Compila para todas las placas; **sin probar en hardware**.
 - **TCXO**: la tensión de la placa va en el campo de configuración de RadioLib 8 y la aplica `begin()`.
 
 ## 5.5.4 — 2026-11-30
