@@ -887,6 +887,7 @@ namespace PAGES_Core {
         struct Entry { const char* pattern; const char* name; };
         static const Entry own[] = {                            // nombres propios del proyecto (tienen prioridad sobre la lista oficial)
             { "APLJRT", "APRS LoRa+" }, { "APLJRA", "APRS LoRa+ App" },  // los nuestros (registro oficial, 2026-11-16)
+            { "APLJRG", "APRS LoRa+ iGate" },                          // iGate / digipeater (solicitado al registro, 2026-12-05)
             { "APZLR?", "APRS LoRa+" },                                // experimentales: firmware hasta la 5.4.6, app y rotor
             { "APLRT?", "LoRa Tracker" }, { "APLRG?", "LoRa iGate" }, { "APLG??", "LoRa iGate" }, { "APLT??", "LoRa Tracker" },
             { "APLR??", "LoRa APRS" }
