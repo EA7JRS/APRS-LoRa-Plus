@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar (tras la 5.5.5)
+
+- **Identificador del iGate / digipeater:** las estaciones que emiten con el destino `APLJRG` salen como «APRS LoRa+ iGate» en la lista de oídas (identificador solicitado al registro aprs-deviceid).
+
 ## 5.5.5 — 2026-12-04
 
 Mismo número que el iGate / digipeater, la caja del rotor, la Display y la app Android 5.5.5. Versión de mantenimiento.
