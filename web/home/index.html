@@ -40,12 +40,22 @@
       "sameAs": ["https://github.com/EA7JRS", "https://www.youtube.com/@EA7JRS", "https://www.qrz.com/db/EA7JRS"]
     },
     {
+      "@type": "Organization",
+      "@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#project",
+      "name": "APRS LoRa+",
+      "url": "https://ea7jrs.github.io/APRS-LoRa-Plus/",
+      "logo": "https://ea7jrs.github.io/APRS-LoRa-Plus/img/logo.jpg",
+      "founder": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs"},
+      "sameAs": ["https://github.com/EA7JRS", "https://www.youtube.com/@EA7JRS"]
+    },
+    {
       "@type": "WebSite",
       "@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#website",
       "url": "https://ea7jrs.github.io/APRS-LoRa-Plus/",
       "name": "APRS LoRa+",
       "inLanguage": ["es", "en"],
       "description": "APRS LoRa+: firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas.",
+      "publisher": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#project"},
       "author": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs"}
     },
     {
@@ -59,6 +69,24 @@
       "license": "https://www.gnu.org/licenses/gpl-3.0.html",
       "author": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs"}
     }
+  ]
+}
+</script>
+<!-- Preguntas frecuentes (coinciden con la seccion FAQ visible). Marcado valido; Google solo muestra el resultado enriquecido de FAQ para webs de gobierno/salud, asi que aqui no sale como rich result -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "es",
+  "mainEntity": [
+    {"@type":"Question","name":"¿Necesito licencia?","acceptedAnswer":{"@type":"Answer","text":"Para transmitir, sí: LoRa APRS usa bandas de radioaficionado y cada trama lleva tu indicativo. Para escuchar, no. La app comprueba el indicativo en RadioID.net y, sin validarlo, solo escucha."}},
+    {"@type":"Question","name":"¿Es lo mismo que LoRaWAN o Meshtastic?","acceptedAnswer":{"@type":"Answer","text":"No. Usan la misma modulación, pero LoRaWAN es una red de sensores con pasarelas, servidores y cifrado, en otras frecuencias, y Meshtastic es una red de mensajería cifrada. LoRa APRS es APRS de radioaficionado: sin cifrar, con indicativo, en 70 cm. No se entienden entre sí."}},
+    {"@type":"Question","name":"¿Por qué no me ve aprs.fi?","acceptedAnswer":{"@type":"Answer","text":"aprs.fi solo muestra lo que llega a APRS-IS, y a APRS-IS solo llega lo que oye un iGate. Si no hay ninguno a tu alcance con el mismo perfil, tu baliza sale al aire pero no aparece en el mapa. Mira en aprs.fi qué iGates LoRa hay cerca, o monta uno."}},
+    {"@type":"Question","name":"¿Puedo hablar con las emisoras APRS de VHF?","acceptedAnswer":{"@type":"Answer","text":"No directamente: LoRa y AFSK 1200 son modulaciones distintas. Los mensajes pasan de una red a otra por APRS-IS. La LilyGO T-TWR Plus emite APRS AFSK 1200 en VHF con su radio FM, así que con ella sí."}},
+    {"@type":"Question","name":"¿Merece la pena un amplificador?","acceptedAnswer":{"@type":"Answer","text":"Casi nunca. LoRa ya trabaja por debajo del ruido; lo que más se nota es la antena y su altura. Más potencia ocupa el canal a más estaciones y, en muchos sitios, supera lo que permite la licencia o el plan de bandas."}},
+    {"@type":"Question","name":"¿Qué placa compro?","acceptedAnswer":{"@type":"Answer","text":"Para empezar, una con GPS y pantalla, como la LilyGO T-Beam S3 Supreme o la Heltec Wireless Tracker. Asegúrate de pedir la versión de 433 MHz (o la de 868/915 si vas a usar esas bandas) y una antena para esa banda."}},
+    {"@type":"Question","name":"¿Funciona con APRSDroid y otros programas?","acceptedAnswer":{"@type":"Answer","text":"Sí. El tracker ofrece KISS por Bluetooth y por WiFi (TCP), que usan APRSDroid, Xastir, YAAC y otros. Para controlarlo todo está la app APRS LoRa+ para Android."}},
+    {"@type":"Question","name":"¿Puedo usar mi placa con otro firmware después?","acceptedAnswer":{"@type":"Answer","text":"Sí. Instalar APRS LoRa+ no bloquea nada: puedes volver al firmware CA2RXU u otro cuando quieras con su instalador."}}
   ]
 }
 </script>
