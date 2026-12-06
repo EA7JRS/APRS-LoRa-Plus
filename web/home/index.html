@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>APRS LoRa+</title>
+<title>APRS LoRa+ — firmware y ecosistema APRS LoRa para ESP32</title>
 <meta name="description" content="APRS LoRa+: firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas. EA7JRS.">
+<link rel="canonical" href="https://ea7jrs.github.io/APRS-LoRa-Plus/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="APRS LoRa+">
+<meta property="og:title" content="APRS LoRa+ — firmware y ecosistema APRS LoRa para ESP32">
+<meta property="og:description" content="Firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas. EA7JRS.">
+<meta property="og:url" content="https://ea7jrs.github.io/APRS-LoRa-Plus/">
+<meta property="og:image" content="https://ea7jrs.github.io/APRS-LoRa-Plus/img/aprs-lora-plus-banner.jpg">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="APRS LoRa+ — firmware y ecosistema APRS LoRa para ESP32">
+<meta name="twitter:description" content="Firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas. EA7JRS.">
+<meta name="twitter:image" content="https://ea7jrs.github.io/APRS-LoRa-Plus/img/aprs-lora-plus-banner.jpg">
 <!-- Copyright (C) 2026 Manuel - EA7JRS. SPDX-License-Identifier: GPL-3.0-or-later. Portada del proyecto APRS LoRa+. -->
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,6 +80,8 @@
     .hero img.banner { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto; border-radius: 16px; }
     .hero .claim { text-align: center; max-width: 820px; margin: 26px auto 0; }
     .hero .claim p { color: var(--sub); font-size: 1.15rem; margin: 0 0 22px; }
+    /* Encabezado principal accesible para lectores de pantalla y buscadores; el logo del banner es la version visible */
+    .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; clip: rect(0 0 0 0); clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
     .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font: 600 1.05rem Barlow, sans-serif; border: 1px solid var(--line); color: var(--text); background: var(--card); }
     .btn:hover { text-decoration: none; border-color: var(--cyan); }
@@ -231,6 +245,7 @@
     <div class="wrap">
         <img class="banner" src="img/aprs-lora-plus-banner.jpg" alt="APRS LoRa+ · Tracker · APRS · Map · Alerts" width="1800" height="600">
         <div class="claim">
+            <h1 class="vh">APRS LoRa+ — firmware y ecosistema APRS LoRa para ESP32</h1>
             <p data-i="claim"></p>
             <div class="cta">
                 <a class="btn primary" href="install/" data-i="ctaInstall"></a>
