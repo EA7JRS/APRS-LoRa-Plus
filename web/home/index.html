@@ -26,6 +26,42 @@
 <!-- Fuentes sin bloquear el renderizado; display=optional evita el salto de maquetacion (CLS) al cambiar la fuente -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=optional" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=optional"></noscript>
+<!-- Datos estructurados (schema.org): el contenido del cuerpo lo rellena JS, pero esto va en el HTML y lo entienden buscadores y agentes sin ejecutar JS -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs",
+      "name": "Manuel",
+      "alternateName": "EA7JRS",
+      "url": "https://www.qrz.com/db/EA7JRS",
+      "sameAs": ["https://github.com/EA7JRS", "https://www.youtube.com/@EA7JRS", "https://www.qrz.com/db/EA7JRS"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#website",
+      "url": "https://ea7jrs.github.io/APRS-LoRa-Plus/",
+      "name": "APRS LoRa+",
+      "inLanguage": ["es", "en"],
+      "description": "APRS LoRa+: firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas.",
+      "author": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs"}
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "APRS LoRa+",
+      "description": "Firmware APRS para placas ESP32 con LoRa o FM (APRS LoRa, APRS FSK 9600, CW, WSPR, FT8/FT4/FST4W, DAPNET, satélites y mensajería) y su ecosistema de equipos.",
+      "url": "https://ea7jrs.github.io/APRS-LoRa-Plus/",
+      "codeRepository": "https://github.com/EA7JRS/APRS-LoRa-Plus",
+      "programmingLanguage": ["C++", "Kotlin"],
+      "runtimePlatform": "ESP32",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "author": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs"}
+    }
+  ]
+}
+</script>
 <script>try { const t = localStorage.getItem("alp_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
     /* Tema: oscuro de serie; claro si el sistema lo pide (automatico) o si se elige a mano (data-theme en <html>) */
@@ -246,6 +282,24 @@
 </header>
 
 <main>
+<noscript>
+    <section style="max-width:820px;margin:0 auto;padding:24px 16px">
+        <h2>APRS LoRa+</h2>
+        <p>APRS firmware for ESP32 boards with LoRa or FM, and an ecosystem of companion devices: Android app, touch displays, rotator controller, marine plotter and NMEA 2000 / OBD-II gateways. Free software (GPL-3) by Manuel, EA7JRS. — Firmware APRS para placas ESP32 con LoRa o FM y su ecosistema (app Android, pantallas, rotor, plotter náutico y pasarelas). Software libre (GPL-3) de Manuel, EA7JRS.</p>
+        <p>Code / Código:
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus">Tracker</a>,
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Android">Android app</a>,
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Display">Display</a>,
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor">Rotor</a>,
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Marine plotter</a>,
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-NMEA2000">NMEA 2000 gateway</a>,
+            <a href="https://github.com/EA7JRS/sat-aprs">SAT-APRS+</a>.</p>
+        <p><a href="install/">Web installer / Instalador</a> ·
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus/blob/main/docs/USER_MANUAL_EN.md">User manual</a> ·
+            <a href="https://www.qrz.com/db/EA7JRS">QRZ EA7JRS</a> ·
+            <a href="privacy.html">Privacy</a></p>
+    </section>
+</noscript>
 <div class="hero">
     <div class="wrap">
         <img class="banner" src="img/aprs-lora-plus-banner-900.jpg" srcset="img/aprs-lora-plus-banner-900.jpg 900w, img/aprs-lora-plus-banner-1300.jpg 1300w, img/aprs-lora-plus-banner.jpg 1800w" sizes="(min-width:900px) 900px, 100vw" alt="APRS LoRa+ · Tracker · APRS · Map · Alerts" width="1800" height="600" fetchpriority="high" decoding="async">
