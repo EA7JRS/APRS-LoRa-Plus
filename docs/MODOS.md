@@ -42,6 +42,16 @@ El **SX1262/SX1268** (RadioLib 8.0.x) solo tiene dos demoduladores por hardware:
 
 > La variante **LLCC68** es solo LoRa (sin FSK): de la tabla solo le queda **APRS LoRa**.
 
+## iGate y digipeater
+
+APRS LoRa+ gatewayea y repite tramas en tres puntos del ecosistema:
+
+- **Digipeater en el tracker**: con el digipeater activado (menú *Extras* del equipo, o la orden BLE `digi` desde la app) el tracker **repite** las tramas APRS LoRa que oye para ampliar el alcance. No repite una trama que ya lleve su propio indicativo en la ruta (evita bucles; desde la 5.5.4).
+- **iGate móvil en la app Android**: la app lleva a **APRS-IS** las tramas que recibe el tracker (radio → internet) usando el internet del teléfono, así tus estaciones y las oídas aparecen en aprs.fi. Solo recepción hacia APRS-IS (`qAO`), una sola conexión y sin filtrar duplicados; exige indicativo validado.
+- **I-Gateway (estación fija)**: equipo aparte (repo `EA7JRS/APRS-LoRa-Plus-I-Gateway`, base CA2RXU) para dejar fijo en casa: recibe en LoRa, reenvía a APRS-IS y repite tramas como digipeater.
+
+> Para que algo aparezca en aprs.fi tiene que oírlo un iGate con tu mismo perfil LoRa (SF, CR, BW y frecuencia). Si no hay ninguno a tu alcance, tu baliza sale al aire pero no llega al mapa.
+
 ## Alcance por modo (resumen)
 
 Cifras orientativas del estudio completo ([`ESTUDIO_COBERTURA.md`](ESTUDIO_COBERTURA.md): tracker a 20 dBm, antena de −2 dBi, margen de 10 dB, 432,5 MHz). Dependen de potencia, antenas y terreno. En los modos **solo TX** el alcance es tracker → estación que los decodifica (iGate, pasarela, receptor de señal débil o RTL-SDR), no entre dos trackers.
