@@ -1232,15 +1232,18 @@ document.getElementById("themeBtn").addEventListener("click", () => {      // Au
     const cur = document.documentElement.dataset.theme || "auto", next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
     if (next === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
     try { if (next === "auto") localStorage.removeItem("alp_theme"); else localStorage.setItem("alp_theme", next); } catch (e) {}
-    render();
+    // El tema es solo CSS (data-theme); basta actualizar la etiqueta del boton, no hace falta re-renderizar todo (INP)
+    const t = T[lang], tb = document.getElementById("theme");
+    tb.textContent = next === "light" ? t.thLight : next === "dark" ? t.thDark : t.thAuto;
 });
 document.getElementById("scThumbs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) scShow(+b.dataset.k, true); });
 document.getElementById("scPrev").addEventListener("click", () => scShow(scI - 1, true));
 document.getElementById("scNext").addEventListener("click", () => scShow(scI + 1, true));
 document.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;   // solo las flechas leen geometria: evita el reflujo forzado en cada tecla (INP)
     const r = document.querySelector(".showcase").getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
-    if (e.key === "ArrowLeft") scShow(scI - 1, true); else if (e.key === "ArrowRight") scShow(scI + 1, true);
+    if (e.key === "ArrowLeft") scShow(scI - 1, true); else scShow(scI + 1, true);
 });
 (() => { let x0 = null; const fr = document.querySelector(".frame");
     fr.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
