@@ -31,18 +31,18 @@
     /* Tema: oscuro de serie; claro si el sistema lo pide (automatico) o si se elige a mano (data-theme en <html>) */
     :root {
         --bg: #131A22; --bg2: #18212B; --card: #1C2631; --line: #2B3A4A; --text: #E8EEF3; --sub: #B6C2CE; --muted: #8C9AA8;
-        --green: #3CE68A; --cyan: #28B5E1; --amber: #FFB347; --red: #FF6B6B; --hdr: rgba(19,26,34,.92); --glow: #1D2A36; --ico: #22303D; --grid: #2B3A4A;
+        --green: #3CE68A; --cyan: #28B5E1; --amber: #FFB347; --green-ink: #3CE68A; --cyan-ink: #28B5E1; --amber-ink: #FFB347; --red: #FF6B6B; --hdr: rgba(19,26,34,.92); --glow: #1D2A36; --ico: #22303D; --grid: #2B3A4A;
         color-scheme: dark;
     }
     @media (prefers-color-scheme: light) {
         :root:not([data-theme="dark"]) {
-            --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #627486;
-            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --red: #C83A3A; --hdr: rgba(244,247,250,.92); --glow: #DCE8F1; --ico: #E6EEF4; --grid: #C5D0DA; color-scheme: light;
+            --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #59697A;
+            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #A85C08; --red: #C83A3A; --hdr: rgba(244,247,250,.92); --glow: #DCE8F1; --ico: #E6EEF4; --grid: #C5D0DA; color-scheme: light;
         }
     }
     :root[data-theme="light"] {
-            --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #627486;
-            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --red: #C83A3A; --hdr: rgba(244,247,250,.92); --glow: #DCE8F1; --ico: #E6EEF4; --grid: #C5D0DA; color-scheme: light;
+            --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #59697A;
+            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #A85C08; --red: #C83A3A; --hdr: rgba(244,247,250,.92); --glow: #DCE8F1; --ico: #E6EEF4; --grid: #C5D0DA; color-scheme: light;
     }
     /* colores de los dibujos SVG, que siguen al tema */
     svg [stroke="#2B3A4A"] { stroke: var(--grid); }
@@ -105,8 +105,8 @@
     .card .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--ico); color: var(--green); }
     .card .ico svg { width: 22px; height: 22px; }
     .pill { font: 600 .74rem Barlow, sans-serif; text-transform: uppercase; letter-spacing: .06em; border-radius: 999px; padding: 2px 9px; border: 1px solid; }
-    .pill.ok { color: var(--green); border-color: rgba(60,230,138,.45); }
-    .pill.dev { color: var(--amber); border-color: rgba(255,179,71,.45); }
+    .pill.ok { color: var(--green-ink); border-color: rgba(60,230,138,.45); }
+    .pill.dev { color: var(--amber-ink); border-color: rgba(255,179,71,.45); }
     .pill.soon { color: var(--muted); border-color: var(--line); }
 
     /* funciones */
@@ -132,7 +132,7 @@
     .steps p { margin: 4px 0 0; color: var(--sub); font-size: .96rem; }
 
     .note { border: 1px solid rgba(255,179,71,.4); background: rgba(255,179,71,.07); border-radius: 12px; padding: 14px 16px; color: var(--sub); }
-    .note b { color: var(--amber); }
+    .note b { color: var(--amber-ink); }
 
     .docs a { display: flex; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); color: var(--text); }
     .docs a span { color: var(--muted); }
@@ -157,7 +157,7 @@
     .two h3 { color: var(--text); }
     .two ul { color: var(--sub); margin: 8px 0 0 18px; padding: 0; }
     .two li { margin: 3px 0; }
-    .kicker { color: var(--green); font: 600 .9rem Barlow, sans-serif; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+    .kicker { color: var(--green-ink); font: 600 .9rem Barlow, sans-serif; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
     .chirp { align-self: start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
     .chirp svg { width: 100%; height: auto; display: block; }
     .chirp small { color: var(--muted); display: block; margin-top: 8px; }
@@ -173,7 +173,7 @@
     .bcn dl { margin: 2px 0 0; font-size: .95rem; }
     .bcn dt { color: var(--muted); font: 600 .72rem Barlow, sans-serif; text-transform: uppercase; letter-spacing: .08em; margin-top: 8px; }
     .bcn dd { margin: 1px 0 0; color: var(--sub); }
-    .bcn .tag { font: 500 .8rem "Share Tech Mono", ui-monospace, monospace; color: var(--cyan); }
+    .bcn .tag { font: 500 .8rem "Share Tech Mono", ui-monospace, monospace; color: var(--cyan-ink); }
     .bcn h3 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .bcn.star { border-color: rgba(60,230,138,.55); box-shadow: 0 0 0 1px rgba(60,230,138,.15) inset; }
     .lrf { margin-top: 26px; background: linear-gradient(135deg, rgba(60,230,138,.08), rgba(40,181,225,.06)); border: 1px solid rgba(60,230,138,.4); border-radius: 16px; padding: 24px; }
@@ -185,7 +185,7 @@
     .emg { border-top: 3px solid var(--red); }
     .emg.wx { border-top-color: var(--amber); }
     .emg .k { font: 600 .74rem Barlow, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--red); }
-    .emg.wx .k { color: var(--amber); }
+    .emg.wx .k { color: var(--amber-ink); }
     .emg ul { margin: 2px 0 0 18px; padding: 0; color: var(--sub); font-size: .95rem; }
     .emg li { margin: 3px 0; }
 
