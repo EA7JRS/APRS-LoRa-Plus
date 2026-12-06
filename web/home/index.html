@@ -73,12 +73,12 @@
     @media (prefers-color-scheme: light) {
         :root:not([data-theme="dark"]) {
             --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #59697A;
-            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #A85C08; --red: #C83A3A; --hdr: rgba(244,247,250,.92); --glow: #DCE8F1; --ico: #E6EEF4; --grid: #C5D0DA; color-scheme: light;
+            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #9C5607; --red: #C83A3A; --hdr: rgba(244,247,250,.92); --glow: #DCE8F1; --ico: #E6EEF4; --grid: #C5D0DA; color-scheme: light;
         }
     }
     :root[data-theme="light"] {
             --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #59697A;
-            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #A85C08; --red: #C83A3A; --hdr: rgba(244,247,250,.92); --glow: #DCE8F1; --ico: #E6EEF4; --grid: #C5D0DA; color-scheme: light;
+            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #9C5607; --red: #C83A3A; --hdr: rgba(244,247,250,.92); --glow: #DCE8F1; --ico: #E6EEF4; --grid: #C5D0DA; color-scheme: light;
     }
     /* colores de los dibujos SVG, que siguen al tema */
     svg [stroke="#2B3A4A"] { stroke: var(--grid); }
@@ -92,7 +92,7 @@
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; }
-    a { color: var(--cyan); text-decoration: none; }
+    a { color: var(--cyan-ink); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
     h1, h2, h3 { font-family: "Barlow Condensed", Barlow, sans-serif; letter-spacing: .01em; margin: 0; }
@@ -243,7 +243,7 @@
     .sc-head h3 { margin: 0; font-size: 1.3rem; }
     .frame { position: relative; background: #07090C; border: 1px solid #2B3A4A; border-radius: 24px; padding: 18px 18px 38px; box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 6px rgba(40,181,225,.06); max-width: 1000px; margin: 0 auto; }
     .frame img { width: 100%; height: auto; display: block; border-radius: 6px; aspect-ratio: 1024 / 600; background: #131A22; }
-    .bezel { white-space: nowrap; overflow: hidden; position: absolute; left: 0; right: 0; bottom: 11px; text-align: center; color: #5E6E7E; font: 500 .78rem Barlow, sans-serif; letter-spacing: .06em; }
+    .bezel { white-space: nowrap; overflow: hidden; position: absolute; left: 0; right: 0; bottom: 11px; text-align: center; color: #8392A1; font: 500 .78rem Barlow, sans-serif; letter-spacing: .06em; }
     .scnav { position: absolute; top: calc(50% - 30px); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(10,14,19,.65); color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding-bottom: 4px; }
     .scnav:hover { border-color: var(--cyan); color: var(--cyan); }
     .scnav.prev { left: -14px; } .scnav.next { right: -14px; }
