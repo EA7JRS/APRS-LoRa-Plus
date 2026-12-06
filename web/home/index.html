@@ -588,6 +588,16 @@
     </div>
 </section>
 
+<section id="gateway">
+    <div class="wrap">
+        <div class="kicker" data-i="gwK"></div>
+        <h2 data-i="gwT"></h2>
+        <p class="lead" data-h="gwL"></p>
+        <div class="shots hd fit"><figure><a href="img/gate/panel.jpg" target="_blank" rel="noopener"><img src="img/gate/panel.jpg" width="1280" height="820" loading="lazy" data-alt="gw_panel"></a><figcaption data-i="gw_panel"></figcaption></figure><figure><a href="img/gate/map.jpg" target="_blank" rel="noopener"><img src="img/gate/map.jpg" width="1280" height="860" loading="lazy" data-alt="gw_map"></a><figcaption data-i="gw_map"></figcaption></figure><figure><a href="img/gate/igate.jpg" target="_blank" rel="noopener"><img src="img/gate/igate.jpg" width="1280" height="860" loading="lazy" data-alt="gw_igate"></a><figcaption data-i="gw_igate"></figcaption></figure><figure><a href="img/gate/digi.jpg" target="_blank" rel="noopener"><img src="img/gate/digi.jpg" width="1280" height="860" loading="lazy" data-alt="gw_digi"></a><figcaption data-i="gw_digi"></figcaption></figure></div>
+        <p class="shotnote" data-i="gwNote"></p>
+    </div>
+</section>
+
 <section id="ecosistema" class="alt">
     <div class="wrap">
         <h2 data-i="ecoT"></h2>
@@ -1033,6 +1043,10 @@ const T = {
         rc_aiming: "Apuntando: mantener la esfera y soltar en el rumbo", rc_sky: "Siguiendo la luna", rc_cat: "Radio (CAT) siguiendo la ISS con Doppler",
         rc_wind: "Aparcado por viento", rc_amoled: "CAT en la AMOLED de 2,41″", rc_c5: "Mando en la C5 de 3,5″ en vertical",
         rbNote: "Capturas de la pantalla de la caja dibujadas en el PC con el mismo código del firmware y datos de ejemplo. Sin probar todavía en todas las placas.",
+        gwK: "APRS LoRa+ I-Gateway", gwT: "La WebUI del I-Gateway",
+        gwL: "El I-Gateway se configura y se vigila desde su propia página web, servida por el equipo: panel con estadísticas, mapa de estaciones oídas y ajustes de iGate y digipeater.",
+        gw_panel: "Panel: estaciones oídas, RF ↔ APRS-IS, digipetidas y últimos paquetes", gw_map: "Mapa de las estaciones oídas por RF, cada una con su símbolo APRS", gw_igate: "iGate (APRS-IS): servidor, filtro y reglas RF → Internet", gw_digi: "Digipeater: modo WIDEn-N, protección de canal y respaldo si cae Internet",
+        gwNote: "Capturas de la WebUI real del I-Gateway con datos de muestra.",
         dsT: "Pantallas táctiles para el tracker",
         dsL: "Una pantalla en la mesa o en el coche que se enlaza con el tracker por Bluetooth (con el mismo PIN que la app) y lo maneja entero: no solo muestra, también controla. Con WiFi añade DX cluster, mapas, tiempo de internet, avisos oficiales y la caja del rotor.",
         dsV2T: "Interfaz tipo emisora (7″)",
@@ -1203,6 +1217,10 @@ const T = {
         rc_aiming: "Aiming: hold the dial and let go on the bearing", rc_sky: "Tracking the moon", rc_cat: "Radio (CAT) tracking the ISS with Doppler",
         rc_wind: "Parked because of wind", rc_amoled: "CAT on the 2.41″ AMOLED", rc_c5: "Controls on the 3.5″ C5 in portrait",
         rbNote: "Screenshots of the box's screen drawn on a PC with the same firmware code and sample data. Not yet tested on every board.",
+        gwK: "APRS LoRa+ I-Gateway", gwT: "The I-Gateway WebUI",
+        gwL: "The I-Gateway is set up and watched from its own web page, served by the device: a dashboard with stats, a map of the stations heard and the iGate and digipeater settings.",
+        gw_panel: "Dashboard: heard stations, RF ↔ APRS-IS, digipeated and last packets", gw_map: "Map of the stations heard on RF, each with its APRS symbol", gw_igate: "iGate (APRS-IS): server, filter and RF → Internet rules", gw_digi: "Digipeater: WIDEn-N mode, channel protection and backup when the Internet is down",
+        gwNote: "Screenshots of the real I-Gateway WebUI with sample data.",
         dsT: "Touch screens for the tracker",
         dsL: "A screen on the desk or in the car that links to the tracker over Bluetooth (with the same PIN as the app) and runs all of it: it doesn't just show, it controls. With WiFi it adds a DX cluster, maps, internet weather, official alerts and the rotator box.",
         dsV2T: "Radio-style interface (7″)",
