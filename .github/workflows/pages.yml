@@ -5,9 +5,17 @@
 # corre siempre en main: lo lanza la release (build.yml, job pages-dispatch) o una ejecucion manual de build.yml con etiqueta,
 # y toma los artefactos web-* de esa ejecucion de build.yml (run_id). A mano: Actions > Pages > Run workflow con la etiqueta y,
 # si se deja vacio run_id, la ultima ejecucion correcta de "Build Release" de esa etiqueta.
+# Ademas se dispara con cada push a main que toque web/ (paginas del sitio): el web/ sale de main y el firmware/manifests/ota de
+# la ULTIMA release publicada, para que los cambios del sitio salgan en vivo sin esperar a una release y sin romper el instalador.
 name: Pages
 
 on:
+    push:
+        branches: [main]
+        paths:
+            - "web/**"
+            - "tools/make_web_assets.py"
+            - ".github/workflows/pages.yml"
     workflow_dispatch:
         inputs:
             tag:
@@ -56,11 +64,23 @@ jobs:
                   git fetch --depth=1 origin main
                   git checkout FETCH_HEAD -- web tools/make_web_assets.py
 
+            - name: Resolver etiqueta de los artefactos
+              id: tag
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  IN_TAG: ${{ inputs.tag }}
+              run: |
+                  TAG="$IN_TAG"
+                  # Disparado por push a web/ (sin tag): toma los artefactos de firmware de la ultima release publicada
+                  if [ -z "$TAG" ]; then TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName); fi
+                  [ -n "$TAG" ] && [ "$TAG" != "null" ] || { echo "::error::No hay release publicada de la que tomar el firmware"; exit 1; }
+                  echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
             - name: Ejecucion con los artefactos
               id: run
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  TAG: ${{ inputs.tag }}
+                  TAG: ${{ steps.tag.outputs.tag }}
                   RUN_ID: ${{ inputs.run_id }}
               run: |
                   if [ -z "$RUN_ID" ]; then
@@ -86,7 +106,7 @@ jobs:
             - name: Rotor, Gateway, Display y Plotter (misma version)
               env:
                   GH_TOKEN: ${{ secrets.FLASHER_TOKEN }}
-                  TAG: ${{ inputs.tag }}
+                  TAG: ${{ steps.tag.outputs.tag }}
               run: |
                   for dev in rotor gateway display plotter nmea2000 obd2; do
                       case "$dev" in
