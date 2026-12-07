@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.5.7 — 2026-12-08
+
+Corrección: vuelta a la plataforma **espressif32 8.0.0**.
+
+- La 5.5.6 saltó a espressif32 9.0.0 (Arduino core 4.0, ESP-IDF 6). En placa, el tracker dejaba de anunciarse por Bluetooth y la app daba error de conexión: NimBLE-Arduino 2.6.0 no está adaptado al core 4 y el salto no se había probado en hardware. Se vuelve a 8.0.0 (la del resto del ecosistema) y el BLE funciona de nuevo.
+- Se conservan las demás mejoras de la 5.5.6: tema automático de la WebUI, iGate `APLJRG`, tabla AIS al montón, selección de cripto por plataforma (`crypto_compat.h`) y el pin del altavoz de la T-TWR.
+- El salto a core 4 se retomará como proyecto aparte, con NimBLE compatible y prueba de BLE en placa.
+- **Actualización:** como el BLE estaba caído, el OTA por la app no sirve; flashear por USB con el instalador web.
+
 ## 5.5.6 — 2026-12-07
 
 Mismo número que el iGate / digipeater 5.5.6.
