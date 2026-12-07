@@ -29,7 +29,12 @@
 namespace BLUETOOTH_Utils {
 
     void setup();
+    // Arduino core 4.x (ESP-IDF 6): BluetoothSerial ya no da los eventos SPP en bruto, sino conexion y desconexion (EA7JRS)
+    void onPeerConnected();
+    void onPeerDisconnected();
+    #if ESP_ARDUINO_VERSION_MAJOR < 4
     void bluetoothCallback(esp_spp_cb_event_t event, esp_spp_cb_param_t *param);
+    #endif
     void getData(const uint8_t *buffer, size_t size);
     void sendToLoRa();
     void sendToPhone(const String& packet);

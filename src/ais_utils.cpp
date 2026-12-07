@@ -31,7 +31,9 @@ extern Beacon*          currentBeacon;
 
 namespace AIS_Utils {
 
-    static AisCore::Table      tbl;
+    // La tabla (13 kB) vive en el monton y no en la memoria fija: en el ESP32, con ESP-IDF 6, la zona de variables fijas
+    // (dram0) se queda corta por unos cientos de bytes. Se reserva una vez al arrancar y no se libera. (EA7JRS)
+    static AisCore::Table&     tbl = *new AisCore::Table();
     static AisCore::NmeaReader moduleReader, appReader;
     static HardwareSerial*     uart = nullptr;
     static char                lineBuf[100];

@@ -9,11 +9,11 @@
         <link rel="stylesheet" href="/style.css?v=%BUILD_ID%" />
         <link rel="icon" href="/favicon.png" type="image/png">
     <script>
-    // Tema de la WebUI: "system" (el del sistema, de serie), "light", "dark", "night" (rojo, vision nocturna) o "auto" (claro de dia y
-    // oscuro de noche por la salida y la puesta del sol en la posicion del tracker; sin posicion, de 8 a 20 h). Se guarda en el navegador.
+    // Tema de la WebUI: "auto" (de serie, como en todo el ecosistema), "system" (el del sistema), "light", "dark", "night" (rojo, vision nocturna); "auto" es claro de dia y
+    // oscuro de noche por la salida y la puesta del sol en la posicion del tracker; sin posicion, de 8 a 20 h. Se guarda en el navegador.
     window.TRACKER_THEME = (function () {
         var MODES = ["system", "light", "dark", "night", "auto"];
-        function mode() { var m = null; try { m = localStorage.getItem("trackerTheme"); } catch (e) {} return MODES.indexOf(m) >= 0 ? m : "system"; }
+        function mode() { var m = null; try { m = localStorage.getItem("trackerTheme"); } catch (e) {} return MODES.indexOf(m) >= 0 ? m : "auto"; }
         function sunUp(lat, lon, d) {                       // elevacion del sol (NOAA simplificado) por encima de -0,833 grados
             var rad = Math.PI / 180, jd = d.getTime() / 86400000 + 2440587.5, n = jd - 2451545.0;
             var L = (280.46 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * rad;

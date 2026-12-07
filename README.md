@@ -31,6 +31,7 @@ El transponder AIS **MAPRS** (LilyGO T3, 433 MHz) es una variante del propio tra
 
 | Área | Qué aporta |
 |---|---|
+| **Plataforma espressif32 9.0.0** *(5.5.6)* | Arduino core 4.0 y ESP-IDF 6, como el iGate (las T-Deck siguen en la 6.3.1). La WebUI arranca con el tema automático y reconoce el iGate APRS LoRa+ (`APLJRG`). |
 | **Librerías al día y TCXO** *(5.5.5)* | NimBLE-Arduino 2.6.0, Adafruit GFX 2.0.0 y Adafruit SSD1306 2.5.18; la tensión del TCXO de cada placa va en la configuración de RadioLib 8. |
 | **Emergencias Mic-E y digipeater** *(5.5.4)* | El estado Mic-E se lee del destino según la norma: una emergencia con ambigüedad de posición ya se detecta. El digipeater no repite lo que ya lleva su indicativo en la ruta. |
 | **Páginas para APRS LoRa+ Display** *(5.5.3)* | Orden BLE `view` (`caps.view`): las pantallas Waveshare pequeñas dibujan ellas las páginas del tracker con sus datos (brújula, altímetro, pronóstico, rotor, monitor de grupo **GM** con la orden `goto`…). |
@@ -177,7 +178,7 @@ Las placas sin botón (ESP32-C3 SuperMini DIY, Heltec HT-CT62) no tienen selecto
 
 ## Compilar
 
-Requiere [PlatformIO](https://platformio.org/) (Arduino-ESP32 3.x, plataforma `espressif32 @ 8.0.0`).
+Requiere [PlatformIO](https://platformio.org/) (Arduino-ESP32 4.x, plataforma `espressif32 @ 9.0.0`).
 
 ```bash
 git clone https://github.com/EA7JRS/APRS-LoRa-Plus.git && cd APRS-LoRa-Plus

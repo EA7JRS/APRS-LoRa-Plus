@@ -2,6 +2,11 @@ name: Size report
 
 on:
     workflow_dispatch:
+        inputs:
+            platform:
+                description: "Version de la plataforma espressif32 para esta medida (vacio = la de platformio.ini)"
+                required: false
+                default: ""
 
 jobs:
     size:
@@ -21,6 +26,9 @@ jobs:
                   python-version: "3.13"
             - name: Install PlatformIO Core
               run: pip install --upgrade platformio
+            - name: Platform override
+              if: ${{ inputs.platform != '' }}
+              run: sed -i -E 's|^platform = espressif32 @ .*|platform = espressif32 @ ${{ inputs.platform }}|' platformio.ini
             - name: Build target
               run: pio run -e ${{ matrix.target.name }}
               continue-on-error: true
@@ -33,6 +41,8 @@ jobs:
                   $T/${{ matrix.target.tool }}-size -A $B/firmware.elf | head -40
                   echo "=== top symbols"
                   $T/${{ matrix.target.tool }}-nm --size-sort -S -C $B/firmware.elf | tail -70
+                  echo "=== top RAM symbols (.bss / .data)"
+                  $T/${{ matrix.target.tool }}-nm --size-sort -S -C $B/firmware.elf | awk '$3 ~ /^[bBdD]$/' | tail -60
                   echo "=== per library archive (bytes of .text+.rodata)"
                   for a in $(find $B -name '*.a'); do echo "$($T/${{ matrix.target.tool }}-size -t $a | tail -1 | awk '{print $1+0}') $a"; done | sort -rn | head -25
                   echo "=== project objects"
