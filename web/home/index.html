@@ -263,6 +263,9 @@
     .shots.fit img { aspect-ratio: 1024 / 600; object-fit: contain; }
     .shots a:hover img { border-color: var(--cyan); }
     .shots.sq { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    .shots.phone { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 18px; }
+    .shots.phone img { aspect-ratio: 420 / 919; object-fit: contain; max-width: 260px; margin-inline: auto; background: #0B1118; }
+    .shots.phone figcaption { text-align: center; }
     .shotnote { color: var(--muted); font-size: .85rem; margin-top: 8px; }
 
     /* escaparate de la Display 7B v2 */
@@ -300,6 +303,7 @@
             <a href="#plotter">Plotter</a>
             <a href="#rotorbox">Rotor</a>
             <a href="#pantallas">Display</a>
+            <a href="#app">App</a>
             <a href="#ecosistema" data-i="nEco"></a>
             <a href="#instalar" data-i="nInstall"></a>
             <a href="#faq" data-i="nFaq"></a>
@@ -595,6 +599,16 @@
         <p class="lead" data-h="gwL"></p>
         <div class="shots hd fit"><figure><a href="img/gate/panel.jpg" target="_blank" rel="noopener"><img src="img/gate/panel.jpg" width="1280" height="820" loading="lazy" data-alt="gw_panel"></a><figcaption data-i="gw_panel"></figcaption></figure><figure><a href="img/gate/map.jpg" target="_blank" rel="noopener"><img src="img/gate/map.jpg" width="1280" height="860" loading="lazy" data-alt="gw_map"></a><figcaption data-i="gw_map"></figcaption></figure><figure><a href="img/gate/igate.jpg" target="_blank" rel="noopener"><img src="img/gate/igate.jpg" width="1280" height="860" loading="lazy" data-alt="gw_igate"></a><figcaption data-i="gw_igate"></figcaption></figure><figure><a href="img/gate/digi.jpg" target="_blank" rel="noopener"><img src="img/gate/digi.jpg" width="1280" height="860" loading="lazy" data-alt="gw_digi"></a><figcaption data-i="gw_digi"></figcaption></figure></div>
         <p class="shotnote" data-i="gwNote"></p>
+    </div>
+</section>
+
+<section id="app">
+    <div class="wrap">
+        <div class="kicker" data-i="appK"></div>
+        <h2 data-i="appT"></h2>
+        <p class="lead" data-h="appL"></p>
+        <div class="shots hd phone"><figure><a href="img/app/main.jpg" target="_blank" rel="noopener"><img src="img/app/main.jpg" width="420" height="919" loading="lazy" data-alt="app_main"></a><figcaption data-i="app_main"></figcaption></figure><figure><a href="img/app/stationlist.jpg" target="_blank" rel="noopener"><img src="img/app/stationlist.jpg" width="420" height="919" loading="lazy" data-alt="app_stationlist"></a><figcaption data-i="app_stationlist"></figcaption></figure><figure><a href="img/app/stationdetail.jpg" target="_blank" rel="noopener"><img src="img/app/stationdetail.jpg" width="420" height="919" loading="lazy" data-alt="app_stationdetail"></a><figcaption data-i="app_stationdetail"></figcaption></figure><figure><a href="img/app/messages.jpg" target="_blank" rel="noopener"><img src="img/app/messages.jpg" width="420" height="919" loading="lazy" data-alt="app_messages"></a><figcaption data-i="app_messages"></figcaption></figure><figure><a href="img/app/messagedetail.jpg" target="_blank" rel="noopener"><img src="img/app/messagedetail.jpg" width="420" height="919" loading="lazy" data-alt="app_messagedetail"></a><figcaption data-i="app_messagedetail"></figcaption></figure><figure><a href="img/app/map.jpg" target="_blank" rel="noopener"><img src="img/app/map.jpg" width="420" height="919" loading="lazy" data-alt="app_map"></a><figcaption data-i="app_map"></figcaption></figure><figure><a href="img/app/wx.jpg" target="_blank" rel="noopener"><img src="img/app/wx.jpg" width="420" height="919" loading="lazy" data-alt="app_wx"></a><figcaption data-i="app_wx"></figcaption></figure><figure><a href="img/app/dxcluster.jpg" target="_blank" rel="noopener"><img src="img/app/dxcluster.jpg" width="420" height="919" loading="lazy" data-alt="app_dxcluster"></a><figcaption data-i="app_dxcluster"></figcaption></figure><figure><a href="img/app/alert.jpg" target="_blank" rel="noopener"><img src="img/app/alert.jpg" width="420" height="919" loading="lazy" data-alt="app_alert"></a><figcaption data-i="app_alert"></figcaption></figure></div>
+        <p class="shotnote" data-i="appNote"></p>
     </div>
 </section>
 
@@ -1047,6 +1061,18 @@ const T = {
         gwL: "El I-Gateway se configura y se vigila desde su propia página web, servida por el equipo: panel con estadísticas, mapa de estaciones oídas y ajustes de iGate y digipeater.",
         gw_panel: "Panel: estaciones oídas, RF ↔ APRS-IS, digipetidas y últimos paquetes", gw_map: "Mapa de las estaciones oídas por RF, cada una con su símbolo APRS", gw_igate: "iGate (APRS-IS): servidor, filtro y reglas RF → Internet", gw_digi: "Digipeater: modo WIDEn-N, protección de canal y respaldo si cae Internet",
         gwNote: "Capturas de la WebUI real del I-Gateway con datos de muestra.",
+        appK: "APRS LoRa+ Android", appT: "La app de Android",
+        appL: "La app controla y muestra <b>todo</b> el tracker por Bluetooth: APRS, mensajes, estaciones en el mapa, DX cluster, meteorología, satélites y alertas de emergencia, con una interfaz tipo emisora y soporte de Android Auto.",
+        app_main: "Radio: dos bandas (A tracker LoRa, B CAT), S-meter, baliza, iGate y rotor",
+        app_stationlist: "Lista de estaciones oídas, con su símbolo APRS, distancia y rumbo",
+        app_stationdetail: "Detalle de estación: paquete decodificado, GO TO y rotor",
+        app_messages: "Mensajes APRS: RX, TX, boletines y acuses",
+        app_messagedetail: "Conversación y respuesta, con el estado del envío",
+        app_map: "Mapa con capas: estaciones APRS, anillos de alcance y haz del rotor",
+        app_wx: "Estaciones meteorológicas APRS: viento, presión y tendencia",
+        app_dxcluster: "DX Cluster y RBN → sintonizar el SDR, CAT y apuntar el rotor",
+        app_alert: "Alertas de emergencia: baliza APRS, AIS y EAI, con GO TO",
+        appNote: "Maquetas de la interfaz de la app aprobadas por Manuel (EA7JRS). La app compila en la CI; la interfaz aún no se ha probado en el móvil.",
         dsT: "Pantallas táctiles para el tracker",
         dsL: "Una pantalla en la mesa o en el coche que se enlaza con el tracker por Bluetooth (con el mismo PIN que la app) y lo maneja entero: no solo muestra, también controla. Con WiFi añade DX cluster, mapas, tiempo de internet, avisos oficiales y la caja del rotor.",
         dsV2T: "Interfaz tipo emisora (7″)",
@@ -1221,6 +1247,18 @@ const T = {
         gwL: "The I-Gateway is set up and watched from its own web page, served by the device: a dashboard with stats, a map of the stations heard and the iGate and digipeater settings.",
         gw_panel: "Dashboard: heard stations, RF ↔ APRS-IS, digipeated and last packets", gw_map: "Map of the stations heard on RF, each with its APRS symbol", gw_igate: "iGate (APRS-IS): server, filter and RF → Internet rules", gw_digi: "Digipeater: WIDEn-N mode, channel protection and backup when the Internet is down",
         gwNote: "Screenshots of the real I-Gateway WebUI with sample data.",
+        appK: "APRS LoRa+ Android", appT: "The Android app",
+        appL: "The app controls and shows the <b>whole</b> tracker over Bluetooth: APRS, messages, stations on the map, DX cluster, weather, satellites and emergency alerts, with a radio-style interface and Android Auto support.",
+        app_main: "Radio: two bands (A LoRa tracker, B CAT), S-meter, beacon, iGate and rotor",
+        app_stationlist: "Heard-stations list, with APRS symbol, distance and bearing",
+        app_stationdetail: "Station detail: decoded packet, GO TO and rotor",
+        app_messages: "APRS messages: RX, TX, bulletins and acks",
+        app_messagedetail: "Conversation and reply, with delivery status",
+        app_map: "Map with layers: APRS stations, range rings and rotor beam",
+        app_wx: "APRS weather stations: wind, pressure and trend",
+        app_dxcluster: "DX Cluster and RBN → tune the SDR, CAT and aim the rotor",
+        app_alert: "Emergency alerts: APRS beacon, AIS and EAI, with GO TO",
+        appNote: "Mockups of the app interface approved by Manuel (EA7JRS). The app builds in CI; the interface has not yet been tested on a phone.",
         dsT: "Touch screens for the tracker",
         dsL: "A screen on the desk or in the car that links to the tracker over Bluetooth (with the same PIN as the app) and runs all of it: it doesn't just show, it controls. With WiFi it adds a DX cluster, maps, internet weather, official alerts and the rotator box.",
         dsV2T: "Radio-style interface (7″)",
