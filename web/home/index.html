@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APRS LoRa+ — firmware y ecosistema APRS LoRa para ESP32</title>
 <meta name="description" content="APRS LoRa+: firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas. EA7JRS.">
-<link rel="canonical" href="https://ea7jrs.github.io/APRS-LoRa-Plus/">
+<link rel="canonical" href="https://aprsloraplus.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="APRS LoRa+">
 <meta property="og:title" content="APRS LoRa+ — firmware y ecosistema APRS LoRa para ESP32">
 <meta property="og:description" content="Firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas. EA7JRS.">
-<meta property="og:url" content="https://ea7jrs.github.io/APRS-LoRa-Plus/">
-<meta property="og:image" content="https://ea7jrs.github.io/APRS-LoRa-Plus/img/aprs-lora-plus-banner.jpg">
+<meta property="og:url" content="https://aprsloraplus.com/">
+<meta property="og:image" content="https://aprsloraplus.com/img/aprs-lora-plus-banner.jpg">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="APRS LoRa+ — firmware y ecosistema APRS LoRa para ESP32">
 <meta name="twitter:description" content="Firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas. EA7JRS.">
-<meta name="twitter:image" content="https://ea7jrs.github.io/APRS-LoRa-Plus/img/aprs-lora-plus-banner.jpg">
+<meta name="twitter:image" content="https://aprsloraplus.com/img/aprs-lora-plus-banner.jpg">
 <!-- Copyright (C) 2026 Manuel - EA7JRS. SPDX-License-Identifier: GPL-3.0-or-later. Portada del proyecto APRS LoRa+. -->
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
   "@graph": [
     {
       "@type": "Person",
-      "@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs",
+      "@id": "https://aprsloraplus.com/#ea7jrs",
       "name": "Manuel",
       "alternateName": "EA7JRS",
       "url": "https://www.qrz.com/db/EA7JRS",
@@ -41,33 +41,33 @@
     },
     {
       "@type": "Organization",
-      "@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#project",
+      "@id": "https://aprsloraplus.com/#project",
       "name": "APRS LoRa+",
-      "url": "https://ea7jrs.github.io/APRS-LoRa-Plus/",
-      "logo": "https://ea7jrs.github.io/APRS-LoRa-Plus/img/logo.jpg",
-      "founder": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs"},
+      "url": "https://aprsloraplus.com/",
+      "logo": "https://aprsloraplus.com/img/logo.jpg",
+      "founder": {"@id": "https://aprsloraplus.com/#ea7jrs"},
       "sameAs": ["https://github.com/EA7JRS", "https://www.youtube.com/@EA7JRS"]
     },
     {
       "@type": "WebSite",
-      "@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#website",
-      "url": "https://ea7jrs.github.io/APRS-LoRa-Plus/",
+      "@id": "https://aprsloraplus.com/#website",
+      "url": "https://aprsloraplus.com/",
       "name": "APRS LoRa+",
       "inLanguage": ["es", "en"],
       "description": "APRS LoRa+: firmware APRS para LoRa y FM (ESP32) y su ecosistema: app Android, pantallas, rotor, plotter náutico y pasarelas.",
-      "publisher": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#project"},
-      "author": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs"}
+      "publisher": {"@id": "https://aprsloraplus.com/#project"},
+      "author": {"@id": "https://aprsloraplus.com/#ea7jrs"}
     },
     {
       "@type": "SoftwareSourceCode",
       "name": "APRS LoRa+",
       "description": "Firmware APRS para placas ESP32 con LoRa o FM (APRS LoRa, APRS FSK 9600, CW, WSPR, FT8/FT4/FST4W, DAPNET, satélites y mensajería) y su ecosistema de equipos.",
-      "url": "https://ea7jrs.github.io/APRS-LoRa-Plus/",
+      "url": "https://aprsloraplus.com/",
       "codeRepository": "https://github.com/EA7JRS/APRS-LoRa-Plus",
       "programmingLanguage": ["C++", "Kotlin"],
       "runtimePlatform": "ESP32",
       "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-      "author": {"@id": "https://ea7jrs.github.io/APRS-LoRa-Plus/#ea7jrs"}
+      "author": {"@id": "https://aprsloraplus.com/#ea7jrs"}
     }
   ]
 }
@@ -1404,7 +1404,7 @@ fetch("latest.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).th
     if (j && j.version) { document.getElementById("verNum").textContent = j.version; document.getElementById("ver").hidden = false; }
 }).catch(() => {});
 
-// Enlaces antiguos al instalador (ea7jrs.github.io/APRS-LoRa-Plus/#nautica...) siguen llevando al instalador
+// Enlaces antiguos al instalador (aprsloraplus.com/#nautica...) siguen llevando al instalador
 (function () {
     const h = (location.hash || "").slice(1).toLowerCase();
     if (h && !["lora", "balizas", "cw", "emergencias", "plotter", "rotorbox", "pantallas", "ecosistema", "funciones", "placas", "instalar", "faq", "docs"].includes(h)) location.replace("install/" + location.hash);
