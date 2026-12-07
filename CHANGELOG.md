@@ -1,6 +1,12 @@
 # Changelog
 
-## Sin publicar (tras la 5.5.4)
+## Sin publicar (tras la 5.5.5)
+
+- **Identificador del iGate / digipeater:** las estaciones que emiten con el destino `APLJRG` salen como «APRS LoRa+ iGate» en la lista de oídas (identificador solicitado al registro aprs-deviceid).
+
+## 5.5.5 — 2026-12-04
+
+Mismo número que el iGate / digipeater, la caja del rotor, la Display y la app Android 5.5.5. Versión de mantenimiento.
 
 - **Librerías revisadas** contra su última versión: suben NimBLE-Arduino a 2.6.0, Adafruit GFX a 2.0.0 y Adafruit SSD1306 a 2.5.18; el resto ya estaba al día.
 - **Plataforma espressif32 9.0.0** (Arduino core 4.0, ESP-IDF 6), como el iGate. Las T-Deck siguen en la 6.3.1. Cambios para ello:

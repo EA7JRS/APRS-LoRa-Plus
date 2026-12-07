@@ -1,0 +1,32 @@
+# APRS LoRa+
+
+> APRS firmware for ESP32 boards with LoRa or FM, and an ecosystem of companion devices: an Android app, touch displays, a rotator controller, a marine plotter and NMEA 2000 / OBD-II gateways. Free software (GPL-3.0) by Manuel, EA7JRS; based on the CA2RXU LoRa APRS Tracker. The firmware does APRS LoRa, APRS FSK 9600 (G3RUH), CW, WSPR, FT8/FT4/FST4W, DAPNET, satellites and messaging, with a one-button interface and official emergency alerts.
+
+## Project
+
+- [Website](https://ea7jrs.github.io/APRS-LoRa-Plus/): project home.
+- [Web installer](https://ea7jrs.github.io/APRS-LoRa-Plus/install/): flash the firmware from the browser over USB (it detects the board).
+- [Privacy policy](https://ea7jrs.github.io/APRS-LoRa-Plus/privacy.html)
+
+## Repositories
+
+- [Tracker (firmware)](https://github.com/EA7JRS/APRS-LoRa-Plus): ESP32 APRS firmware for LoRa and FM boards.
+- [Android app](https://github.com/EA7JRS/APRS-LoRa-Plus-Android): controls and shows the whole tracker over Bluetooth.
+- [Display](https://github.com/EA7JRS/APRS-LoRa-Plus-Display): Waveshare touch screens linked over Bluetooth.
+- [Rotor](https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor): Hamlib-compatible rotator controller (ESP32, Pico 2, Raspberry Pi, Waveshare screens).
+- [Marine plotter](https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter): chart, AIS radar, routes, anchor watch, wind and autopilot data.
+- [NMEA 2000 gateway](https://github.com/EA7JRS/APRS-LoRa-Plus-NMEA2000): XIAO ESP32-S3 with CAN; APRS stations show up as AIS targets.
+- [SAT-APRS+](https://github.com/EA7JRS/sat-aprs): emergency alert station over APRS on a Debian PC.
+
+## Documentation
+
+- [Quick guide](https://github.com/EA7JRS/APRS-LoRa-Plus/blob/main/docs/QUICK_GUIDE_EN.md)
+- [User manual](https://github.com/EA7JRS/APRS-LoRa-Plus/blob/main/docs/USER_MANUAL_EN.md)
+- [Operating modes](https://github.com/EA7JRS/APRS-LoRa-Plus/blob/main/docs/MODOS.md)
+- [Satellite mode](https://github.com/EA7JRS/APRS-LoRa-Plus/blob/main/docs/SAT_MODE.md)
+- [Changelog](https://github.com/EA7JRS/APRS-LoRa-Plus/blob/main/CHANGELOG.md)
+
+## Author
+
+- [QRZ EA7JRS](https://www.qrz.com/db/EA7JRS)
+- [YouTube @EA7JRS](https://www.youtube.com/@EA7JRS)
