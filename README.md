@@ -1,4 +1,4 @@
-<p align="center"><a href="https://ea7jrs.github.io/APRS-LoRa-Plus/"><img src="docs/img/aprs-lora-plus-banner.jpg" alt="APRS LoRa+ · Tracker · APRS · Map · Alerts" width="100%"></a></p>
+<p align="center"><a href="https://aprsloraplus.com/"><img src="docs/img/aprs-lora-plus-banner.jpg" alt="APRS LoRa+ · Tracker · APRS · Map · Alerts" width="100%"></a></p>
 
 # APRS LoRa+
 
@@ -12,7 +12,7 @@ Mantiene todo lo de la base (APRS LoRa, GPS, mensajes, telemetría, Bluetooth/KI
 
 ## Ecosistema APRS LoRa+
 
-Este repositorio es el tracker y el centro del ecosistema: hospeda la [página del proyecto](https://ea7jrs.github.io/APRS-LoRa-Plus/) (qué es LoRa APRS, modos de baliza, CW, emergencias, plotter, rotor y Display, en español e inglés) y el [instalador web](https://ea7jrs.github.io/APRS-LoRa-Plus/install/). Proyectos relacionados:
+Este repositorio es el tracker y el centro del ecosistema: hospeda la [página del proyecto](https://aprsloraplus.com/) (qué es LoRa APRS, modos de baliza, CW, emergencias, plotter, rotor y Display, en español e inglés) y el [instalador web](https://aprsloraplus.com/install/). Proyectos relacionados:
 
 | Proyecto | Qué es |
 |---|---|

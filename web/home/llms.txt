@@ -4,9 +4,9 @@
 
 ## Project
 
-- [Website](https://ea7jrs.github.io/APRS-LoRa-Plus/): project home.
-- [Web installer](https://ea7jrs.github.io/APRS-LoRa-Plus/install/): flash the firmware from the browser over USB (it detects the board).
-- [Privacy policy](https://ea7jrs.github.io/APRS-LoRa-Plus/privacy.html)
+- [Website](https://aprsloraplus.com/): project home.
+- [Web installer](https://aprsloraplus.com/install/): flash the firmware from the browser over USB (it detects the board).
+- [Privacy policy](https://aprsloraplus.com/privacy.html)
 
 ## Repositories
 

@@ -247,7 +247,7 @@ El manipulador va conectado al móvil (adaptador USB de teclado, MIDI o serie). 
 
 `caps.ota` dice si la placa tiene segunda ranura de firmware (T-Beam Supreme, T-Beam 1W); las demás solo se actualizan con el instalador web por USB.
 
-1. El móvil descarga `ota/<board>.json` y `firmware.bin` del sitio de versiones (`https://ea7jrs.github.io/APRS-LoRa-Plus/`) y comprueba tamaño y SHA-256.
+1. El móvil descarga `ota/<board>.json` y `firmware.bin` del sitio de versiones (`https://aprsloraplus.com/`) y comprueba tamaño y SHA-256.
 2. `{"c":"ota","size":1834016,"sha":"<64 hex>"}` → `{"e":"ok","c":"ota","block":4096,"buffer":16384}`.
 3. El móvil escribe la imagen en la característica *Firmware* (escrituras sin respuesta, trozos del MTU). El tracker confirma cada bloque con `{"e":"ota","off":<bytes escritos>}`; el móvil no deja más de 2 bloques (8 KB) sin confirmar.
 4. Con el último byte el tracker comprueba el SHA-256 y que la imagen es de esta placa (como al subirla por la WebUI), la activa, envía `{"e":"ota","off":<size>,"done":true}` y reinicia a los 1,5 s.
