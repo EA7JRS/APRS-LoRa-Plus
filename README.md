@@ -31,9 +31,10 @@ El transponder AIS **MAPRS** (LilyGO T3, 433 MHz) es una variante del propio tra
 
 | Área | Qué aporta |
 |---|---|
+| **Bluetooth arreglado (de nuevo)** *(5.5.9)* | Vuelta de NimBLE-Arduino a la 2.5.2: la 2.6.0 (desde la 5.5.5) dejaba el tracker sin anunciarse por Bluetooth, no aparecía en el móvil ni en la app. Flashear por USB. |
 | **Versión en el estado APRS** *(5.5.8)* | El tracker anuncia «APRS LoRa+ \<versión\>» en el estado (con el campo Status vacío), re-anunciado cada 6 h, para ver en aprs.fi el firmware instalado. |
 | **Bluetooth arreglado** *(5.5.7)* | Vuelta a espressif32 8.0.0: la 9.0.0 (Arduino core 4.0) dejaba el tracker sin Bluetooth. Se conservan el tema automático de la WebUI y el iGate APRS LoRa+ (`APLJRG`). |
-| **Librerías al día y TCXO** *(5.5.5)* | NimBLE-Arduino 2.6.0, Adafruit GFX 2.0.0 y Adafruit SSD1306 2.5.18; la tensión del TCXO de cada placa va en la configuración de RadioLib 8. |
+| **Librerías al día y TCXO** *(5.5.5)* | Adafruit GFX 2.0.0 y Adafruit SSD1306 2.5.18; la tensión del TCXO de cada placa va en la configuración de RadioLib 8. (NimBLE-Arduino se subió a la 2.6.0 aquí, pero se revirtió a la 2.5.2 en la 5.5.9 por el Bluetooth.) |
 | **Emergencias Mic-E y digipeater** *(5.5.4)* | El estado Mic-E se lee del destino según la norma: una emergencia con ambigüedad de posición ya se detecta. El digipeater no repite lo que ya lleva su indicativo en la ruta. |
 | **Páginas para APRS LoRa+ Display** *(5.5.3)* | Orden BLE `view` (`caps.view`): las pantallas Waveshare pequeñas dibujan ellas las páginas del tracker con sus datos (brújula, altímetro, pronóstico, rotor, monitor de grupo **GM** con la orden `goto`…). |
 | **Telemetría de satélites: tramas enteras** *(5.5.3)* | Orden `satfr`: las 12 últimas tramas recibidas en el modo SAT, en bruto (AX.25 o LoRa, hasta 330 B), para que la Display y la app decodifiquen la telemetría. |

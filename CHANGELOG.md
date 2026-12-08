@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.5.9 — 2026-12-08
+
+Corrección del Bluetooth: vuelta de **NimBLE-Arduino a la 2.5.2**.
+
+- Desde la 5.5.5 (que subió la biblioteca a la 2.6.0) el tracker **no aparecía en el escaneo Bluetooth** del móvil ni de la app: la 2.6.0 cambió el montaje del anuncio BLE y, con el nombre del equipo más el UUID de servicio de 128 bits, el anuncio pasaba de 31 bytes y `start()` fallaba en silencio, así que no se anunciaba. Se vuelve a la **2.5.2**, la del resto del ecosistema y la última con la que el BLE se confirmó en placa (5.4.7). El código BLE no cambia (es el de la 5.4.7).
+- **Actualización:** como el BLE estaba caído, el OTA por la app no sirve; flashear por USB con el instalador web.
+
 ## 5.5.8 — 2026-12-08
 
 - **El estado APRS anuncia la versión del firmware de forma fiable** (EA7JRS): con el campo Status vacío se manda siempre «APRS LoRa+ \<versión\>» y se **re-anuncia cada 6 h** (antes solo una vez por arranque); con un Status propio, la versión se anuncia al menos una vez por versión y el resto del tiempo sale tu Status. Al actualizar el firmware se re-anuncia la versión nueva.
