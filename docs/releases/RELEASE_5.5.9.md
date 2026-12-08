@@ -19,6 +19,13 @@ era la 2.6.0, que seguía en la 5.5.7 y la 5.5.8.
   2.5.2.
 - No se toca nada más: plataforma espressif32 8.0.0 (desde la 5.5.7), RadioLib 8.0.0, y las mejoras de estado de la 5.5.8.
 
+## El botón de encendido no se apaga por un roce
+
+En las placas con PMU AXP2101 (T-Beam Supreme) y AXP192 (T-Beam), el tiempo de pulsación larga del PWRKEY pasa de
+~6 s de fábrica a **10 s** (`setPowerKeyPressOffTime(XPOWERS_POWEROFF_10S)`). En un soporte de coche la pinza podía
+mantener pulsado el botón lateral y apagar el equipo sin querer; ahora hay que mantenerlo a propósito 10 s para apagar.
+Encender sigue igual.
+
 ## Autoapagado por baja tensión: nunca enchufado al USB
 
 Con «Monitor Battery Voltage and power-off/sleep if low» activado, el tracker se apagaba por software cuando la batería

@@ -535,6 +535,7 @@ namespace POWER_Utils {
             PMU.setChargeTargetVoltage(XPOWERS_AXP192_CHG_VOL_4V2);
             PMU.setChargerConstantCurr(XPOWERS_AXP192_CHG_CUR_780MA);
             PMU.setSysPowerDownVoltage(2900);
+            PMU.setPowerKeyPressOffTime(XPOWERS_POWEROFF_10S);   // pulsacion larga del PWRKEY al maximo: evita apagados por roce en el soporte (EA7JRS)
         #endif
 
         #ifdef HAS_AXP2101
@@ -576,6 +577,9 @@ namespace POWER_Utils {
             #else
                 PMU.setSysPowerDownVoltage(2900);
             #endif
+            // Tiempo de pulsacion larga del PWRKEY al maximo (EA7JRS): de fabrica ~6 s, y en un soporte de coche la pinza
+            // puede apretar el boton y apagar el equipo sin querer. A 10 s hay que mantenerlo a proposito para apagar.
+            PMU.setPowerKeyPressOffTime(XPOWERS_POWEROFF_10S);
             handleChargingLed();
         #endif
 

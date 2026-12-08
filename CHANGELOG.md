@@ -5,6 +5,7 @@
 Corrección del Bluetooth: vuelta de **NimBLE-Arduino a la 2.5.2**.
 
 - Desde la 5.5.5 (que subió la biblioteca a la 2.6.0) el tracker **no aparecía en el escaneo Bluetooth** del móvil ni de la app: la 2.6.0 cambió el montaje del anuncio BLE y, con el nombre del equipo más el UUID de servicio de 128 bits, el anuncio pasaba de 31 bytes y `start()` fallaba en silencio, así que no se anunciaba. Se vuelve a la **2.5.2**, la del resto del ecosistema y la última con la que el BLE se confirmó en placa (5.4.7). El código BLE no cambia (es el de la 5.4.7).
+- **El botón de encendido (PWRKEY) ya no apaga el equipo por un roce** (EA7JRS): el tiempo de pulsación larga del PWRKEY pasa de ~6 s de fábrica a **10 s** en las placas con AXP2101 / AXP192 (T-Beam Supreme y T-Beam). En un soporte de coche la pinza podía mantener el botón y apagar el tracker sin querer; ahora hay que mantenerlo a propósito.
 - **El autoapagado por baja tensión ya no apaga el equipo enchufado al USB** (EA7JRS): con «Monitor Battery Voltage and power-off/sleep if low» activado, un pico de consumo durante una baliza bajaba la tensión de la batería del umbral (2,9 V) y el tracker se apagaba por software **aunque estuviera cargando por USB**, quedándose apagado sin poder recuperarse. Ahora solo se autoapaga **con batería (sin VBUS/USB)** y tras **varias lecturas bajas seguidas**, no por el bajón instantáneo de una emisión.
 - **Actualización:** como el BLE estaba caído, el OTA por la app no sirve; flashear por USB con el instalador web.
 
