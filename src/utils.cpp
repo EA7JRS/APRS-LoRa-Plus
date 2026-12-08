@@ -118,10 +118,11 @@ namespace Utils {
         return timeString;
     }
 
-    // Estado propio (EA7JRS, 5.4.9): con el campo Status vacio el tracker no mandaba ninguno, y las webs (aprs.fi) siguen
-    // ensenando para siempre el ultimo que recibieron: en estaciones que vienen de otro firmware, el enlace a ese proyecto.
-    // Una sola vez por version e indicativo se manda «APRS LoRa+ <version>», que lo sustituye. Lo ya enviado se apunta en la
-    // NVS («alpst» / «sent» = «5.4.9|EA7XXX-7,EA7XXX-9»).
+    // Estado propio (EA7JRS, 5.4.9; ampliado en la 5.5.8): con el campo Status vacio se anuncia SIEMPRE «APRS LoRa+ <version>»,
+    // para que aprs.fi muestre el firmware instalado (antes no mandaba nada y se quedaba el ultimo estado de otro firmware).
+    // Con un Status propio escrito, la version se anuncia AL MENOS UNA VEZ por version e indicativo y el resto del tiempo sale
+    // el Status propio. «ownStatusPending» dice si esa version aun no se anuncio para este indicativo; lo ya anunciado se apunta
+    // en la NVS («alpst» / «sent» = «5.5.8|EA7XXX-7,EA7XXX-9»).
     static bool ownStatusPending() {
         if (Config.callsignMissing() || currentBeacon->callsign.startsWith("NOCALL")) return false;
         Preferences p;
@@ -152,22 +153,27 @@ namespace Utils {
         p.end();
     }
 
+    // Re-anuncio del estado cada 6 h, no solo al arrancar (EA7JRS, 5.5.8): mantiene fresco en aprs.fi el firmware (Status vacio)
+    // o el Status propio, y arregla que antes solo saliera una vez por arranque.
+    static const uint32_t STATUS_INTERVAL = 6UL * 60 * 60 * 1000;
+
     void checkStatus() {
-        if (statusUpdate) {
-            const bool own = currentBeacon->status == "";
-            if (own && !ownStatusPending()) {
-                statusUpdate = false;
-            } else {
-                uint32_t currentTime = millis();
-                uint32_t statusTx = currentTime - statusTime;
-                lastTx = currentTime - lastTxTime;
-                if (statusTx > 10 * 60 * 1000 && lastTx > 10 * 1000) {
-                    const String text = own ? String("APRS LoRa+ ") + versionNumber : currentBeacon->status;
-                    LoRa_Utils::sendNewPacket(APRSPacketLib::generateStatusPacket(currentBeacon->callsign, APRS_TOCALL, Config.path, text));
-                    if (own) ownStatusDone();
-                    statusUpdate = false;
-                }
-            }
+        if (!statusUpdate) {
+            if (millis() - statusTime > STATUS_INTERVAL) statusUpdate = true;   // vuelve a tocar anunciar
+            else return;
+        }
+        const bool own     = currentBeacon->status == "";
+        const bool pending = ownStatusPending();           // esta version aun no se ha anunciado para este indicativo
+        const bool fw      = own || pending;               // Status vacio: siempre el firmware; con Status propio: solo hasta anunciar la version
+        uint32_t currentTime = millis();
+        uint32_t statusTx    = currentTime - statusTime;
+        lastTx = currentTime - lastTxTime;
+        if (statusTx > 10 * 60 * 1000 && lastTx > 10 * 1000) {
+            const String text = fw ? String("APRS LoRa+ ") + versionNumber : currentBeacon->status;
+            LoRa_Utils::sendNewPacket(APRSPacketLib::generateStatusPacket(currentBeacon->callsign, APRS_TOCALL, Config.path, text));
+            if (pending) ownStatusDone();                  // cuenta los envios de la version; tras OWN_STATUS_SENDS lo apunta en NVS (sin re-escribir luego)
+            statusUpdate = false;
+            statusTime   = currentTime;                    // el siguiente re-anuncio, dentro de STATUS_INTERVAL
         }
     }
 

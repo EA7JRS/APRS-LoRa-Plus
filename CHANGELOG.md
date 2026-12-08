@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.5.8 — 2026-12-08
+
+- **El estado APRS anuncia la versión del firmware de forma fiable** (EA7JRS): con el campo Status vacío se manda siempre «APRS LoRa+ \<versión\>» y se **re-anuncia cada 6 h** (antes solo una vez por arranque); con un Status propio, la versión se anuncia al menos una vez por versión y el resto del tiempo sale tu Status. Al actualizar el firmware se re-anuncia la versión nueva.
+
 ## 5.5.7 — 2026-12-08
 
 Corrección: vuelta a la plataforma **espressif32 8.0.0**.
