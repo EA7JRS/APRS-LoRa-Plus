@@ -233,8 +233,16 @@ namespace STATION_Utils {
         float  battV          = batteryVoltage.toFloat();
         bool shouldSleepLowVoltage = false;
         #if defined(BATTERY_PIN) || defined(HAS_AXP192) || defined(HAS_AXP2101)
-            if (Config.battery.monitorVoltage && batteryConnected && battV > 2.0f && battV < Config.battery.sleepVoltage * BATTERY_CELLS) {
-                shouldSleepLowVoltage = true;
+            // Autoapagado por baja tension (EA7JRS): NUNCA con el USB/VBUS dando corriente -apagarse enchufado deja el
+            // equipo muerto sin poder recuperarse solo, justo cuando hay corriente disponible-, y solo tras varias lecturas
+            // bajas seguidas, no por el bajon instantaneo del pico de una emision. getVbusVoltage() = 0 sin PMU: ahi se
+            // mantiene el comportamiento anterior (esas placas no detectan el USB).
+            static uint8_t lowVoltageStreak = 0;
+            const bool externalPower = POWER_Utils::getVbusVoltage() > 4.0f;
+            if (Config.battery.monitorVoltage && batteryConnected && !externalPower && battV > 2.0f && battV < Config.battery.sleepVoltage * BATTERY_CELLS) {
+                if (++lowVoltageStreak >= 3) shouldSleepLowVoltage = true;
+            } else {
+                lowVoltageStreak = 0;
             }
         #endif
 

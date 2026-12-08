@@ -19,6 +19,17 @@ era la 2.6.0, que seguía en la 5.5.7 y la 5.5.8.
   2.5.2.
 - No se toca nada más: plataforma espressif32 8.0.0 (desde la 5.5.7), RadioLib 8.0.0, y las mejoras de estado de la 5.5.8.
 
+## Autoapagado por baja tensión: nunca enchufado al USB
+
+Con «Monitor Battery Voltage and power-off/sleep if low» activado, el tracker se apagaba por software cuando la batería
+bajaba del umbral (`sleepVoltage`, 2,9 V) justo en el pico de una baliza, **aunque estuviera cargando por USB**, y se
+quedaba apagado sin poder recuperarse solo. Ahora ese autoapagado:
+
+- **No se dispara si hay VBUS/USB presente** (`POWER_Utils::getVbusVoltage() > 4 V`): apagarse enchufado no tiene sentido.
+- **Exige varias lecturas bajas seguidas**, no el bajón instantáneo de una sola emisión.
+
+En placas sin PMU (no detectan el USB) se mantiene el comportamiento anterior, con la mejora de las lecturas seguidas.
+
 ## Cómo actualizar
 
 Como el Bluetooth estaba caído, **la actualización OTA por la app no funciona**. Flashea por **USB con el instalador
