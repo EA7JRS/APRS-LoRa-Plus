@@ -372,6 +372,14 @@ namespace LoRa_Utils {
         #if defined(TTGO_T_BEAM_1W)
             radio.setRfSwitchPins(RADIO_RXEN, RADIOLIB_NC);
         #endif
+        #if defined(HELTEC_WIRELESS_TRACKER_V2)
+            // Front-end KCT8103L (U10): CTX habilita la cadena de TX. RadioLib lo pone alto al transmitir y bajo al
+            // recibir; CSD (habilitacion) y CPS (camino de RX) se fijan en setup(). Best-effort: la hoja de datos del
+            // KCT8103L no es publica. Si en banco NO hay portadora en TX pero si RX, lo mas probable es que CTX este
+            // invertido -> usar radio.setRfSwitchPins(RADIO_FEM_CTX, RADIOLIB_NC); si no hay RX ni TX, revisar la
+            // polaridad de CSD/CPS en setup() (CSD a LOW, o CPS a HIGH) o el pin de CTX (GPIO5 esta sin confirmar).
+            radio.setRfSwitchPins(RADIOLIB_NC, RADIO_FEM_CTX);
+        #endif
         #if defined(HAS_SX1278) || defined(HAS_SX1276)
             radio.setCurrentLimit(120); // OCP ceiling for SX127x: ~120mA needed at +20dBm (not a fixed consumption)
         #else                           // SX1262 / SX1268 / LLCC68 (also 1W Ebyte E22 / E220 modules)
@@ -380,8 +388,8 @@ namespace LoRa_Utils {
         #if defined(HAS_SX1262) || defined(HAS_SX1268) || defined(HAS_LLCC68)
             radio.setRxBoostedGainMode(true);
         #endif
-        #if defined(HAS_TCXO) && !defined(HAS_1W_LORA)
-            radio.setDio2AsRfSwitch();
+        #if defined(HAS_TCXO) && !defined(HAS_1W_LORA) && !defined(HELTEC_WIRELESS_TRACKER_V2)
+            radio.setDio2AsRfSwitch();      // en la Wireless Tracker V2 el conmutador es el FEM por GPIO, no DIO2
         #endif
         #if defined(TTGO_T_BEAM_1W)
             radio.setDio2AsRfSwitch(true);                          // DIO2 drives the 1W PA
@@ -596,6 +604,15 @@ namespace LoRa_Utils {
         #if defined(TTGO_T_BEAM_1W)
             pinMode(RADIO_RXEN, OUTPUT);
             digitalWrite(RADIO_RXEN, LOW);  // start setup in Tx mode
+        #endif
+        #if defined(HELTEC_WIRELESS_TRACKER_V2)
+            // Front-end KCT8103L: habilitar el chip y dejar fijo el camino de RX (el LNA). CTX lo gobierna RadioLib.
+            // Polaridades best-effort (hoja de datos no publica): CSD alto = activo, CPS bajo = RX con LNA. Confirmar
+            // en banco; si no recibe, probar CSD=LOW o CPS=HIGH (ver nota en applyBoardRadioSettings).
+            pinMode(RADIO_FEM_CSD, OUTPUT);
+            digitalWrite(RADIO_FEM_CSD, HIGH);
+            pinMode(RADIO_FEM_CPS, OUTPUT);
+            digitalWrite(RADIO_FEM_CPS, LOW);
         #endif
 
         logger.log(logging::LoggerLevel::LOGGER_LEVEL_DEBUG, "LoRa", "Set SPI pins!");

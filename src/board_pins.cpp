@@ -111,6 +111,15 @@ namespace BOARD_PINS {
         #ifdef RADIO_TXEN
             add(RADIO_TXEN, 'u', "LoRa TX enable");
         #endif
+        #ifdef RADIO_FEM_CSD
+            add(RADIO_FEM_CSD, 'u', "RF FEM enable (CSD)");
+        #endif
+        #ifdef RADIO_FEM_CPS
+            add(RADIO_FEM_CPS, 'u', "RF FEM RX path (CPS)");
+        #endif
+        #ifdef RADIO_FEM_CTX
+            add(RADIO_FEM_CTX, 'u', "RF FEM TX enable (CTX)");
+        #endif
         #ifdef RADIO_VCC_PIN
             add(RADIO_VCC_PIN, 'u', "LoRa power enable");
         #endif

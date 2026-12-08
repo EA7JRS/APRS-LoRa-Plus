@@ -72,6 +72,11 @@ jobs:
                       flash_size: 8MB
                       flash_mode: dio
                       spiffs_offset: "0x310000"
+                    - name: heltec_wireless_tracker_v2
+                      chip: esp32s3
+                      flash_size: 8MB
+                      flash_mode: dio
+                      spiffs_offset: "0x310000"
                     - name: heltec_wifi_lora_32_V3_GPS
                       chip: esp32s3
                       flash_size: 8MB
@@ -92,6 +97,11 @@ jobs:
                       flash_size: 8MB
                       flash_mode: dio
                       spiffs_offset: "0x310000"
+                    - name: heltec_wifi_lora_32_V4
+                      chip: esp32s3
+                      flash_size: 16MB
+                      flash_mode: dio
+                      spiffs_offset: "0xc90000"
                     - name: heltec_wireless_stick_lite_v3_display_GPS
                       chip: esp32s3
                       flash_size: 8MB
