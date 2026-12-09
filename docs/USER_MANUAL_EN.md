@@ -288,6 +288,15 @@ Gauges for **Heap**, **PSRAM** and **Flash** (percentage of the firmware partiti
 - **1P** (with Bluetooth or WiFi on; after BATTERY if present) toggles to the **LINK view**, which is not a separate page: it shows Bluetooth (type, KISS/TNC2 protocol, name and whether a phone is connected) and WiFi (network, **IP**, KISS ports, connected clients and signal). Another press goes to the next page; **2P** returns to SYSTEM.
 - **LP** opens the submenu: **Bluetooth: ON/OFF** and **BT data: KISS/TNC2** (saved, and the board restarts) **WiFi KISS: ON/OFF** and **WiFi CAT: ON/OFF** (applied immediately; the WiFi network is entered in the WebUI).
 
+### 14.1 Connecting several devices at once (BLE and WiFi)
+
+The tracker's **Bluetooth (BLE) takes only one connected device at a time**: a BLE link is point-to-point. The tracker remembers up to **3 pairings** (e.g. your phone, a screen or watch, and another app) so you do not re-enter the PIN, but **only one is connected**; when that one disconnects, another can take over. So to have the phone, a Waveshare screen/watch and the rotor box all at once, the efficient way is to **fan the data out over WiFi/TCP** (which does take many readers) and keep BLE for control. Two ways, depending on whether you have power or run on battery:
+
+- **On power (car with a socket, boat, fixed station) → everything over WiFi.** Turn on **WiFi KISS** (section 32): the tracker serves APRS as **KISS over TCP (port 8001)** and several devices read it at once (the app, the screen/watch, the plotter…). The **rotor box** is driven over its own **TCP (rotctld 4533 / JSON 4534)**, which also accepts several clients, so the phone and the screen command it at the same time. This scales best.
+- **On battery (portable) → a single BLE link on the phone, acting as the hub.** Leave the **tracker's WiFi off** (saves battery) and connect only the **phone over BLE** (data + PIN control). The app **fans out over its NMEA server on TCP (port 10110)** to the screen/watch over WiFi (your phone's hotspot). The rotor over WiFi if there is a network, or over its own BLE if not. This way the screen/watch **sees** the data; **full control** (PIN commands) stays on the phone, because control is that single BLE link.
+
+The **rotor box is a separate device** and **never competes for the tracker's BLE**: the phone and/or the screen drive it over its own link (BLE or WiFi), and "follow the tracker" is fed by the app. In short: **up to 3 devices paired, 1 connected over BLE at a time; for several at once, WiFi/TCP.**
+
 ---
 
 ## 15. Received emergency alarms

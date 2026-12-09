@@ -287,6 +287,15 @@ Medidores de **Heap**, **PSRAM** y **Flash** (porcentaje de uso del firmware en 
 - **1P** (con Bluetooth o WiFi activos; después de BATTERY si la hay) alterna a la **vista LINK**, que no es una página aparte: muestra el Bluetooth (tipo, protocolo KISS/TNC2, nombre y si hay móvil conectado) y la WiFi (red, **IP**, puertos KISS, clientes conectados y señal). Otra pulsación sigue a la página siguiente; **2P** vuelve a SYSTEM.
 - **LP** abre el submenú: **Bluetooth: ON/OFF** y **BT data: KISS/TNC2** (se guardan y la placa se reinicia) **WiFi KISS: ON/OFF** y **WiFi CAT: ON/OFF** (se aplican al momento; la red WiFi se escribe en la WebUI).
 
+### 14.1 Conectar varios equipos a la vez (BLE y WiFi)
+
+El **Bluetooth (BLE) del tracker admite un solo equipo conectado a la vez**: el enlace BLE es punto a punto. El tracker recuerda hasta **3 emparejamientos** (p. ej. el móvil, una pantalla o reloj y otra app) para no repetir el PIN, pero **solo uno está conectado**; al desconectarse ese, puede entrar otro. Por eso, para tener a la vez el móvil, una pantalla/reloj Waveshare y la caja del rotor, la vía eficiente es **repartir los datos por WiFi/TCP** (que sí admite varios lectores) y dejar el BLE para el mando. Dos formas, según tengas alimentación o vayas a batería:
+
+- **Con alimentación (coche con toma, barco, estación fija) → todo por WiFi.** Enciende **WiFi KISS** (apartado 32): el tracker sirve el APRS por **KISS en TCP (puerto 8001)** y varios equipos lo leen a la vez (la app, la pantalla/reloj, el plotter…). La **caja del rotor** se maneja por su propio **TCP (rotctld 4533 / JSON 4534)**, que también acepta varios clientes, así que el móvil y la pantalla la controlan a la vez. Es lo que mejor escala.
+- **A batería (portable) → un solo BLE en el móvil, que hace de concentrador.** Deja el **WiFi del tracker apagado** (ahorro de batería) y conecta solo el **móvil por BLE** (datos + control con PIN). La app **reparte por su servidor NMEA en TCP (puerto 10110)** a la pantalla/reloj por WiFi (tu punto de acceso del móvil). El rotor, por WiFi si hay red, o por su propio BLE si no la hay. Por esta vía la pantalla/reloj **ve** los datos; el **control completo** (órdenes con PIN) se queda en el móvil, porque el control es ese único enlace BLE.
+
+La **caja del rotor es un equipo aparte** y **nunca compite por el BLE del tracker**: la mandan el móvil y/o la pantalla por su propio enlace (BLE o WiFi), y «seguir al tracker» lo alimenta la app. Resumen: **hasta 3 equipos emparejados, 1 conectado por BLE a la vez; para varios a la vez, WiFi/TCP.**
+
 ---
 
 ## 15. Alarmas de emergencia recibidas
