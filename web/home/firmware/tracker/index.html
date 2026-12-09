@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware del tracker APRS LoRa+ — APRS LoRa para ESP32 (T-Beam, Heltec)</title>
+<meta name="description" content="Firmware del tracker APRS LoRa+ para placas ESP32/ESP32-S3: APRS por LoRa y FSK 9600, CW, WSPR, FT8/FT4/FST4W, LR-FHSS, DAPNET, satélites y mensajería. Instalación por USB (navegador) y actualización OTA por Bluetooth. Software libre GPL-3 de EA7JRS.">
+<link rel="canonical" href="https://aprsloraplus.com/firmware/tracker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="APRS LoRa+">
+<meta property="og:title" content="Firmware del tracker APRS LoRa+ — APRS LoRa para ESP32">
+<meta property="og:description" content="Firmware del tracker APRS LoRa+ para ESP32: APRS por LoRa y FSK, CW, WSPR, FT8/FT4, LR-FHSS, DAPNET, satélites y mensajería. Instalación por USB y OTA.">
+<meta property="og:url" content="https://aprsloraplus.com/firmware/tracker/">
+<meta property="og:image" content="https://aprsloraplus.com/img/aprs-lora-plus-banner.jpg">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Firmware del tracker APRS LoRa+ — APRS LoRa para ESP32">
+<meta name="twitter:description" content="Firmware del tracker APRS LoRa+ para ESP32: APRS LoRa y FSK, CW, WSPR, FT8/FT4, LR-FHSS, DAPNET, satélites y mensajería. USB y OTA.">
+<meta name="twitter:image" content="https://aprsloraplus.com/img/aprs-lora-plus-banner.jpg">
+<!-- Copyright (C) 2026 Manuel - EA7JRS. SPDX-License-Identifier: GPL-3.0-or-later. Pagina del firmware del tracker APRS LoRa+. -->
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=optional"></noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "APRS LoRa+ tracker firmware",
+      "description": "Firmware del tracker APRS LoRa+ para placas ESP32 y ESP32-S3: APRS por LoRa y FSK 9600 (G3RUH), CW, WSPR, FT8/FT4/FST4W, baliza LR-FHSS, DAPNET, satélites y mensajería. Ampliación propia sobre la base de CA2RXU.",
+      "applicationCategory": "Amateur radio APRS firmware",
+      "operatingSystem": "ESP32, ESP32-S3",
+      "softwareVersion": "5.5.9",
+      "downloadUrl": "https://github.com/EA7JRS/APRS-LoRa-Plus/releases",
+      "installUrl": "https://aprsloraplus.com/install/",
+      "softwareHelp": "https://github.com/EA7JRS/APRS-LoRa-Plus",
+      "codeRepository": "https://github.com/EA7JRS/APRS-LoRa-Plus",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "isAccessibleForFree": true,
+      "author": {"@type": "Person", "name": "Manuel", "alternateName": "EA7JRS", "url": "https://www.qrz.com/db/EA7JRS"},
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "APRS LoRa+", "item": "https://aprsloraplus.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Firmware del tracker", "item": "https://aprsloraplus.com/firmware/tracker/"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+    :root {
+        --bg: #131A22; --bg2: #18212B; --card: #1C2631; --line: #2B3A4A; --text: #E8EEF3; --sub: #B6C2CE; --muted: #8C9AA8;
+        --green: #3CE68A; --cyan: #28B5E1; --amber: #FFB347; --hdr: rgba(19,26,34,.92); --glow: #1D2A36; --ico: #22303D;
+        color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) {
+            --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #59697A;
+            --hdr: rgba(244,247,250,.92); --glow: #E3ECF3; --ico: #EAF1F6; color-scheme: light;
+        }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+    a { color: var(--cyan); }
+    h1, h2, h3 { font-family: "Barlow Condensed", Barlow, sans-serif; line-height: 1.12; text-wrap: balance; }
+    h1 { font-size: clamp(1.9rem, 6vw, 3rem); margin: 0 0 .3em; }
+    h2 { font-size: clamp(1.4rem, 4.5vw, 2rem); margin: 1.6em 0 .5em; }
+    header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--hdr); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--hdr); z-index: 11; }
+    header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 1.15rem "Barlow Condensed", sans-serif; color: var(--text); text-decoration: none; letter-spacing: .3px; }
+    .brand img { width: 30px; height: 30px; border-radius: 6px; }
+    .brand b { color: var(--green); }
+    .hero { padding: 36px 0 24px; background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, var(--bg) 70%); }
+    .lead { color: var(--sub); font-size: 1.1rem; max-width: 62ch; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 4px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font: 600 1.02rem Barlow, sans-serif; border: 1px solid var(--line); color: var(--text); background: var(--card); text-decoration: none; }
+    .btn.primary { background: var(--green); border-color: var(--green); color: #0F1A14; }
+    .btn.cyan { background: var(--cyan); border-color: var(--cyan); color: #0D1A22; }
+    .ver { display: inline-block; margin-top: 14px; font: 600 .95rem "Share Tech Mono", monospace; color: var(--amber); }
+    section { padding: 8px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 10px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; }
+    .card h3 { margin: 0 0 .35em; font-size: 1.15rem; color: var(--green); }
+    .card p { margin: 0; color: var(--sub); font-size: .98rem; }
+    .boards { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .boards span { border: 1px solid var(--line); border-radius: 8px; padding: 4px 11px; color: var(--sub); font-size: .92rem; background: var(--card); min-width: 0; }
+    ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 10px 0 0; display: grid; gap: 12px; }
+    ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px 56px; position: relative; color: var(--sub); }
+    ol.steps li::before { content: counter(s); position: absolute; left: 14px; top: 14px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--cyan); color: #0D1A22; font: 700 1rem "Barlow Condensed", sans-serif; }
+    ol.steps b { color: var(--text); }
+    .en { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--sub); }
+    .en h2 { color: var(--muted); }
+    footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 24px 0 40px; color: var(--muted); font-size: .92rem; }
+    footer a { color: var(--sub); }
+    footer .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+    <div class="wrap">
+        <a class="brand" href="/"><img src="/img/favicon.png" alt="" width="30" height="30">APRS&nbsp;LoRa<b>+</b></a>
+        <a class="btn" href="/install/">Instalador · Installer</a>
+    </div>
+</header>
+
+<main>
+<section class="hero">
+    <div class="wrap">
+        <h1>Firmware del tracker APRS LoRa+</h1>
+        <p class="lead">Firmware APRS para placas <b>ESP32 / ESP32-S3</b> con radio LoRa (y FM en la LilyGO T-TWR). Transmite y recibe APRS por LoRa y por FSK 9600, hace CW, WSPR, FT8/FT4/FST4W, baliza LR-FHSS, DAPNET, satélites y mensajería. Ampliación propia sobre la base de CA2RXU. Software libre (GPL-3) de Manuel, EA7JRS.</p>
+        <div class="cta">
+            <a class="btn primary" href="/install/">Instalar por USB</a>
+            <a class="btn cyan" href="https://github.com/EA7JRS/APRS-LoRa-Plus/releases">Descargas y notas de versión</a>
+            <a class="btn" href="https://github.com/EA7JRS/APRS-LoRa-Plus">Código y manuales</a>
+        </div>
+        <span class="ver">Versión actual: 5.5.9</span>
+    </div>
+</section>
+
+<section>
+    <div class="wrap">
+        <h2>Qué es</h2>
+        <p class="lead" style="max-width:68ch">El tracker APRS LoRa+ convierte una placa ESP32 con módulo LoRa en una estación APRS: baliza su posición (GPS), envía y recibe mensajes, funciona como iGate móvil (radio → APRS-IS) y se controla por completo desde la <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Android">app Android</a>, una <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Display">pantalla</a> o la WebUI. Se actualiza por USB desde el navegador o por Bluetooth (OTA) desde la app.</p>
+
+        <h2>Modos y funciones</h2>
+        <div class="grid">
+            <div class="card"><h3>APRS LoRa y FSK</h3><p>APRS por LoRa (compatible con la red LoRa-APRS) y APRS FSK 9600 G3RUH.</p></div>
+            <div class="card"><h3>Balizas</h3><p>CW, WSPR, FT8/FT4, FST4W y baliza LR-FHSS, además de APRS.</p></div>
+            <div class="card"><h3>Sensores y GNSS</h3><p>GPS multiconstelación, BME280, IMU, magnetómetro, PMU; telemetría APRS.</p></div>
+            <div class="card"><h3>Satélites y DAPNET</h3><p>Paso de satélites con Doppler y rotor; recepción y envío DAPNET.</p></div>
+            <div class="card"><h3>Mensajería</h3><p>Escribir, responder y acuses (enviado / confirmado / rechazado).</p></div>
+            <div class="card"><h3>Control total</h3><p>Baliza, perfil LoRa, digipeater, CW, GNSS, A-GPS y configuración por BLE.</p></div>
+        </div>
+
+        <h2>Placas compatibles</h2>
+        <div class="boards">
+            <span>LilyGO T-Beam Supreme</span><span>T-Beam v1.2</span><span>LilyGO T-TWR Plus</span>
+            <span>Heltec WiFi LoRa 32 V3</span><span>Heltec Wireless Tracker</span><span>Heltec Wireless Stick Lite V3</span>
+            <span>ESP32 + SX126x / SX127x</span><span>Módulos E22 / E220 1 W</span>
+        </div>
+
+        <h2>Cómo instalar</h2>
+        <ol class="steps">
+            <li><b>Por USB (instalador web).</b> Conecta la placa por USB, abre el <a href="/install/">instalador</a> en Chrome o Edge (de escritorio, con Web Serial), elige tu placa y pulsa instalar. Reescribe todo el firmware.</li>
+            <li><b>Por Bluetooth (OTA).</b> Desde la <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Android">app Android</a>, pestaña Firmware: la app descarga la versión publicada y la envía al tracker por BLE. Para el cambio de tabla de particiones hace falta un primer flasheo por USB.</li>
+            <li><b>Notas de versión.</b> Cada versión y sus cambios están en las <a href="https://github.com/EA7JRS/APRS-LoRa-Plus/releases">releases de GitHub</a>.</li>
+        </ol>
+
+        <div class="en">
+            <h2>In English</h2>
+            <p><b>APRS LoRa+ tracker firmware</b> for ESP32 / ESP32-S3 boards with a LoRa radio (and FM on the LilyGO T-TWR). It transmits and receives APRS over LoRa and FSK 9600, and does CW, WSPR, FT8/FT4/FST4W, an LR-FHSS beacon, DAPNET, satellites and messaging. Fully controlled from the Android app, a touch display or the WebUI. An extension of the CA2RXU base; free software (GPL-3) by Manuel, EA7JRS. <b>Current version: 5.5.9.</b> Install over <a href="/install/">USB from the browser</a> (Web Serial) or over Bluetooth (OTA) from the app. Builds and release notes on <a href="https://github.com/EA7JRS/APRS-LoRa-Plus/releases">GitHub</a>.</p>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer>
+    <div class="wrap">
+        <p>APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.</p>
+        <div class="links">
+            <a href="/">Inicio</a>
+            <a href="/firmware/igate/">Firmware iGate / digipeater</a>
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus">Tracker</a>
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway">iGate</a>
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Android">App Android</a>
+            <a href="https://www.qrz.com/db/EA7JRS">EA7JRS</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

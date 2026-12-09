@@ -2,5 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://aprsloraplus.com/</loc></url>
   <url><loc>https://aprsloraplus.com/install/</loc></url>
+  <url><loc>https://aprsloraplus.com/firmware/tracker/</loc></url>
+  <url><loc>https://aprsloraplus.com/firmware/igate/</loc></url>
   <url><loc>https://aprsloraplus.com/privacy.html</loc></url>
 </urlset>
