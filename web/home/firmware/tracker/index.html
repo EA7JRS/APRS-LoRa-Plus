@@ -57,19 +57,19 @@
 <style>
     :root {
         --bg: #131A22; --bg2: #18212B; --card: #1C2631; --line: #2B3A4A; --text: #E8EEF3; --sub: #B6C2CE; --muted: #8C9AA8;
-        --green: #3CE68A; --cyan: #28B5E1; --amber: #FFB347; --hdr: rgba(19,26,34,.92); --glow: #1D2A36; --ico: #22303D;
+        --green: #3CE68A; --cyan: #28B5E1; --amber: #FFB347; --green-ink: #3CE68A; --cyan-ink: #28B5E1; --amber-ink: #FFB347; --hdr: rgba(19,26,34,.92); --glow: #1D2A36; --ico: #22303D;
         color-scheme: dark;
     }
     @media (prefers-color-scheme: light) {
         :root:not([data-theme="dark"]) {
             --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #59697A;
-            --hdr: rgba(244,247,250,.92); --glow: #E3ECF3; --ico: #EAF1F6; color-scheme: light;
+            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #9C5607; --hdr: rgba(244,247,250,.92); --glow: #E3ECF3; --ico: #EAF1F6; color-scheme: light;
         }
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; }
     .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
-    a { color: var(--cyan); }
+    a { color: var(--cyan-ink); }
     h1, h2, h3 { font-family: "Barlow Condensed", Barlow, sans-serif; line-height: 1.12; text-wrap: balance; }
     h1 { font-size: clamp(1.9rem, 6vw, 3rem); margin: 0 0 .3em; }
     h2 { font-size: clamp(1.4rem, 4.5vw, 2rem); margin: 1.6em 0 .5em; }
@@ -78,24 +78,24 @@
     header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
     .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 1.15rem "Barlow Condensed", sans-serif; color: var(--text); text-decoration: none; letter-spacing: .3px; }
     .brand img { width: 30px; height: 30px; border-radius: 6px; }
-    .brand b { color: var(--green); }
+    .brand b { color: var(--green-ink); }
     .hero { padding: 36px 0 24px; background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, var(--bg) 70%); }
     .lead { color: var(--sub); font-size: 1.1rem; max-width: 62ch; }
     .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 4px; }
     .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font: 600 1.02rem Barlow, sans-serif; border: 1px solid var(--line); color: var(--text); background: var(--card); text-decoration: none; }
     .btn.primary { background: var(--green); border-color: var(--green); color: #0F1A14; }
-    .btn.cyan { background: var(--cyan); border-color: var(--cyan); color: #0D1A22; }
-    .ver { display: inline-block; margin-top: 14px; font: 600 .95rem "Share Tech Mono", monospace; color: var(--amber); }
+    .btn.cyan { background: #28B5E1; border-color: #28B5E1; color: #08222C; }
+    .ver { display: inline-block; margin-top: 14px; font: 600 .95rem "Share Tech Mono", monospace; color: var(--amber-ink); }
     section { padding: 8px 0; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 10px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; }
-    .card h3 { margin: 0 0 .35em; font-size: 1.15rem; color: var(--green); }
+    .card h3 { margin: 0 0 .35em; font-size: 1.15rem; color: var(--green-ink); }
     .card p { margin: 0; color: var(--sub); font-size: .98rem; }
     .boards { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .boards span { border: 1px solid var(--line); border-radius: 8px; padding: 4px 11px; color: var(--sub); font-size: .92rem; background: var(--card); min-width: 0; }
     ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 10px 0 0; display: grid; gap: 12px; }
     ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px 56px; position: relative; color: var(--sub); }
-    ol.steps li::before { content: counter(s); position: absolute; left: 14px; top: 14px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--cyan); color: #0D1A22; font: 700 1rem "Barlow Condensed", sans-serif; }
+    ol.steps li::before { content: counter(s); position: absolute; left: 14px; top: 14px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #28B5E1; color: #08222C; font: 700 1rem "Barlow Condensed", sans-serif; }
     ol.steps b { color: var(--text); }
     .en { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--sub); }
     .en h2 { color: var(--muted); }
@@ -107,7 +107,7 @@
 <body>
 <header class="top">
     <div class="wrap">
-        <a class="brand" href="/"><img src="/img/favicon.png" alt="" width="30" height="30">APRS&nbsp;LoRa<b>+</b></a>
+        <a class="brand" href="/"><img src="/img/icon.png" alt="" width="30" height="30">APRS&nbsp;LoRa<b>+</b></a>
         <a class="btn" href="/install/">Instalador · Installer</a>
     </div>
 </header>
