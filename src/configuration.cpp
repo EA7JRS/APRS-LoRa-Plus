@@ -1059,7 +1059,8 @@ bool Configuration::readFile() {
         simplifiedTrackerMode           = data["other"]["simplifiedTrackerMode"] | false;
         sendCommentAfterXBeacons        = data["other"]["sendCommentAfterXBeacons"] | 10;
         path                            = data["other"]["path"] | "WIDE1-1";
-        nonSmartBeaconRate              = data["other"]["nonSmartBeaconRate"] | 15;
+        nonSmartBeaconRate              = data["other"]["nonSmartBeaconRate"] | 20;
+        if (nonSmartBeaconRate < 20) nonSmartBeaconRate = 20;   // minimo 20 min para los perfiles APRS (etiqueta del canal, EA7JRS); el perfil nautico AIS va con SmartBeacon y no depende de este suelo
         rememberStationTime             = data["other"]["rememberStationTime"] | 30;
         standingUpdateTime              = data["other"]["standingUpdateTime"] | 15;
         minBeaconIntervalSec            = data["other"]["minBeaconIntervalSec"] | 30;    // suelo anti-inundacion (s); configs anteriores toman 30 sin reiniciar la configuracion
@@ -1696,7 +1697,7 @@ void Configuration::setDefaultValues() {
     simplifiedTrackerMode           = false;
     sendCommentAfterXBeacons        = 10;
     path                            = "WIDE1-1";
-    nonSmartBeaconRate              = 15;
+    nonSmartBeaconRate              = 20;       // minimo 20 min para los perfiles APRS (EA7JRS)
     rememberStationTime             = 30;
     standingUpdateTime              = 15;
     minBeaconIntervalSec            = 30;    // suelo global anti-inundacion de balizas (s)

@@ -245,6 +245,7 @@ namespace WEB_Utils {
         Config.path                             = getParamStringSafe("path", Config.path);
         Config.sendCommentAfterXBeacons         = getParamIntSafe("sendCommentAfterXBeacons", Config.sendCommentAfterXBeacons);
         Config.nonSmartBeaconRate               = getParamIntSafe("nonSmartBeaconRate", Config.nonSmartBeaconRate);
+        if (Config.nonSmartBeaconRate < 20) Config.nonSmartBeaconRate = 20;   // minimo 20 min para los perfiles APRS (EA7JRS)
         Config.standingUpdateTime               = getParamIntSafe("standingUpdateTime", Config.standingUpdateTime);
         Config.minBeaconIntervalSec             = getParamIntSafe("minBeaconIntervalSec", Config.minBeaconIntervalSec);
         Config.email                            = getParamStringSafe("email", Config.email);
