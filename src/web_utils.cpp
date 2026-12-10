@@ -980,6 +980,21 @@ namespace WEB_Utils {
             r->addHeader("Cache-Control", "no-store");
             request->send(r);
         });
+        // Estaciones oidas y mensajes APRS (solo lectura): from = primera, cnt = cuantas (12 / 20 como mucho por peticion)
+        server.on("/api/heard", HTTP_GET, [](AsyncWebServerRequest *request) {
+            const int from = request->hasParam("from") ? request->getParam("from")->value().toInt() : 0;
+            const int cnt  = request->hasParam("cnt")  ? request->getParam("cnt")->value().toInt()  : 12;
+            AsyncWebServerResponse *r = request->beginResponse(200, "application/json", BLE_Control::heardJson(from, cnt));
+            r->addHeader("Cache-Control", "no-store");
+            request->send(r);
+        });
+        server.on("/api/msgs", HTTP_GET, [](AsyncWebServerRequest *request) {
+            const int from = request->hasParam("from") ? request->getParam("from")->value().toInt() : 0;
+            const int cnt  = request->hasParam("cnt")  ? request->getParam("cnt")->value().toInt()  : 20;
+            AsyncWebServerResponse *r = request->beginResponse(200, "application/json", BLE_Control::msgsJson(from, cnt));
+            r->addHeader("Cache-Control", "no-store");
+            request->send(r);
+        });
         server.on("/version", HTTP_GET, handleVersion);
         server.on("/gpsinfo", HTTP_GET, handleGpsInfo);
         server.on("/api/keypad", HTTP_GET, handleKeypad);
