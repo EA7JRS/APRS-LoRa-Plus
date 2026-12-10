@@ -228,6 +228,26 @@ namespace STATION_Utils {
         } else {
             packet = APRSPacketLib::generateBase91GPSBeaconPacket(currentBeacon->callsign, APRS_TOCALL, path, currentBeacon->overlay, APRSPacketLib::encodeGPSIntoBase91(GPS_Utils::getBeaconLat(), GPS_Utils::getBeaconLng(), GPS_Utils::getCourseDeg(), GPS_Utils::getSpeedKnots(), currentBeacon->symbol, Config.sendAltitude, GPS_Utils::getAltitudeFeet(), sendStandingUpdate));
         }
+        // Extension de datos APRS PHG / PHGR / DFS: solo en perfiles fijos (SmartBeacon desactivado), tras la posicion y antes del comentario; no con Mic-E. (EA7JRS)
+        if (!miceActive && Config.phgMode > 0 && !smartBeaconActive && !currentBeacon->aisProfile) {
+            auto cd = [](int v){ return v < 0 ? 0 : (v > 9 ? 9 : v); };
+            int p = cd((int)lround(sqrt((double)(Config.phgPowerW > 0 ? Config.phgPowerW : 0))));
+            int h = Config.phgHeightFt > 10 ? cd((int)lround(log((double)Config.phgHeightFt / 10.0) / log(2.0))) : 0;
+            int g = cd(Config.phgGainDbi);
+            int d = Config.phgDir < 0 ? 0 : (Config.phgDir > 8 ? 8 : Config.phgDir);
+            char ext[12];
+            if (Config.phgMode == 3) {
+                snprintf(ext, sizeof(ext), "DFS%d%d%d%d", cd(Config.dfsStrength), h, g, d);
+            } else {
+                int n = snprintf(ext, sizeof(ext), "PHG%d%d%d%d", p, h, g, d);
+                if (Config.phgMode == 2 && n > 0 && n < (int)sizeof(ext) - 1) {      // PHGR: ritmo en balizas/hora (1-9, A-Z = 10-35; 0 = no programada)
+                    int r  = currentBeacon->interval > 0 ? (60 / currentBeacon->interval) : 0;
+                    ext[n] = (r <= 0) ? '0' : (r <= 9) ? ('0' + r) : (r <= 35) ? ('A' + (r - 10)) : 'Z';
+                    ext[n + 1] = '\0';
+                }
+            }
+            packet += ext;
+        }
 
         String batteryVoltage = BATTERY_Utils::getBatteryInfoVoltage();
         float  battV          = batteryVoltage.toFloat();

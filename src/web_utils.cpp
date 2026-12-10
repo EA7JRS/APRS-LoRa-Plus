@@ -253,6 +253,12 @@ namespace WEB_Utils {
             for (size_t i = 0; i < Config.beacons.size(); i++)
                 if (!Config.beacons[i].aisProfile) Config.beacons[i].interval = Config.nonSmartBeaconRate;
         }
+        Config.phgMode                          = getParamIntSafe("phgMode", Config.phgMode);
+        Config.phgPowerW                        = getParamIntSafe("phgPowerW", Config.phgPowerW);
+        Config.phgHeightFt                      = getParamIntSafe("phgHeightFt", Config.phgHeightFt);
+        Config.phgGainDbi                       = getParamIntSafe("phgGainDbi", Config.phgGainDbi);
+        Config.phgDir                           = getParamIntSafe("phgDir", Config.phgDir);
+        Config.dfsStrength                      = getParamIntSafe("dfsStrength", Config.dfsStrength);
         Config.standingUpdateTime               = getParamIntSafe("standingUpdateTime", Config.standingUpdateTime);
         Config.minBeaconIntervalSec             = getParamIntSafe("minBeaconIntervalSec", Config.minBeaconIntervalSec);
         Config.email                            = getParamStringSafe("email", Config.email);
