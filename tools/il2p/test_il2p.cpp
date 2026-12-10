@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Manuel - EA7JRS
  * PC tests for IL2P (src/il2p.cpp). vectors.txt holds TNC2 frames and the bytes Dire Wolf's il2p_encode_frame() produces for them
- * (header + parity + payload, without preamble and sync word); ours must be identical, and must decode back.
+ * (header + parity + payload, without preamble and sync word; made before Dire Wolf added the CRC trailer); ours must be identical up
+ * to the 4 CRC bytes we now append, and must decode back. The CRC itself is checked with example 2B of Dire Wolf's il2p_test.c.
  *   g++ -O2 -Iinclude tools/il2p/test_il2p.cpp src/il2p.cpp src/fx25.cpp src/ax25_g3ruh.cpp -o /tmp/test_il2p && /tmp/test_il2p tools/il2p/vectors.txt
  */
 #include <stdio.h>
@@ -25,7 +26,14 @@ static size_t decodeAll(const uint8_t* enc, size_t n, uint8_t* frame, size_t max
     size_t plen;
     int el = IL2P::encodedPayloadSize(hdr, &plen);
     if (el < 0 || IL2P::HEADER_TOTAL + (size_t)el > n) return 0;
-    return IL2P::decode(hdr, enc + IL2P::HEADER_TOTAL, frame, maxFrame);
+    int fixed = 0;
+    size_t fl = IL2P::decode(hdr, enc + IL2P::HEADER_TOTAL, frame, maxFrame, &fixed);
+    // the receiver's rule: a corrected frame needs a matching CRC
+    if (fl && e + fixed > 0) {
+        if (IL2P::HEADER_TOTAL + (size_t)el + IL2P::CRC_SIZE > n) return 0;
+        if (IL2P::checkCrc(frame, fl, enc + IL2P::HEADER_TOTAL + el) < 0) return 0;
+    }
+    return fl;
 }
 
 // IL2P bytes -> air bytes the way Dire Wolf sends IL2P at 9600 baud (gen_tone.c: no G3RUH scrambler and no NRZI), after a preamble of 0x55
@@ -35,7 +43,7 @@ static std::vector<uint8_t> toAir(const uint8_t* body, size_t n, int lead) {
     const uint8_t sync[3] = { 0xF1, 0x5E, 0x48 };
     for (int i = 0; i < 3; i++) for (int b = 7; b >= 0; b--) bits.push_back((sync[i] >> b) & 1);
     for (size_t i = 0; i < n; i++) for (int b = 7; b >= 0; b--) bits.push_back((body[i] >> b) & 1);
-    for (int i = 0; i < 16; i++) bits.push_back(i & 1);
+    for (int i = 0; i < 48; i++) bits.push_back(i & 1);
     std::vector<uint8_t> air;
     uint8_t cur = 0; int nb = 0;
     for (uint8_t bit : bits) {
@@ -58,6 +66,14 @@ int main(int argc, char** argv) {
     char line[4096];
     int n = 0;
     srand(3);
+    {   // Dire Wolf il2p_test.c, example 2B (IL2P 0.6): frame and the 4 CRC bytes that end its encoding
+        const uint8_t ex[] = { 0x86, 0xa2, 0x40, 0x40, 0x40, 0x40, 0x60, 0x96, 0x96, 0x68, 0x90, 0x8a, 0x94, 0xff, 0x03, 0xf0 };
+        const uint8_t want[IL2P::CRC_SIZE] = { 0x47, 0x6C, 0x54, 0x54 };
+        uint8_t crc[IL2P::CRC_SIZE];
+        IL2P::crcBytes(ex, sizeof ex, crc);
+        CHECK(memcmp(crc, want, sizeof want) == 0, "CRC of Dire Wolf's example 2B: %s", hex(crc, sizeof crc).c_str());
+        CHECK(IL2P::checkCrc(ex, sizeof ex, want) == 0, "checkCrc of example 2B");
+    }
     while (fgets(line, sizeof line, f)) {
         line[strcspn(line, "\n")] = 0;
         char* bar = strrchr(line, '|');
@@ -71,7 +87,7 @@ int main(int argc, char** argv) {
         CHECK(fl > 0, "tnc2ToFrame: %s", tnc2);
         size_t el = IL2P::encode(frame, fl, enc, sizeof enc);
         CHECK(el > 0, "encode: %s", tnc2);
-        CHECK(hex(enc, el) == ref, "differs from Dire Wolf: %s\n   ours %s\n   ref  %s", tnc2, hex(enc, el).c_str(), ref.c_str());
+        CHECK(el > IL2P::CRC_SIZE && hex(enc, el - IL2P::CRC_SIZE) == ref, "differs from Dire Wolf: %s\n   ours %s\n   ref  %s", tnc2, hex(enc, el).c_str(), ref.c_str());
 
         // round trip (compare as TNC2: the command/response bits are not carried the same way)
         size_t bl = decodeAll(enc, el, back, sizeof back);
@@ -84,12 +100,23 @@ int main(int argc, char** argv) {
         bad[rand() % IL2P::HEADER_TOTAL] ^= (uint8_t)(1 + rand() % 255);
         bl = decodeAll(bad, el, back, sizeof back);
         CHECK(bl > 0 && AX25G3::frameToTnc2(back, bl, t2, sizeof t2) && strcmp(t2, tnc2) == 0, "1 header byte error: %s", tnc2);
-        if (el > IL2P::HEADER_TOTAL + 4) {
+        if (el > IL2P::HEADER_TOTAL + 4 + IL2P::CRC_SIZE) {
             memcpy(bad, enc, el);
-            bad[IL2P::HEADER_TOTAL + rand() % (el - IL2P::HEADER_TOTAL)] ^= (uint8_t)(1 + rand() % 255);
+            size_t at = IL2P::HEADER_TOTAL + rand() % (el - IL2P::HEADER_TOTAL - IL2P::CRC_SIZE);
+            bad[at] ^= (uint8_t)(1 + rand() % 255);
             bl = decodeAll(bad, el, back, sizeof back);
             CHECK(bl > 0 && AX25G3::frameToTnc2(back, bl, t2, sizeof t2) && strcmp(t2, tnc2) == 0, "1 payload byte error: %s", tnc2);
+            // the same damaged frame from a sender without the CRC (or with a wrong one): refused, the "correction" cannot be trusted
+            bad[el - 1] ^= 0x0F; bad[el - 2] ^= 0x33;
+            CHECK(decodeAll(bad, el, back, sizeof back) == 0, "corrected frame with a bad CRC accepted: %s", tnc2);
+            // one wrong bit in each CRC byte is corrected by its Hamming code
+            memcpy(bad, enc, el);
+            bad[at] ^= 0x40;
+            for (size_t j = 0; j < IL2P::CRC_SIZE; j++) bad[el - 1 - j] ^= (uint8_t)(1 << (j + 1));
+            CHECK(decodeAll(bad, el, back, sizeof back) == bl, "1 bit error per CRC byte: %s", tnc2);
         }
+        // the CRC must be the FCS of the frame the receiver rebuilds
+        CHECK(bl > 0 && IL2P::checkCrc(back, bl, enc + el - IL2P::CRC_SIZE) == 0, "CRC does not match the rebuilt frame: %s", tnc2);
         // over the air: Dire Wolf's bytes -> our streaming decoder (blocks of 255 bytes, like the radio)
         {
             std::vector<uint8_t> ref8;

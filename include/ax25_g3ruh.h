@@ -69,7 +69,7 @@ namespace AX25G3 {
         void fxBit(uint8_t b);
         void fxFinish();
         void ilBit(uint8_t b);
-        void ilDeliver();
+        void ilDeliver(bool haveCrc);
         bool     scrambled;
         uint32_t lfsr;
         uint8_t  prevLevel;
@@ -87,7 +87,9 @@ namespace AX25G3 {
         size_t   lastLen;
         // IL2P
         uint32_t ilAcc;
-        uint8_t  ilState;                   // 0 searching the sync word, 1 header, 2 payload
+        uint8_t  ilState;                   // 0 searching the sync word, 1 header, 2 payload, 3 CRC (only when something was corrected)
+        uint8_t  ilHdrFixed;                // header bytes the Reed-Solomon code corrected
+        uint8_t  ilCrc[IL2P::CRC_SIZE];
         bool     ilInverted;
         uint8_t  ilBc;
         uint16_t ilN, ilNeed;

@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **IL2P con CRC (IL2P+CRC, IL2P 0.6)** (EA7JRS): las tramas IL2P (AFSK 1200 de la T-TWR y FSK 9600) terminan ahora con el CRC que Dire Wolf 1.8 exige por defecto (`IL2PRXCRC 1`): el FCS de AX.25 en 4 bytes Hamming(7,4). Sin él, Dire Wolf descartaba nuestras tramas IL2P. En recepción, una trama que no necesitó corrección Reed-Solomon se acepta como antes (también las de firmwares anteriores, sin CRC); una corregida solo se acepta si su CRC coincide, que es para lo que se añadió al protocolo. Una trama IL2P ocupa 4 bytes más en el aire; si deja de caber, sale como AX.25, igual que antes. Verificado en PC con el ejemplo 2B de Dire Wolf (`tools/il2p`); sin probar en placa.
+
 ## 5.5.9 — 2026-12-08
 
 Corrección del Bluetooth: vuelta de **NimBLE-Arduino a la 2.5.2**.
