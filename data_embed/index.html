@@ -182,7 +182,8 @@ var CFG = {
   ais:{ module:false, rxPin:-1, baud:38400, channel:0, altSec:30, cpaAlarm:true, cpaTenthNm:5, tcpaMin:15, guardTenthNm:0, distressAlarm:true, maxAgeMin:10, forwardNmea:true, hpfHz:320 },
   bcast:{ enabled:false, resetPin:-1, band:0, fmKHz:98000, mwKHz:999, swKHz:9500, lwKHz:198, volume:8, mono:false, deemph75:false, fmWide:false, mw10k:false, presets:[] },
   notification:{ ledTx:true, ledMessage:true, ledRxBeacon:false, ledTxCw:true, ledRxCw:true, flashCw:false, flashEmergency:true, ledFlashlight:false,
-                 buzzerActive:false, bootUpBeep:false, txBeep:false, messageRxBeep:true, stationBeep:false, lowBatteryBeep:true, shutDownBeep:false, bellRings:true },
+                 buzzerActive:false, bootUpBeep:false, txBeep:false, messageRxBeep:true, stationBeep:false, lowBatteryBeep:true, shutDownBeep:false, bellRings:true,
+                 ledTxPin:-1, ledMessagePin:-1, ledFlashlightPin:-1, buzzerPinTone:-1, buzzerPinVcc:-1 },
   pttTrigger:{ active:false, io_pin:-1, preDelay:0, postDelay:0, reverse:false },
   other:{ simplifiedTrackerMode:false, sendCommentAfterXBeacons:10, path:"WIDE1-1", nonSmartBeaconRate:20, phgMode:0, phgPowerW:0, phgHeightFt:0, phgGainDbi:0, phgDir:0, dfsStrength:0,
           rememberStationTime:30, standingUpdateTime:15, minBeaconIntervalSec:30, sendAltitude:true, disableGPS:false, cadActive:true, cadWaitSec:10, cadFskRssi:-95, email:"" }
@@ -405,7 +406,7 @@ function set(k,v){ var t=target(k,true),p=t.k.split("."),o=t.o; for(var i=0;i<p.
 
 /* ===== pines: guía de la placa (/api/pins) ===== */
 // pins[gpio] = [estado, texto]: «u» ocupado por la placa (el firmware lo rechaza), «i» solo entrada, otro = usable con cuidado; sin entrada = libre
-var PINS=null, PINKEYS={"pttTrigger.io_pin":"out","cw.keyPin":"in","cw.dahPin":"in","cw.keypadPin":"adc","nmeaUart.txPin":"out","sat.lnaPin":"out","sat.paPin":"out","sat.pttPin":"out","ais.rxPin":"in","bcast.resetPin":"out"};
+var PINS=null, PINKEYS={"notification.ledTxPin":"out","notification.ledMessagePin":"out","notification.ledFlashlightPin":"out","notification.buzzerPinTone":"out","notification.buzzerPinVcc":"out","pttTrigger.io_pin":"out","cw.keyPin":"in","cw.dahPin":"in","cw.keypadPin":"adc","nmeaUart.txPin":"out","sat.lnaPin":"out","sat.paPin":"out","sat.pttPin":"out","ais.rxPin":"in","bcast.resetPin":"out"};
 function pinState(k,v){ v=+v; if(!(k in PINKEYS)||!PINS||!(v>=0)||String(v)==="") return null; var e=PINS.pins&&PINS.pins[v];
   if(v<PINS.lo||v>PINS.hi||(PINS.skip||[]).indexOf(v)>=0) return ["e",["GPIO "+v+": no existe en esta placa","GPIO "+v+": not on this board"]];
   if(e&&e[0]==="u") return ["e",["GPIO "+v+" ocupado: "+e[1],"GPIO "+v+" in use: "+e[1]]];
@@ -413,10 +414,28 @@ function pinState(k,v){ v=+v; if(!(k in PINKEYS)||!PINS||!(v>=0)||String(v)===""
   if(PINKEYS[k]==="adc"&&PINS.adc1&&(v<PINS.adc1[0]||v>PINS.adc1[1])) return ["e",["GPIO "+v+" no es una entrada analógica (ADC1: "+PINS.adc1[0]+"–"+PINS.adc1[1]+")","GPIO "+v+" is not an analog input (ADC1: "+PINS.adc1[0]+"–"+PINS.adc1[1]+")"]];
   if(e&&e[0]!=="i") return ["w",["GPIO "+v+", con cuidado: "+e[1],"GPIO "+v+", with care: "+e[1]]];
   return ["ok",["GPIO "+v+" libre","GPIO "+v+" free"]]; }
-function pinGuide(){ if(!PINS) return ""; var rows=[]; for(var g=PINS.lo;g<=PINS.hi;g++){ if((PINS.skip||[]).indexOf(g)>=0) continue; var e=PINS.pins&&PINS.pins[g], st=!e?["Libre","Free"]:e[0]==="u"?["Ocupado","In use"]:e[0]==="i"?["Solo entrada","Input only"]:["Con cuidado","With care"];
-    var who=Object.keys(PINKEYS).filter(function(k){ return hasKey(k)&&get(k)!==undefined&&get(k)!==""&&+get(k)===g; }).join(", ");
-    rows.push('<tr><td class="mono">GPIO '+g+'</td><td style="color:'+(!e?"var(--ok,#3ce68a)":e[0]==="u"?"var(--dim)":"var(--warn,#ffb347)")+'">'+T(st)+'</td><td class="wrap">'+esc(e?e[1]:"")+'</td><td class="mono">'+esc(who)+'</td></tr>'); }
-  return '<div class="card"><h3>'+T(["Guía de pines de esta placa","Pin guide for this board"])+'</h3><p>'+T(["Lo que la placa ya usa no se puede asignar. La última columna dice qué ajuste de esta página tiene puesto cada pin.","What the board already uses cannot be assigned. The last column shows which setting of this page uses each pin."])+'</p><div class="tw"><table><tr><th>Pin</th><th>'+T(["Estado","State"])+'</th><th>'+T(["Uso de la placa","Board use"])+'</th><th>'+T(["Asignado aquí","Assigned here"])+'</th></tr>'+rows.join("")+'</table></div></div>'; }
+// T-Beam S3 Supreme: su conector de expansión con las etiquetas de la placa (hdr) y una asignación sugerida. [gpio, etiqueta, estado, texto]
+var SUPREME_HDR=[[2,"IO2 · R9","",["Libre (ADC1: el único pin analógico libre; úsalo para el teclado FH-2)","Free (ADC1: the only free analog pin; use it for the FH-2 keypad)"]],
+ [3,"IO3 · R10","s",["Pin de arranque (selección de JTAG): evítalo","Strapping pin (JTAG select): avoid"]],[6,"IO6 · R11","u",["PPS del GPS","GPS PPS"]],
+ [21,"IO21 · R12","",["Libre","Free"]],[38,"IO38 · R8","",["Libre","Free"]],[39,"IO39 · R7","",["Libre (reloj de JTAG, el firmware no lo usa)","Free (JTAG clock, not used by the firmware)"]],
+ [43,"TXD / QWIIC","",["Libre (TX de la UART1, también en el conector QWIIC)","Free (UART1 TX, also on the QWIIC socket)"]],[44,"RXD / QWIIC","",["Libre (RX de la UART1, también en el conector QWIIC)","Free (UART1 RX, also on the QWIIC socket)"]],
+ [45,"IO45 · R6","s",["Pin de arranque: solo con resistencia a masa o un contacto a GND","Strapping pin: only with a pull-down or a contact to GND"]],[46,"IO46 · R5","s",["Pin de arranque: solo con resistencia a masa o un contacto a GND","Strapping pin: only with a pull-down or a contact to GND"]],
+ [48,"IO48 · R13","",["Libre","Free"]],[17,"SDA · R1","u",["I2C: OLED, BME280, magnetómetro","I2C: OLED, BME280, magnetometer"]],[18,"SCL · R2","u",["I2C: OLED, BME280, magnetómetro","I2C: OLED, BME280, magnetometer"]]];
+var SUPREME_USED={0:"BOOT",1:"LoRa DIO1",4:"LoRa BUSY",5:"LoRa RESET",7:"GPS wake-up",8:"GPS TX",9:"GPS RX",10:"LoRa CS",11:"LoRa MOSI",12:"LoRa SCLK",13:"LoRa MISO",14:"RTC INT",33:"IMU INT",34:"IMU CS",35:"IMU / SD MOSI",36:"IMU / SD SCK",37:"IMU / SD MISO",40:"PMU INT",41:"PMU / RTC SCL",42:"PMU / RTC SDA",47:"SD CS"};
+var SUPREME_SUGGEST={"notification.ledTxPin":38,"notification.ledMessagePin":21,"notification.ledFlashlightPin":45,"notification.buzzerPinTone":39,"notification.buzzerPinVcc":48,"cw.keyPin":44,"cw.dahPin":46,"cw.keypadPin":2,"nmeaUart.txPin":43};
+var SUPREME=false;
+function supremePins(){ var p={},skip=[],g; SUPREME_HDR.forEach(function(r){ if(r[2]) p[r[0]]=[r[2],T(r[3])]; }); for(g in SUPREME_USED) p[g]=["u",SUPREME_USED[g]];
+  for(g=0;g<=48;g++) if(!p[g]&&!SUPREME_HDR.some(function(r){ return r[0]===g; })) skip.push(g); return {lo:0,hi:48,skip:skip,adc1:[1,10],pins:p}; }
+function pinWho(g){ return Object.keys(PINKEYS).filter(function(k){ return hasKey(k)&&get(k)!==undefined&&get(k)!==""&&+get(k)===g; }).join(", "); }
+function pinRow(name,e,txt,g){ var st=!e?["Libre","Free"]:e==="u"?["Ocupado","In use"]:e==="i"?["Solo entrada","Input only"]:["Con cuidado","With care"];
+  return '<tr><td class="mono">'+esc(name)+'</td><td style="color:'+(!e?"var(--ok,#3ce68a)":e==="u"?"var(--dim)":"var(--warn,#ffb347)")+'">'+T(st)+'</td><td class="wrap">'+esc(txt)+'</td><td class="mono">'+esc(pinWho(g))+'</td></tr>'; }
+function pinGuide(){ if(!PINS) return ""; var rows=[], head, intro;
+  if(SUPREME){ SUPREME_HDR.forEach(function(r){ rows.push(pinRow("GPIO "+r[0]+" · "+r[1],r[2],T(r[3]),r[0])); });
+    head=T(["T-Beam S3 Supreme: pines del conector de expansión","T-Beam S3 Supreme: expansion header pins"]);
+    intro=T(["Etiquetas como en la placa. El resto de GPIO los usa la propia placa y no se pueden asignar.","Labels as printed on the board. The other GPIO are used by the board itself and cannot be assigned."])+'</p><p><button type="button" data-act="pinsuggest" '+BTN+'>'+T(["Usar los pines sugeridos","Use the suggested pins"])+'</button> <span style="color:var(--dim)">'+Object.keys(SUPREME_SUGGEST).filter(hasKey).map(function(k){ return k.split(".")[1]+" "+SUPREME_SUGGEST[k]; }).join(", ")+'</span></p><p>';
+  } else { for(var g=PINS.lo;g<=PINS.hi;g++){ if((PINS.skip||[]).indexOf(g)>=0) continue; var e=PINS.pins&&PINS.pins[g]; rows.push(pinRow("GPIO "+g,e?e[0]:"",e?e[1]:"",g)); }
+    head=T(["Guía de pines de esta placa","Pin guide for this board"]); intro=T(["Lo que la placa ya usa no se puede asignar.","What the board already uses cannot be assigned."]); }
+  return '<div class="card"><h3>'+head+'</h3><p>'+intro+' '+T(["La última columna dice qué ajuste de esta página tiene puesto cada pin.","The last column shows which setting of this page uses each pin."])+'</p><div class="tw"><table><tr><th>Pin</th><th>'+T(["Estado","State"])+'</th><th>'+T(["Uso","Use"])+'</th><th>'+T(["Asignado aquí","Assigned here"])+'</th></tr>'+rows.join("")+'</table></div></div>'; }
 
 /* ===== campos ===== */
 function field(d){
@@ -805,12 +824,15 @@ function sensores(){
       ["notification.ledTx","b",["LED rojo al transmitir","Red LED on transmit"]],["notification.ledMessage","b",["LED verde: mensajes sin leer","Green LED: unread messages"]],
       ["notification.ledRxBeacon","b",["LED verde: paquete recibido","Green LED: packet received"]],["notification.ledTxCw","b",["CW: LED rojo = portadora","CW: red LED = carrier"]],
       ["notification.ledRxCw","b",["CW: LED verde = señal recibida","CW: green LED = received signal"]],["notification.flashCw","b",["CW: flash = lámpara Morse","CW: flash = Morse lamp"]],
-      ["notification.flashEmergency","b",["Flash estroboscópico en emergencia","Strobe flash on emergency"]],["notification.ledFlashlight","b",["Linterna","Flashlight"]]]);
+      ["notification.flashEmergency","b",["Flash estroboscópico en emergencia","Strobe flash on emergency"]],["notification.ledFlashlight","b",["Linterna","Flashlight"]],
+      ["notification.ledTxPin","n",["Pin del LED de transmisión","Tx LED pin"],PINH],["notification.ledMessagePin","n",["Pin del LED de mensajes","Message LED pin"],PINH],["notification.ledFlashlightPin","n",["Pin del flash / linterna","Flash / flashlight pin"],PINH]]);
     h+=cardOf(["Zumbador","Buzzer"],[
       ["notification.buzzerActive","b",["Zumbador activo","Buzzer on"]],["notification.bellRings","b",["Melodías de campana APRS","APRS bell melodies"]],
       ["notification.bootUpBeep","b",["Al arrancar","At boot"]],["notification.txBeep","b",["Al transmitir","On transmit"]],
       ["notification.messageRxBeep","b",["Mensaje recibido","Message received"]],["notification.stationBeep","b",["Estación oída","Station heard"]],
-      ["notification.lowBatteryBeep","b",["Batería baja","Low battery"]],["notification.shutDownBeep","b",["Al apagar","At shutdown"]]]);
+      ["notification.lowBatteryBeep","b",["Batería baja","Low battery"]],["notification.shutDownBeep","b",["Al apagar","At shutdown"]],
+      ["notification.buzzerPinTone","n",["Pin del tono del zumbador","Buzzer tone pin"],PINH],["notification.buzzerPinVcc","n",["Pin de alimentación del zumbador","Buzzer Vcc pin"],PINH]]);
+    h+=pinGuide();
   }
   return h;
 }
@@ -1119,6 +1141,7 @@ document.addEventListener("click",function(e){
     fetch("api/txunlock",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body}).then(function(r){ return r.json(); }).then(function(j){ toast(j.ok?(j.unlocked?T(["Rango de emisión desbloqueado.","Transmit range unlocked."]):T(["Emisión solo en las bandas de aficionado.","Transmit only in the amateur bands."])):T(["Código no válido: ","Code not valid: "])+(j.msg||"")); }).catch(function(){ toast(T(["El equipo no contesta.","The device does not answer."])); }); return; }
   if(bt.getAttribute("data-fmmem")) return;
   var sg=bt.getAttribute("data-satg"); if(sg){ CFG.sat.groups=SATG.map(function(g){return g[0];}).filter(function(c){ var e=document.querySelector('[data-satg="'+c+'"]'); return e&&e.checked; }).join(""); return; }
+  if(act==="pinsuggest"){ Object.keys(SUPREME_SUGGEST).forEach(function(k){ if(hasKey(k)) set(k,SUPREME_SUGGEST[k]); }); render(); toast(T(["Pines sugeridos puestos. Guarda para aplicarlos.","Suggested pins set. Save to apply them."])); return; }
   if(act==="iaru"||act==="wxnow"||act==="wxview"||act==="satdl"){ if(DEMO){ toast(T(["Vista previa: sin equipo conectado.","Preview: no device connected."])); return; }
     if(act==="iaru") fetch("action?type=iaru-detect",{method:"POST"}).then(function(r){ return r.json(); }).then(iaruSet).catch(function(){ toast(T(["El equipo no contesta.","The device does not answer."])); });
     else if(act==="wxview") wxView(); else if(act==="wxnow") wxUpdate(true);
@@ -1205,18 +1228,18 @@ function wxUpdate(manual){ var w=CFG.netWx||{}, owm=String(w.owmKey||"").trim(),
      .catch(function(e){ wxSay((e instanceof TypeError?T(["Sin internet desde este navegador: ","No internet from this browser: "]):"")+e.message); }); }); }
 function wxSchedule(){ if(WXTIMER){ clearInterval(WXTIMER); WXTIMER=null; } if(DEMO||!CFG.netWx||!CFG.netWx.on) return; wxUpdate(false); WXTIMER=setInterval(function(){ wxUpdate(false); },Math.max(10,Math.min(120,+CFG.netWx.minutes||15))*60000); }
 function satAsk(){ getJson("api/satdata?_t="+Date.now()).then(function(j){ if(j.max) SATMAX=j.max; SATINFO=(j.bytes?((j.loaded?j.count+T([" satélites, "," satellites, "]):"")+Math.round(j.bytes/1024)+" kB"+(j.stamp?T([", datos del ",", data of "])+j.stamp:"")):T(["Aún no hay archivo de satélites","No satellite file yet"]))+(j.max?" · "+T(["caben ","room for "])+Math.round(j.max/1024)+" kB":"")+(j.msg&&(j.state===2||j.state===3)?" · "+j.msg:""); var e=document.getElementById("satInfo"); if(e) e.textContent=SATINFO; if(j.pending||j.state===1) setTimeout(satAsk,1500); }).catch(function(){}); }
-function applyStatus(s){ if(!s) return; STATUS=s; if(s.ver) VERSION=s.ver; }
+function applyStatus(s){ if(!s) return; STATUS=s; if(s.ver) VERSION=s.ver; if(/supreme/i.test(s.board||"")){ SUPREME=true; PINS=supremePins(); } }
 applyTheme(); themeMenu();
 getJson("configuration.json").then(function(j){
   if(!(j&&j.beacons&&j.beacons.length&&j.lora&&j.lora.length)) throw 0;
   CFG=j; if(!CFG.other) CFG.other={};
   CFG.beacons.forEach(function(b){ b.symbolAuto=!b.aisProfile&&symOf(b)===autoSymOf(b); });
   CAPS=[];
-  getJson("api/pins?_t="+Date.now()).then(function(d){ if(d&&d.lo!=null){ PINS=d; render(); } }).catch(function(){});
+  getJson("api/pins?_t="+Date.now()).then(function(d){ if(d&&d.lo!=null&&!SUPREME){ PINS=d; render(); } }).catch(function(){});
   getJson("api/iaru").then(iaruSet).catch(function(){}); if(CFG.sat) satAsk(); if(CFG.netWx) wxSchedule();
   return getJson("api/status").then(applyStatus).catch(function(){}).then(function(){ return getJson("gpsinfo").then(function(g){ GPSINFO=g; }).catch(function(){ GPSINFO=null; }); }); })
- .catch(function(){ DEMO=true; PINS={lo:0,hi:48,skip:[22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37],adc1:[1,10],pins:{0:["u","BOOT"],1:["u","LoRa DIO1"],3:["s","Strapping (JTAG)"],4:["u","LoRa BUSY"],5:["u","LoRa RESET"],6:["u","GPS PPS"],8:["u","GPS TX"],9:["u","GPS RX"],10:["u","LoRa CS"],11:["u","SPI MOSI"],12:["u","SPI SCK"],13:["u","SPI MISO"],17:["u","I2C SDA"],18:["u","I2C SCL"],19:["u","USB D-"],20:["u","USB D+"],45:["s","Strapping"],46:["s","Strapping"]}}; GPSINFO={configurable:true,module:1,antenna:0,lat:36.53,lon:-6.29};
-   STATUS={call:"EA7JRS-9",ver:VERSION,board:"ttgo_t_beam_s3_SUPREME_v3",sf:12,bw:125000,cr:5,pwr:20,path:"WIDE1-1",kiss:{tcp:false,port:8001,clients:0,ble:true},heap:148200};
+ .catch(function(){ DEMO=true; GPSINFO={configurable:true,module:1,antenna:0,lat:36.53,lon:-6.29};
+   applyStatus({call:"EA7JRS-9",ver:VERSION,board:"ttgo_t_beam_s3_SUPREME_v3",sf:12,bw:125000,cr:5,pwr:20,path:"WIDE1-1",kiss:{tcp:false,port:8001,clients:0,ble:true},heap:148200});
    CFG.beacons[0].callsign="EA7JRS-9"; CFG.beacons[1].callsign="EA7JRS-7"; CFG.beacons[1].comment="Portable"; CFG.beacons[2].callsign="EA7JRS-13";
    CFG.beacons[3].callsign="EA7JRS-8"; CFG.beacons[3].aisName="MI VELERO"; CFG.beacons[3].aisMmsi=224123456; CFG.beacons[3].aisLength=12; CFG.beacons[3].aisBeam=4; CFG.beacons[3].aisDraft=2;
    CFG.beacons.forEach(function(b){ b.symbolAuto=!b.aisProfile; }); })
