@@ -740,7 +740,7 @@ namespace {
         #endif
     }
 
-    void fillMsgs(JW& j, int from, int cnt) {                   // el mismo contenido por BLE (orden msgs) y por la WebUI (/api/msgs)
+    void fillMsgs(JW& j, int from, int cnt) {                   // contenido de la orden msgs
         #ifdef HAS_APRS_PAGES
             j.num("tot", PAGES_Utils::msgCount());
             j.num("unread", PAGES_Utils::msgUnread());
@@ -2504,9 +2504,6 @@ extern bool flashlight;     // linterna manual
 namespace BLE_Control {
 
     String statusJson() { return statusJsonBuild(); }
-
-    // Registro de mensajes para la WebUI (solo lectura; mismos campos que la orden msgs)
-    String msgsJson(int from, int cnt)  { JW j("msgs");  fillMsgs(j, max(0, from), constrain(cnt, 1, 20));  j.s += '}'; return j.s; }
 
 
     void sendLeds(bool force);
