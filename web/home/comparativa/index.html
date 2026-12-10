@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try { const t = localStorage.getItem("alp_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<title>Por qué APRS LoRa+ — comparación de firmware APRS LoRa</title>
+<meta name="description" content="Qué diferencia a APRS LoRa+ del firmware LoRa-APRS habitual: configuración por WebUI y app sin recompilar, multimodo (FSK 9600, CW, WSPR, FT8/FT4, FST4W, M17, FM, SSDV, LR-FHSS, DAPNET, satélites), FX.25/IL2P, iGate y digipeater a la vez, perfil rápido SF9 y digipeater solar nRF52840. GPL-3, EA7JRS.">
+<link rel="canonical" href="https://aprsloraplus.com/comparativa/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="APRS LoRa+">
+<meta property="og:title" content="Por qué APRS LoRa+ — comparación de firmware APRS LoRa">
+<meta property="og:description" content="Configuración sin recompilar, multimodo, FX.25/IL2P, iGate y digipeater a la vez, perfil rápido SF9 y digipeater solar nRF52840.">
+<meta property="og:url" content="https://aprsloraplus.com/comparativa/">
+<meta property="og:image" content="https://aprsloraplus.com/img/aprs-lora-plus-banner.jpg">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Copyright (C) 2026 Manuel - EA7JRS. SPDX-License-Identifier: GPL-3.0-or-later. -->
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=optional"></noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "APRS LoRa+", "item": "https://aprsloraplus.com/"},
+    {"@type": "ListItem", "position": 2, "name": "Comparación", "item": "https://aprsloraplus.com/comparativa/"}
+  ]
+}
+</script>
+<style>
+    :root {
+        --bg: #131A22; --bg2: #18212B; --card: #1C2631; --line: #2B3A4A; --text: #E8EEF3; --sub: #B6C2CE; --muted: #8C9AA8;
+        --green: #3CE68A; --cyan: #28B5E1; --amber: #FFB347; --green-ink: #3CE68A; --cyan-ink: #28B5E1; --amber-ink: #FFB347; --hdr: rgba(19,26,34,.92); --glow: #1D2A36; --ok: #1E3A2A;
+        color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) {
+            --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #59697A;
+            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #9C5607; --hdr: rgba(244,247,250,.92); --glow: #E3ECF3; --ok: #E4F3EA; color-scheme: light;
+        }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .wrap { width: 100%; max-width: 1000px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+    a { color: var(--cyan-ink); }
+    h1, h2, h3 { font-family: "Barlow Condensed", Barlow, sans-serif; line-height: 1.12; text-wrap: balance; }
+    h1 { font-size: clamp(1.9rem, 6vw, 3rem); margin: 0 0 .3em; }
+    h2 { font-size: clamp(1.4rem, 4.5vw, 2rem); margin: 1.4em 0 .5em; }
+    header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--hdr); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--hdr); z-index: 11; }
+    header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 1.15rem "Barlow Condensed", sans-serif; color: var(--text); text-decoration: none; letter-spacing: .3px; }
+    .brand img { width: 30px; height: 30px; border-radius: 6px; }
+    .brand b { color: var(--green-ink); }
+    .ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font: 600 1.02rem Barlow, sans-serif; border: 1px solid var(--line); color: var(--text); background: var(--card); text-decoration: none; }
+    .btn.primary { background: var(--green); border-color: var(--green); color: #0F1A14; }
+    .btn.sm { padding: 7px 13px; font-size: .9rem; border-radius: 999px; }
+    .lang { white-space: nowrap; border: 1px solid var(--line); background: transparent; color: var(--sub); font: 600 .85rem Barlow, sans-serif; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+    .lang:hover { color: var(--text); border-color: var(--cyan); }
+    .hero { padding: 34px 0 10px; background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, var(--bg) 70%); }
+    .lead { color: var(--sub); font-size: 1.1rem; max-width: 64ch; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 4px; }
+    section { padding: 8px 0 18px; }
+    .tablewrap { overflow-x: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; }
+    table.cmp { border-collapse: collapse; width: 100%; min-width: 620px; font-size: .97rem; }
+    table.cmp th, table.cmp td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    table.cmp thead th { background: var(--bg2); color: var(--text); font: 700 1rem "Barlow Condensed", sans-serif; letter-spacing: .3px; position: sticky; top: 0; }
+    table.cmp th.feat { color: var(--muted); font-weight: 600; width: 26%; }
+    table.cmp td.base { color: var(--sub); width: 32%; }
+    table.cmp td.plus { color: var(--text); background: color-mix(in srgb, var(--ok) 55%, transparent); }
+    table.cmp tr:last-child td, table.cmp tr:last-child th { border-bottom: none; }
+    table.cmp .yes { color: var(--green-ink); font-weight: 700; }
+    .note { color: var(--muted); font-size: .92rem; margin-top: 14px; max-width: 72ch; }
+    .en { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--sub); }
+    footer { border-top: 1px solid var(--line); margin-top: 24px; padding: 24px 0 40px; color: var(--muted); font-size: .92rem; }
+    footer a { color: var(--sub); }
+    footer .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+    <div class="wrap">
+        <a class="brand" href="/"><img src="/img/icon.png" alt="" width="30" height="30">APRS&nbsp;LoRa<b>+</b></a>
+        <div class="ctl">
+            <a class="btn sm" href="/" data-i="navHome">Inicio</a>
+            <a class="btn sm" href="/install/" data-i="navInstall">Instalador</a>
+            <button class="lang" id="themeBtn" type="button"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="theme">Auto</span></button>
+            <button class="lang" id="lang" type="button">English</button>
+        </div>
+    </div>
+</header>
+
+<main>
+<section class="hero">
+    <div class="wrap">
+        <h1 data-i="h1">¿Por qué APRS LoRa+?</h1>
+        <p class="lead" data-h="lead">APRS LoRa+ parte del firmware LoRa-APRS de siempre y le añade lo que la mayoría no tiene: configuración sin recompilar, muchos más modos en la misma placa, iGate y digipeater a la vez y un ecosistema de equipos que trabajan juntos. Aquí está la diferencia, función por función.</p>
+        <div class="cta">
+            <a class="btn primary" href="/install/" data-i="ctaInstall">Instalar por USB</a>
+            <a class="btn" href="/firmware/tracker/" data-i="ctaTk">Firmware tracker</a>
+            <a class="btn" href="/firmware/igate/" data-i="ctaIg">iGate/Digipeater</a>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="wrap">
+        <div class="tablewrap" data-h="cmp">
+        <table class="cmp">
+            <thead><tr><th class="feat">Función</th><th>LoRa-APRS habitual</th><th>APRS LoRa+</th></tr></thead>
+            <tbody>
+                <tr><th class="feat">Configuración</th><td class="base">Recompilar y recargar desde el PC</td><td class="plus">WebUI, app Android y BLE, <span class="yes">sin recompilar</span></td></tr>
+                <tr><th class="feat">Modos en la misma placa</th><td class="base">APRS LoRa</td><td class="plus">APRS LoRa + FSK 9600, CW, WSPR, FT8/FT4, FST4W, M17, FM de voz, SSDV, LR-FHSS, DAPNET y satélites</td></tr>
+                <tr><th class="feat">Protocolos de nivel 2</th><td class="base">AX.25</td><td class="plus">AX.25 + <span class="yes">FX.25 e IL2P</span> (corrección de errores)</td></tr>
+                <tr><th class="feat">Velocidad y alcance</th><td class="base">SF12 (≈300 bps)</td><td class="plus">SF12 clásico y <span class="yes">perfil rápido SF9</span>; operación 100 % RF</td></tr>
+                <tr><th class="feat">iGate y digipeater</th><td class="base">Uno u otro</td><td class="plus"><span class="yes">Los dos a la vez</span></td></tr>
+                <tr><th class="feat">Mando y pantallas</th><td class="base">—</td><td class="plus">App Android, pantallas táctiles y rotor; actualización OTA</td></tr>
+                <tr><th class="feat">Bajo consumo (nRF52840)</th><td class="base">—</td><td class="plus"><span class="yes">Digipeater solar autónomo</span> (FakeTec)</td></tr>
+                <tr><th class="feat">Herramientas del iGate</th><td class="base">iGate básico</td><td class="plus">PSK Reporter, avisos de emergencia, sat-gate, comprobador de configuración</td></tr>
+                <tr><th class="feat">Instalación</th><td class="base">Compilar y flashear</td><td class="plus"><span class="yes">Instalador web por USB</span>, sin programar</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p class="note" data-h="note">Comparación con el conjunto de funciones habitual de los firmwares LoRa-APRS, a partir de información pública (repositorios y wikis de la comunidad, como el de <a href="https://www.ea2rcf.org/wiki/doku.php/apartados/firmware">EA2RCF</a>). APRS LoRa+ es una ampliación con licencia GPL-3 sobre esa base; cada firmware evoluciona, así que lo mejor es contrastar con la versión actual de cada uno.</p>
+
+        <div class="en">
+            <h2 data-i="enT">In English</h2>
+            <p data-h="enP"><b>Why APRS LoRa+?</b> It starts from the usual LoRa-APRS firmware and adds what most lack: configuration without recompiling (WebUI, Android app and BLE), many more modes on the same board (FSK 9600, CW, WSPR, FT8/FT4, FST4W, M17, voice FM, SSDV, LR-FHSS, DAPNET and satellites), AX.25 + FX.25 + IL2P error correction, a fast SF9 profile besides classic SF12, iGate and digipeater running at the same time, Android app / touch displays / rotator control with OTA, and even a standalone solar digipeater on nRF52840 (FakeTec). Free software (GPL-3) by Manuel, EA7JRS. Comparison against the usual LoRa-APRS feature set, from public information; each firmware evolves, so check the current version of each.</p>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer>
+    <div class="wrap">
+        <p data-h="fCopy">APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.</p>
+        <div class="links">
+            <a href="/" data-i="fHome">Inicio</a>
+            <a href="/firmware/tracker/" data-i="fTracker">Firmware tracker</a>
+            <a href="/firmware/igate/" data-i="fIgate">Firmware iGate</a>
+            <a href="/nautica/" data-i="fNautica">Náutica</a>
+            <a href="https://www.qrz.com/db/EA7JRS">EA7JRS</a>
+        </div>
+    </div>
+</footer>
+<script>
+const T = {
+  es: {
+    navHome: "Inicio", navInstall: "Instalador", thAuto: "Auto", thLight: "Claro", thDark: "Oscuro", thTip: "Tema: automático (el del sistema), claro u oscuro",
+    h1: "¿Por qué APRS LoRa+?",
+    lead: "APRS LoRa+ parte del firmware LoRa-APRS de siempre y le añade lo que la mayoría no tiene: configuración sin recompilar, muchos más modos en la misma placa, iGate y digipeater a la vez y un ecosistema de equipos que trabajan juntos. Aquí está la diferencia, función por función.",
+    ctaInstall: "Instalar por USB", ctaTk: "Firmware tracker", ctaIg: "iGate/Digipeater",
+    cmp: '<table class="cmp"><thead><tr><th class="feat">Función</th><th>LoRa-APRS habitual</th><th>APRS LoRa+</th></tr></thead><tbody><tr><th class="feat">Configuración</th><td class="base">Recompilar y recargar desde el PC</td><td class="plus">WebUI, app Android y BLE, <span class="yes">sin recompilar</span></td></tr><tr><th class="feat">Modos en la misma placa</th><td class="base">APRS LoRa</td><td class="plus">APRS LoRa + FSK 9600, CW, WSPR, FT8/FT4, FST4W, M17, FM de voz, SSDV, LR-FHSS, DAPNET y satélites</td></tr><tr><th class="feat">Protocolos de nivel 2</th><td class="base">AX.25</td><td class="plus">AX.25 + <span class="yes">FX.25 e IL2P</span> (corrección de errores)</td></tr><tr><th class="feat">Velocidad y alcance</th><td class="base">SF12 (≈300 bps)</td><td class="plus">SF12 clásico y <span class="yes">perfil rápido SF9</span>; operación 100 % RF</td></tr><tr><th class="feat">iGate y digipeater</th><td class="base">Uno u otro</td><td class="plus"><span class="yes">Los dos a la vez</span></td></tr><tr><th class="feat">Mando y pantallas</th><td class="base">—</td><td class="plus">App Android, pantallas táctiles y rotor; actualización OTA</td></tr><tr><th class="feat">Bajo consumo (nRF52840)</th><td class="base">—</td><td class="plus"><span class="yes">Digipeater solar autónomo</span> (FakeTec)</td></tr><tr><th class="feat">Herramientas del iGate</th><td class="base">iGate básico</td><td class="plus">PSK Reporter, avisos de emergencia, sat-gate, comprobador de configuración</td></tr><tr><th class="feat">Instalación</th><td class="base">Compilar y flashear</td><td class="plus"><span class="yes">Instalador web por USB</span>, sin programar</td></tr></tbody></table>',
+    note: 'Comparación con el conjunto de funciones habitual de los firmwares LoRa-APRS, a partir de información pública (repositorios y wikis de la comunidad, como el de <a href="https://www.ea2rcf.org/wiki/doku.php/apartados/firmware">EA2RCF</a>). APRS LoRa+ es una ampliación con licencia GPL-3 sobre esa base; cada firmware evoluciona, así que lo mejor es contrastar con la versión actual de cada uno.',
+    enT: "", enP: "",
+    fCopy: 'APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.',
+    fHome: "Inicio", fTracker: "Firmware tracker", fIgate: "Firmware iGate", fNautica: "Náutica"
+  },
+  en: {
+    navHome: "Home", navInstall: "Installer", thAuto: "Auto", thLight: "Light", thDark: "Dark", thTip: "Theme: automatic (the system's), light or dark",
+    h1: "Why APRS LoRa+?",
+    lead: "APRS LoRa+ starts from the usual LoRa-APRS firmware and adds what most lack: configuration without recompiling, many more modes on the same board, iGate and digipeater at the same time, and an ecosystem of devices that work together. Here is the difference, feature by feature.",
+    ctaInstall: "Install over USB", ctaTk: "Tracker firmware", ctaIg: "iGate/Digipeater",
+    cmp: '<table class="cmp"><thead><tr><th class="feat">Feature</th><th>Typical LoRa-APRS</th><th>APRS LoRa+</th></tr></thead><tbody><tr><th class="feat">Configuration</th><td class="base">Recompile and reflash from a PC</td><td class="plus">WebUI, Android app and BLE, <span class="yes">no recompiling</span></td></tr><tr><th class="feat">Modes on the same board</th><td class="base">APRS LoRa</td><td class="plus">APRS LoRa + FSK 9600, CW, WSPR, FT8/FT4, FST4W, M17, voice FM, SSDV, LR-FHSS, DAPNET and satellites</td></tr><tr><th class="feat">Layer-2 protocols</th><td class="base">AX.25</td><td class="plus">AX.25 + <span class="yes">FX.25 and IL2P</span> (error correction)</td></tr><tr><th class="feat">Speed and range</th><td class="base">SF12 (≈300 bps)</td><td class="plus">Classic SF12 and a <span class="yes">fast SF9 profile</span>; 100% RF operation</td></tr><tr><th class="feat">iGate and digipeater</th><td class="base">One or the other</td><td class="plus"><span class="yes">Both at once</span></td></tr><tr><th class="feat">Control and screens</th><td class="base">—</td><td class="plus">Android app, touch displays and rotator; OTA updates</td></tr><tr><th class="feat">Low power (nRF52840)</th><td class="base">—</td><td class="plus"><span class="yes">Standalone solar digipeater</span> (FakeTec)</td></tr><tr><th class="feat">iGate tools</th><td class="base">Basic iGate</td><td class="plus">PSK Reporter, emergency alerts, sat-gate, configuration checker</td></tr><tr><th class="feat">Installation</th><td class="base">Compile and flash</td><td class="plus"><span class="yes">Web installer over USB</span>, no coding</td></tr></tbody></table>',
+    note: 'Comparison against the usual LoRa-APRS feature set, from public information (community repositories and wikis, such as <a href="https://www.ea2rcf.org/wiki/doku.php/apartados/firmware">EA2RCF</a>\'s). APRS LoRa+ is a GPL-3 extension of that base; each firmware evolves, so check the current version of each.',
+    enT: "", enP: "",
+    fCopy: 'APRS LoRa+ · © 2026 Manuel - EA7JRS · Free software <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.',
+    fHome: "Home", fTracker: "Tracker firmware", fIgate: "iGate firmware", fNautica: "Marine"
+  }
+};
+let lang = "es";
+try { lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("alp_lang") || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en"); } catch (e) {}
+function themeLabel() {
+  const t = T[lang], th = document.documentElement.dataset.theme || "auto";
+  const tb = document.getElementById("theme"); if (tb) tb.textContent = th === "light" ? t.thLight : th === "dark" ? t.thDark : t.thAuto;
+  const bt = document.getElementById("themeBtn"); if (bt) bt.title = t.thTip;
+}
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach(el => { if (t[el.dataset.i] != null) el.textContent = t[el.dataset.i]; });
+  document.querySelectorAll("[data-h]").forEach(el => { if (t[el.dataset.h] != null) el.innerHTML = t[el.dataset.h]; });
+  // the English aside only shows when the page is in Spanish (it is the EN summary); hide it in EN
+  const en = document.querySelector(".en"); if (en) en.hidden = (lang === "en");
+  const lb = document.getElementById("lang"); if (lb) lb.textContent = lang === "es" ? "English" : "Español";
+  themeLabel();
+}
+render();
+document.getElementById("lang").addEventListener("click", () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("alp_lang", lang); } catch (e) {} render(); });
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || "auto";
+  const next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
+  if (next === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
+  try { if (next === "auto") localStorage.removeItem("alp_theme"); else localStorage.setItem("alp_theme", next); } catch (e) {}
+  themeLabel();
+});
+</script>
+</body>
+</html>
