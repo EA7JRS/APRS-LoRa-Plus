@@ -151,7 +151,45 @@ namespace WEB_Utils {
 
     static volatile bool savePending = false;
 
+    // Guardado de la configuracion entera en JSON (WebUI v2, EA7JRS): POST /api/config con el mismo documento que da
+    // GET /configuration.json. Se junta el cuerpo, se comprueba que es un JSON con perfiles de baliza y de radio, y el bucle
+    // principal lo guarda con saveConfigText() (guardado seguro) y reinicia. Al arrancar, readFile() valida y acota cada valor.
+    static String        rawConfig;
+    static volatile bool rawPending = false;
+    static bool          rawBroken  = false;
+
+    void handleRawConfigBody(AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+        if (index == 0) { rawConfig = ""; rawBroken = (total < 2 || total > 60000 || rawPending); if (!rawBroken) rawConfig.reserve(total); }
+        if (rawBroken) return;
+        if (!rawConfig.concat((const char*)data, len)) rawBroken = true;
+    }
+
+    void handleRawConfigDone(AsyncWebServerRequest *request) {
+        bool ok = !rawBroken && rawConfig.length() > 1;
+        if (ok) {
+            JsonDocument filter;
+            filter["beacons"][0]["callsign"] = true;
+            filter["lora"][0]["frequency"]   = true;
+            JsonDocument probe;
+            ok = !deserializeJson(probe, rawConfig, DeserializationOption::Filter(filter)) &&
+                 probe["beacons"].is<JsonArray>() && probe["beacons"].size() > 0 &&
+                 probe["lora"].is<JsonArray>()    && probe["lora"].size() > 0;
+        }
+        if (!ok) { rawConfig = ""; request->send(400, "text/plain", "bad config"); return; }
+        request->send(200, "text/plain", "ok");
+        rawPending = true;
+    }
+
     void loop() {
+        if (rawPending) {
+            delay(300);                                     // que salga la respuesta al navegador
+            const bool ok = Config.saveConfigText(rawConfig);
+            consoleLog("WebUI: JSON configuration %s (%u bytes)", ok ? "saved" : "NOT SAVED", (unsigned)rawConfig.length());
+            rawConfig  = "";
+            rawPending = false;
+            if (ok) { displayToggle(false); delay(300); ESP.restart(); }
+            return;
+        }
         if (!savePending) return;
         delay(300);                                         // que salga la respuesta al navegador
         savePending = false;
@@ -948,6 +986,7 @@ namespace WEB_Utils {
         //server.on("/received-packets.json", HTTP_GET, handleReceivedPackets);
         server.on("/configuration.json", HTTP_GET, handleReadConfiguration);
         server.on("/configuration.json", HTTP_POST, handleWriteConfiguration);
+        server.on("/api/config", HTTP_POST, handleRawConfigDone, nullptr, handleRawConfigBody);      // configuracion entera en JSON (WebUI v2)
         server.on("/action", HTTP_POST, handleAction);
         server.on("/style.css", HTTP_GET, handleStyle);
         server.on("/script.js", HTTP_GET, handleScript);
