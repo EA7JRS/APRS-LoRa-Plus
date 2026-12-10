@@ -147,6 +147,7 @@ Las capturas se rehacen con `tools/pages_sim/build.sh`, que dibuja las páginas 
 | [`docs/BLE_CONTROL.md`](docs/BLE_CONTROL.md), [`docs/APP_COVERAGE.md`](docs/APP_COVERAGE.md) | Protocolo de control por BLE y qué controla la app Android |
 | [`docs/HARDWARE_SUPREME_EXTRAS.md`](docs/HARDWARE_SUPREME_EXTRAS.md), [`docs/HELTEC_WIRELESS_TRACKER.md`](docs/HELTEC_WIRELESS_TRACKER.md), [`docs/WEB_INSTALLER.md`](docs/WEB_INSTALLER.md) | Accesorios de la Supreme y de la Heltec Wireless Tracker; instalador web |
 | [`docs/APRS_PANTALLAS_TRACKER.md`](docs/APRS_PANTALLAS_TRACKER.md) | Notas técnicas de las pantallas y estado de pruebas |
+| [`docs/MEJORAS.md`](docs/MEJORAS.md) / [`docs/IMPROVEMENTS_EN.md`](docs/IMPROVEMENTS_EN.md) | Mejoras de APRS LoRa+ sobre el firmware base, por temas (ES / EN) |
 | [`docs/BASE_README_CA2RXU.md`](docs/BASE_README_CA2RXU.md) | README original de la base (por atribución) |
 
 ## Placas
