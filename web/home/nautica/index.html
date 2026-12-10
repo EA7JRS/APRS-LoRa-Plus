@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try { const t = localStorage.getItem("alp_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <title>Náutica APRS LoRa+ — plotter, viento, AIS y pasarelas NMEA 2000</title>
 <meta name="description" content="El ecosistema marino de APRS LoRa+: plotter náutico para Waveshare de 7″ (carta, radar AIS, rutas, fondeo, piloto, avisos y navegación astronómica), instrumento de viento de 4″, transponder AIS por APRS, pasarelas NMEA 2000 y OBD-II, y receptores NAVTEX y radiofacsímil (Wefax). Software libre GPL-3 de EA7JRS.">
 <link rel="canonical" href="https://aprsloraplus.com/nautica/">
@@ -115,61 +116,70 @@
     .thumbs button.on { border-color: var(--green); opacity: 1; }
     .thumbs button:hover { opacity: 1; }
     @media (max-width: 760px) { .frame { padding: 8px 8px 28px; border-radius: 16px; } .scnav { width: 36px; height: 36px; font-size: 1.4rem; } .scnav.prev { left: 4px; } .scnav.next { right: 4px; } .bezel { font-size: .65rem; bottom: 7px; } .thumbs button { width: 104px; } }
+    .ctl { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .btn.sm { padding: 7px 13px; font-size: .9rem; border-radius: 999px; }
+    .lang { white-space: nowrap; border: 1px solid var(--line); background: transparent; color: var(--sub); font: 600 .85rem Barlow, sans-serif; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+    .lang:hover { color: var(--text); border-color: var(--cyan); }
 </style>
 </head>
 <body>
 <header class="top">
     <div class="wrap">
         <a class="brand" href="/"><img src="/img/icon.png" alt="" width="30" height="30">APRS&nbsp;LoRa<b>+</b></a>
-        <a class="btn" href="/install/">Instalador · Installer</a>
+        <div class="ctl">
+            <a class="btn sm" href="/" data-i="navHome">Inicio</a>
+            <a class="btn sm" href="/install/" data-i="navInstall">Instalador</a>
+            <button class="lang" id="themeBtn" type="button"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="theme">Auto</span></button>
+            <button class="lang" id="lang" type="button">English</button>
+        </div>
     </div>
 </header>
 
 <main>
 <section class="hero">
     <div class="wrap">
-        <h1>Náutica APRS LoRa+</h1>
-        <p class="lead">El ecosistema marino de APRS LoRa+: un <b>plotter náutico</b> para la Waveshare de 7″, un <b>instrumento de viento</b> de 4″, un <b>transponder AIS</b> por APRS y <b>pasarelas NMEA 2000</b> para llevar las estaciones APRS y los datos del motor a tu plotter del barco. Software libre (GPL-3) de Manuel, EA7JRS.</p>
+        <h1 data-i="h1">Náutica APRS LoRa+</h1>
+        <p class="lead" data-h="heroLead">El ecosistema marino de APRS LoRa+: un <b>plotter náutico</b> para la Waveshare de 7″, un <b>instrumento de viento</b> de 4″, un <b>transponder AIS</b> por APRS y <b>pasarelas NMEA 2000</b> para llevar las estaciones APRS y los datos del motor a tu plotter del barco. Software libre (GPL-3) de Manuel, EA7JRS.</p>
         <div class="cta">
-            <a class="btn primary" href="/install/">Instalar por USB</a>
-            <a class="btn cyan" href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Código del plotter</a>
+            <a class="btn primary" href="/install/" data-i="ctaInstall">Instalar por USB</a>
+            <a class="btn cyan" href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter" data-i="ctaCode">Código del plotter</a>
         </div>
-        <span class="ver">Versión actual: 5.5.9</span>
+        <span class="ver" data-i="ver">Versión actual: 5.5.9</span>
     </div>
 </section>
 
 <section>
     <div class="wrap">
-        <h2>Equipos</h2>
+        <h2 data-i="eqT">Equipos</h2>
         <div class="grid">
-            <div class="card"><h3>Plotter náutico (7″)</h3><p>Waveshare ESP32-S3 de 7″: carta, radar AIS, rutas, fondeo, viento, datos al piloto y avisos. Lee NMEA 2000, NMEA 0183, Signal K y el tracker APRS LoRa+ por BLE.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Repositorio →</a></div>
-            <div class="card"><h3>Instrumento de viento (4″)</h3><p>Waveshare ESP32-S3 de 4″ que lee el NASA Target 2 Wind (MWV): rosa, números e historial, y lo pasa al plotter por BLE, NMEA 2000 o WiFi.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Repositorio →</a></div>
-            <div class="card"><h3>Transponder MAPRS</h3><p>Variante del tracker en la LilyGO T3 (433 MHz): hace de transponder AIS por APRS LoRa y mantiene los datos del barco sincronizados con el plotter.</p></div>
-            <div class="card"><h3>Pasarela NMEA 2000</h3><p>XIAO ESP32-S3 con CAN: las estaciones APRS aparecen como blancos AIS en el plotter del barco (Garmin GPSMAP y otros).</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-NMEA2000">Repositorio →</a></div>
-            <div class="card"><h3>Pasarela OBD-II</h3><p>Datos del motor del coche como indicadores en el plotter APRS LoRa+ y en Garmin, por NMEA 2000.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-OBD2">Repositorio →</a></div>
+            <div class="card"><h3 data-i="e1T">Plotter náutico (7″)</h3><p data-i="e1P">Waveshare ESP32-S3 de 7″: carta, radar AIS, rutas, fondeo, viento, datos al piloto y avisos. Lee NMEA 2000, NMEA 0183, Signal K y el tracker APRS LoRa+ por BLE.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter" data-i="repo">Repositorio →</a></div>
+            <div class="card"><h3 data-i="e2T">Instrumento de viento (4″)</h3><p data-i="e2P">Waveshare ESP32-S3 de 4″ que lee el NASA Target 2 Wind (MWV): rosa, números e historial, y lo pasa al plotter por BLE, NMEA 2000 o WiFi.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter" data-i="repo">Repositorio →</a></div>
+            <div class="card"><h3 data-i="e3T">Transponder MAPRS</h3><p data-i="e3P">Variante del tracker en la LilyGO T3 (433 MHz): hace de transponder AIS por APRS LoRa y mantiene los datos del barco sincronizados con el plotter.</p></div>
+            <div class="card"><h3 data-i="e4T">Pasarela NMEA 2000</h3><p data-i="e4P">XIAO ESP32-S3 con CAN: las estaciones APRS aparecen como blancos AIS en el plotter del barco (Garmin GPSMAP y otros).</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-NMEA2000" data-i="repo">Repositorio →</a></div>
+            <div class="card"><h3 data-i="e5T">Pasarela OBD-II</h3><p data-i="e5P">Datos del motor del coche como indicadores en el plotter APRS LoRa+ y en Garmin, por NMEA 2000.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-OBD2" data-i="repo">Repositorio →</a></div>
         </div>
 
-        <h2>Recepción marina (SDR)</h2>
-        <p class="lead" style="max-width:68ch;margin-bottom:8px">Dos receptores aparte, en un NUC o una Raspberry Pi con una radio SDR, que se integran con el plotter y la app: envían lo recibido por NMEA 0183 (NRX) y NMEA 2000.</p>
+        <h2 data-i="rxT">Recepción marina (SDR)</h2>
+        <p class="lead" style="max-width:68ch;margin-bottom:8px" data-i="rxL">Dos receptores aparte, en un NUC o una Raspberry Pi con una radio SDR, que se integran con el plotter y la app: envían lo recibido por NMEA 0183 (NRX) y NMEA 2000.</p>
         <div class="grid">
-            <div class="card"><h3>NAVTEX</h3><p>Receptor NAVTEX (SITOR-B) de avisos de seguridad marítima en 490 / 518 kHz y onda corta. SDRplay, RTL-SDR, Nooelec o KiwiSDR; base de estaciones mundial, posición por GPS y WebUI en español e inglés. Manda los mensajes al plotter, a la app y a Signal K / OpenPlotter / OpenCPN. Cumple la OMI MSC.508(105) y la UIT-R M.540.</p><a href="https://github.com/EA7JRS/Navtex">Repositorio →</a></div>
-            <div class="card"><h3>Wefax</h3><p>Receptor de radiofacsímil meteorológico (weatherfax) en onda corta, con recepción por horario de estaciones (NOAA) y los mismos receptores SDR. Motor de propagación VOACAP propio. En la app: ver las cartas, el horario con la fiabilidad de cada estación y la predicción de un circuito de HF.</p><a href="https://github.com/EA7JRS/Wefax">Repositorio →</a></div>
+            <div class="card"><h3 data-i="n1T">NAVTEX</h3><p data-i="n1P">Receptor NAVTEX (SITOR-B) de avisos de seguridad marítima en 490 / 518 kHz y onda corta. SDRplay, RTL-SDR, Nooelec o KiwiSDR; base de estaciones mundial, posición por GPS y WebUI en español e inglés. Manda los mensajes al plotter, a la app y a Signal K / OpenPlotter / OpenCPN. Cumple la OMI MSC.508(105) y la UIT-R M.540.</p><a href="https://github.com/EA7JRS/Navtex" data-i="repo">Repositorio →</a></div>
+            <div class="card"><h3 data-i="n2T">Wefax</h3><p data-i="n2P">Receptor de radiofacsímil meteorológico (weatherfax) en onda corta, con recepción por horario de estaciones (NOAA) y los mismos receptores SDR. Motor de propagación VOACAP propio. En la app: ver las cartas, el horario con la fiabilidad de cada estación y la predicción de un circuito de HF.</p><a href="https://github.com/EA7JRS/Wefax" data-i="repo">Repositorio →</a></div>
         </div>
 
-        <h2>Qué hace el plotter</h2>
+        <h2 data-i="qhT">Qué hace el plotter</h2>
         <div class="grid">
-            <div class="card"><h3>Carta</h3><p>Cartas en teselas desde la microSD (OpenSeaMap, IGN, ortofoto PNOA, carta del IHM), con costa de reserva y medición.</p></div>
-            <div class="card"><h3>Radar AIS</h3><p>Blancos AIS con rumbo y vector, CPA / TCPA y <b>alarma de colisión</b>; ficha de cada buque y silenciado por barco.</p></div>
-            <div class="card"><h3>Rutas y waypoints</h3><p>Waypoints y rutas en GPX, navegación loxodrómica/ortodrómica, derrota, MOB y datos de ruta al piloto (NMEA 0183, Raymarine ST2000+).</p></div>
-            <div class="card"><h3>Fondeo</h3><p>Vigilancia de fondeo con alarma de garreo y radio recomendado según cadena y sonda.</p></div>
-            <div class="card"><h3>Viento y meteo</h3><p>Viento aparente y real con Beaufort, punto de rocío, sensación térmica y presión al nivel del mar; relevo por internet si falla un sensor.</p></div>
-            <div class="card"><h3>Avisos</h3><p>Avisos oficiales (AEMET, MeteoAlarm, NWS, terremotos, tsunamis), NAVTEX y DSC, en una ventana de alerta.</p></div>
-            <div class="card"><h3>Navegación astronómica</h3><p>Rectas de altura del Sol, la Luna, los planetas y 157 estrellas; corriente, situación por demoras y tablilla de desvíos.</p></div>
-            <div class="card"><h3>Conectividad</h3><p>NMEA 2000 (escucha), NMEA 0183 por serie, Signal K, WiFi (TCP / UDP) y BLE con el tracker APRS LoRa+.</p></div>
+            <div class="card"><h3 data-i="p1T">Carta</h3><p data-i="p1P">Cartas en teselas desde la microSD (OpenSeaMap, IGN, ortofoto PNOA, carta del IHM), con costa de reserva y medición.</p></div>
+            <div class="card"><h3 data-i="p2T">Radar AIS</h3><p data-h="p2P">Blancos AIS con rumbo y vector, CPA / TCPA y <b>alarma de colisión</b>; ficha de cada buque y silenciado por barco.</p></div>
+            <div class="card"><h3 data-i="p3T">Rutas y waypoints</h3><p data-i="p3P">Waypoints y rutas en GPX, navegación loxodrómica/ortodrómica, derrota, MOB y datos de ruta al piloto (NMEA 0183, Raymarine ST2000+).</p></div>
+            <div class="card"><h3 data-i="p4T">Fondeo</h3><p data-i="p4P">Vigilancia de fondeo con alarma de garreo y radio recomendado según cadena y sonda.</p></div>
+            <div class="card"><h3 data-i="p5T">Viento y meteo</h3><p data-i="p5P">Viento aparente y real con Beaufort, punto de rocío, sensación térmica y presión al nivel del mar; relevo por internet si falla un sensor.</p></div>
+            <div class="card"><h3 data-i="p6T">Avisos</h3><p data-i="p6P">Avisos oficiales (AEMET, MeteoAlarm, NWS, terremotos, tsunamis), NAVTEX y DSC, en una ventana de alerta.</p></div>
+            <div class="card"><h3 data-i="p7T">Navegación astronómica</h3><p data-i="p7P">Rectas de altura del Sol, la Luna, los planetas y 157 estrellas; corriente, situación por demoras y tablilla de desvíos.</p></div>
+            <div class="card"><h3 data-i="p8T">Conectividad</h3><p data-i="p8P">NMEA 2000 (escucha), NMEA 0183 por serie, Signal K, WiFi (TCP / UDP) y BLE con el tracker APRS LoRa+.</p></div>
         </div>
 
-        <h2>Pantallas</h2>
-        <p class="lead" style="max-width:68ch;margin-bottom:8px">El plotter de 7″ en marcha y el instrumento de viento de 4″.</p>
+        <h2 data-i="scT">Pantallas</h2>
+        <p class="lead" style="max-width:68ch;margin-bottom:8px" data-i="scL">El plotter de 7″ en marcha y el instrumento de viento de 4″.</p>
         <div class="showcase" data-sc="nautica">
             <div class="frame">
                 <img class="sc-main" src="/img/nav/carta.png" width="1024" height="600" alt="Carta del plotter náutico APRS LoRa+">
@@ -180,7 +190,7 @@
             <p class="sc-cap"><b class="sc-title">Carta</b> <span class="sc-text">con OpenSeaMap, derrota y panel del punto tocado</span> <span class="sc-n">1 / 6</span></p>
             <div class="thumbs"></div>
         </div>
-        <h3 style="margin-top:26px">Instrumento de viento (4″)</h3>
+        <h3 style="margin-top:26px" data-i="windH3">Instrumento de viento (4″)</h3>
         <div class="showcase" data-sc="wind" style="--ar:1 / 1">
             <div class="frame">
                 <img class="sc-main" src="/img/nav/w_rosa.png" width="480" height="480" alt="Rosa de viento del instrumento de viento APRS LoRa+">
@@ -192,74 +202,160 @@
             <div class="thumbs"></div>
         </div>
 
-        <h2>Placas</h2>
+        <h2 data-i="plT">Placas</h2>
         <div class="boards">
             <span>Waveshare ESP32-S3-Touch-LCD-7B (plotter)</span><span>Waveshare ESP32-S3-Touch-LCD-4 (viento)</span>
             <span>LilyGO T3 (MAPRS)</span><span>XIAO ESP32-S3 + CAN (NMEA 2000 / OBD-II)</span>
         </div>
 
-        <h2>Cómo instalar</h2>
-        <p class="lead" style="max-width:68ch">Conecta la placa por USB y abre el <a href="/install/">instalador web</a> en Chrome o Edge de escritorio (con Web Serial): en el grupo <b>Náutica</b> elige el plotter, el instrumento de viento o la pasarela y pulsa instalar. Las descargas y las notas de cada versión están en <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter/releases">GitHub</a>.</p>
-
-        <div class="en">
-            <h2>In English</h2>
-            <p><b>APRS LoRa+ marine ecosystem.</b> A <b>marine plotter</b> for the 7″ Waveshare (chart, AIS radar with collision alarm, GPX routes and waypoints, anchor watch, wind, autopilot route data over NMEA 0183, official alerts, NAVTEX / DSC and celestial navigation), a 4″ <b>wind instrument</b> that reads the NASA Target 2 Wind, an <b>AIS transponder</b> over APRS LoRa, and <b>NMEA 2000 gateways</b> that put APRS stations and car-engine data onto your boat's plotter (Garmin GPSMAP and others). The plotter reads NMEA 2000, NMEA 0183, Signal K and the APRS LoRa+ tracker over BLE. Two companion SDR receivers — <b>NAVTEX</b> (SITOR-B maritime safety messages on 490 / 518 kHz and shortwave) and <b>Wefax</b> (HF weather-fax, with its own VOACAP propagation engine) — run on a NUC or Raspberry Pi and feed their output to the plotter and the app over NMEA (NRX) and NMEA 2000. Free software (GPL-3) by Manuel, EA7JRS. <b>Current version: 5.5.9.</b> Install over <a href="/install/">USB from the browser</a> (Web Serial). Code and release notes on <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">GitHub</a>.</p>
-        </div>
+        <h2 data-i="ciT">Cómo instalar</h2>
+        <p class="lead" style="max-width:68ch" data-h="ciP">Conecta la placa por USB y abre el <a href="/install/">instalador web</a> en Chrome o Edge de escritorio (con Web Serial): en el grupo <b>Náutica</b> elige el plotter, el instrumento de viento o la pasarela y pulsa instalar. Las descargas y las notas de cada versión están en <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter/releases">GitHub</a>.</p>
     </div>
 </section>
 </main>
 
 <script>
-(function(){
-  const DATA = {
-    nautica: [
-      ["carta","Carta","con OpenSeaMap, derrota y panel del punto tocado"],
-      ["radar","Radar AIS","con CPA y TCPA de cada blanco"],
-      ["instrumentos","Instrumentos","velocidad, rumbo, sonda y viento"],
-      ["viento","Viento","aparente y real con historial"],
-      ["piloto","Piloto","rumbo a gobernar y datos de ruta"],
-      ["alerta","Alerta","ventana de riesgo de colisión"]
-    ],
-    wind: [
-      ["w_rosa","Rosa","de viento con datos en columna"],
-      ["w_viento","Viento","página del instrumento"],
-      ["w_historial","Historial","de 30 minutos"],
-      ["w_noche","Modo noche",""]
-    ]
-  };
-  function init(root){
-    const list = DATA[root.dataset.sc]; if(!list) return;
-    const main=root.querySelector(".sc-main"), title=root.querySelector(".sc-title"),
-          text=root.querySelector(".sc-text"), nEl=root.querySelector(".sc-n"),
-          thumbs=root.querySelector(".thumbs");
-    thumbs.innerHTML=list.map((s,k)=>`<button type="button" data-k="${k}" title="${s[1]}"><img src="/img/nav/${s[0]}.png" loading="lazy" alt="${s[1]}"></button>`).join("");
-    const btns=[...thumbs.querySelectorAll("button")]; let i=0;
-    function show(k,scroll){
-      i=(k+list.length)%list.length; const s=list[i];
-      main.src="/img/nav/"+s[0]+".png"; main.alt=s[1]+(s[2]?" — "+s[2]:"");
-      title.textContent=s[1]; text.textContent=s[2]; nEl.textContent=(i+1)+" / "+list.length;
-      btns.forEach((b,x)=>b.classList.toggle("on",x===i));
-      if(scroll&&btns[i]) btns[i].scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
-    }
-    thumbs.addEventListener("click",e=>{const b=e.target.closest("button"); if(b) show(+b.dataset.k,true);});
-    root.querySelector(".prev").addEventListener("click",()=>show(i-1,true));
-    root.querySelector(".next").addEventListener("click",()=>show(i+1,true));
-    let x0=null; const fr=root.querySelector(".frame");
-    fr.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
-    fr.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx<0?1:-1),true);x0=null;},{passive:true});
-    show(0,false);
+const T = {
+  es: {
+    navHome: "Inicio", navInstall: "Instalador", thAuto: "Auto", thLight: "Claro", thDark: "Oscuro", thTip: "Tema: automático (el del sistema), claro u oscuro",
+    repo: "Repositorio →",
+    h1: "Náutica APRS LoRa+",
+    heroLead: 'El ecosistema marino de APRS LoRa+: un <b>plotter náutico</b> para la Waveshare de 7″, un <b>instrumento de viento</b> de 4″, un <b>transponder AIS</b> por APRS y <b>pasarelas NMEA 2000</b> para llevar las estaciones APRS y los datos del motor a tu plotter del barco. Software libre (GPL-3) de Manuel, EA7JRS.',
+    ctaInstall: "Instalar por USB", ctaCode: "Código del plotter", ver: "Versión actual: 5.5.9",
+    eqT: "Equipos",
+    e1T: "Plotter náutico (7″)", e1P: "Waveshare ESP32-S3 de 7″: carta, radar AIS, rutas, fondeo, viento, datos al piloto y avisos. Lee NMEA 2000, NMEA 0183, Signal K y el tracker APRS LoRa+ por BLE.",
+    e2T: "Instrumento de viento (4″)", e2P: "Waveshare ESP32-S3 de 4″ que lee el NASA Target 2 Wind (MWV): rosa, números e historial, y lo pasa al plotter por BLE, NMEA 2000 o WiFi.",
+    e3T: "Transponder MAPRS", e3P: "Variante del tracker en la LilyGO T3 (433 MHz): hace de transponder AIS por APRS LoRa y mantiene los datos del barco sincronizados con el plotter.",
+    e4T: "Pasarela NMEA 2000", e4P: "XIAO ESP32-S3 con CAN: las estaciones APRS aparecen como blancos AIS en el plotter del barco (Garmin GPSMAP y otros).",
+    e5T: "Pasarela OBD-II", e5P: "Datos del motor del coche como indicadores en el plotter APRS LoRa+ y en Garmin, por NMEA 2000.",
+    rxT: "Recepción marina (SDR)",
+    rxL: "Dos receptores aparte, en un NUC o una Raspberry Pi con una radio SDR, que se integran con el plotter y la app: envían lo recibido por NMEA 0183 (NRX) y NMEA 2000.",
+    n1T: "NAVTEX", n1P: "Receptor NAVTEX (SITOR-B) de avisos de seguridad marítima en 490 / 518 kHz y onda corta. SDRplay, RTL-SDR, Nooelec o KiwiSDR; base de estaciones mundial, posición por GPS y WebUI en español e inglés. Manda los mensajes al plotter, a la app y a Signal K / OpenPlotter / OpenCPN. Cumple la OMI MSC.508(105) y la UIT-R M.540.",
+    n2T: "Wefax", n2P: "Receptor de radiofacsímil meteorológico (weatherfax) en onda corta, con recepción por horario de estaciones (NOAA) y los mismos receptores SDR. Motor de propagación VOACAP propio. En la app: ver las cartas, el horario con la fiabilidad de cada estación y la predicción de un circuito de HF.",
+    qhT: "Qué hace el plotter",
+    p1T: "Carta", p1P: "Cartas en teselas desde la microSD (OpenSeaMap, IGN, ortofoto PNOA, carta del IHM), con costa de reserva y medición.",
+    p2T: "Radar AIS", p2P: "Blancos AIS con rumbo y vector, CPA / TCPA y <b>alarma de colisión</b>; ficha de cada buque y silenciado por barco.",
+    p3T: "Rutas y waypoints", p3P: "Waypoints y rutas en GPX, navegación loxodrómica/ortodrómica, derrota, MOB y datos de ruta al piloto (NMEA 0183, Raymarine ST2000+).",
+    p4T: "Fondeo", p4P: "Vigilancia de fondeo con alarma de garreo y radio recomendado según cadena y sonda.",
+    p5T: "Viento y meteo", p5P: "Viento aparente y real con Beaufort, punto de rocío, sensación térmica y presión al nivel del mar; relevo por internet si falla un sensor.",
+    p6T: "Avisos", p6P: "Avisos oficiales (AEMET, MeteoAlarm, NWS, terremotos, tsunamis), NAVTEX y DSC, en una ventana de alerta.",
+    p7T: "Navegación astronómica", p7P: "Rectas de altura del Sol, la Luna, los planetas y 157 estrellas; corriente, situación por demoras y tablilla de desvíos.",
+    p8T: "Conectividad", p8P: "NMEA 2000 (escucha), NMEA 0183 por serie, Signal K, WiFi (TCP / UDP) y BLE con el tracker APRS LoRa+.",
+    scT: "Pantallas", scL: "El plotter de 7″ en marcha y el instrumento de viento de 4″.", windH3: "Instrumento de viento (4″)",
+    plT: "Placas", ciT: "Cómo instalar",
+    ciP: 'Conecta la placa por USB y abre el <a href="/install/">instalador web</a> en Chrome o Edge de escritorio (con Web Serial): en el grupo <b>Náutica</b> elige el plotter, el instrumento de viento o la pasarela y pulsa instalar. Las descargas y las notas de cada versión están en <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter/releases">GitHub</a>.',
+    fCopy: 'APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.',
+    fHome: "Inicio", fTracker: "Firmware tracker", fIgate: "Firmware iGate"
+  },
+  en: {
+    navHome: "Home", navInstall: "Installer", thAuto: "Auto", thLight: "Light", thDark: "Dark", thTip: "Theme: automatic (the system's), light or dark",
+    repo: "Repository →",
+    h1: "APRS LoRa+ marine",
+    heroLead: "The APRS LoRa+ marine ecosystem: a <b>marine plotter</b> for the 7″ Waveshare, a 4″ <b>wind instrument</b>, an <b>AIS transponder</b> over APRS and <b>NMEA 2000 gateways</b> that put APRS stations and engine data onto your boat's plotter. Free software (GPL-3) by Manuel, EA7JRS.",
+    ctaInstall: "Install over USB", ctaCode: "Plotter code", ver: "Current version: 5.5.9",
+    eqT: "Devices",
+    e1T: "Marine plotter (7″)", e1P: "7″ Waveshare ESP32-S3: chart, AIS radar, routes, anchor watch, wind, autopilot data and alerts. Reads NMEA 2000, NMEA 0183, Signal K and the APRS LoRa+ tracker over BLE.",
+    e2T: "Wind instrument (4″)", e2P: "4″ Waveshare ESP32-S3 that reads the NASA Target 2 Wind (MWV): rose, numbers and history, and sends it to the plotter over BLE, NMEA 2000 or WiFi.",
+    e3T: "MAPRS transponder", e3P: "A tracker variant on the LilyGO T3 (433 MHz): an AIS transponder over APRS LoRa that keeps the boat data in sync with the plotter.",
+    e4T: "NMEA 2000 gateway", e4P: "XIAO ESP32-S3 with CAN: APRS stations show up as AIS targets on the boat's plotter (Garmin GPSMAP and others).",
+    e5T: "OBD-II gateway", e5P: "The car's engine data as gauges on the APRS LoRa+ plotter and on Garmin, over NMEA 2000.",
+    rxT: "Marine reception (SDR)",
+    rxL: "Two companion receivers, on a NUC or a Raspberry Pi with an SDR radio, that integrate with the plotter and the app: they send what they receive over NMEA 0183 (NRX) and NMEA 2000.",
+    n1T: "NAVTEX", n1P: "NAVTEX (SITOR-B) receiver for maritime safety messages on 490 / 518 kHz and shortwave. SDRplay, RTL-SDR, Nooelec or KiwiSDR; worldwide station database, GPS position and a WebUI in Spanish and English. Sends messages to the plotter, the app and Signal K / OpenPlotter / OpenCPN. Complies with IMO MSC.508(105) and ITU-R M.540.",
+    n2T: "Wefax", n2P: "HF weather-fax (radiofacsimile) receiver, with schedule-based station reception (NOAA) and the same SDR receivers. Its own VOACAP propagation engine. In the app: view the charts, the schedule with each station's reliability and an HF circuit prediction.",
+    qhT: "What the plotter does",
+    p1T: "Chart", p1P: "Tiled charts from the microSD (OpenSeaMap, IGN, PNOA orthophoto, IHM chart), with a fallback coastline and measuring.",
+    p2T: "AIS radar", p2P: "AIS targets with heading and vector, CPA / TCPA and a <b>collision alarm</b>; a card for each vessel and per-ship muting.",
+    p3T: "Routes and waypoints", p3P: "GPX waypoints and routes, rhumb-line/great-circle navigation, track, MOB and route data to the autopilot (NMEA 0183, Raymarine ST2000+).",
+    p4T: "Anchor watch", p4P: "Anchor watch with a drag alarm and a recommended radius from chain and depth.",
+    p5T: "Wind and weather", p5P: "Apparent and true wind with Beaufort, dew point, wind chill and sea-level pressure; internet fallback if a sensor fails.",
+    p6T: "Alerts", p6P: "Official alerts (AEMET, MeteoAlarm, NWS, earthquakes, tsunamis), NAVTEX and DSC, in an alert window.",
+    p7T: "Celestial navigation", p7P: "Sight reduction of the Sun, Moon, planets and 157 stars; current, fix from bearings and a deviation card.",
+    p8T: "Connectivity", p8P: "NMEA 2000 (listen), NMEA 0183 over serial, Signal K, WiFi (TCP / UDP) and BLE with the APRS LoRa+ tracker.",
+    scT: "Screens", scL: "The 7″ plotter in action and the 4″ wind instrument.", windH3: "Wind instrument (4″)",
+    plT: "Boards", ciT: "How to install",
+    ciP: 'Connect the board over USB and open the <a href="/install/">web installer</a> in desktop Chrome or Edge (with Web Serial): in the <b>Marine</b> group pick the plotter, the wind instrument or the gateway and hit install. Downloads and release notes are on <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter/releases">GitHub</a>.',
+    fCopy: 'APRS LoRa+ · © 2026 Manuel - EA7JRS · Free software <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.',
+    fHome: "Home", fTracker: "Tracker firmware", fIgate: "iGate firmware"
   }
-  document.querySelectorAll(".showcase").forEach(init);
-})();
+};
+const SCDATA = {
+  nautica: [
+    ["carta","Carta","Chart","con OpenSeaMap, derrota y panel del punto tocado","with OpenSeaMap, track and the tapped-point panel"],
+    ["radar","Radar AIS","AIS radar","con CPA y TCPA de cada blanco","with each target's CPA and TCPA"],
+    ["instrumentos","Instrumentos","Instruments","velocidad, rumbo, sonda y viento","speed, course, depth and wind"],
+    ["viento","Viento","Wind","aparente y real con historial","apparent and true with history"],
+    ["piloto","Piloto","Autopilot","rumbo a gobernar y datos de ruta","course to steer and route data"],
+    ["alerta","Alerta","Alert","ventana de riesgo de colisión","collision-risk window"]
+  ],
+  wind: [
+    ["w_rosa","Rosa","Rose","de viento con datos en columna","wind rose with data in a column"],
+    ["w_viento","Viento","Wind","página del instrumento","instrument page"],
+    ["w_historial","Historial","History","de 30 minutos","30-minute"],
+    ["w_noche","Modo noche","Night mode","",""]
+  ]
+};
+let lang = "es";
+try { lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("alp_lang") || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en"); } catch (e) {}
+const scRefreshers = [];
+function initShowcase(root){
+  const list = SCDATA[root.dataset.sc]; if(!list) return;
+  const main=root.querySelector(".sc-main"), title=root.querySelector(".sc-title"),
+        text=root.querySelector(".sc-text"), nEl=root.querySelector(".sc-n"), thumbs=root.querySelector(".thumbs");
+  let i=0;
+  const tt=s=>lang==="es"?s[1]:s[2], xt=s=>lang==="es"?s[3]:s[4];
+  function buildThumbs(){
+    thumbs.innerHTML=list.map((s,k)=>`<button type="button" data-k="${k}" title="${tt(s)}"><img src="/img/nav/${s[0]}.png" loading="lazy" alt="${tt(s)}"></button>`).join("");
+  }
+  function show(k,scroll){
+    i=(k+list.length)%list.length; const s=list[i];
+    main.src="/img/nav/"+s[0]+".png"; main.alt=tt(s)+(xt(s)?" — "+xt(s):"");
+    title.textContent=tt(s); text.textContent=xt(s); nEl.textContent=(i+1)+" / "+list.length;
+    [...thumbs.querySelectorAll("button")].forEach((b,x)=>b.classList.toggle("on",x===i));
+    if(scroll){const b=thumbs.querySelectorAll("button")[i]; if(b) b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});}
+  }
+  thumbs.addEventListener("click",e=>{const b=e.target.closest("button"); if(b) show(+b.dataset.k,true);});
+  root.querySelector(".prev").addEventListener("click",()=>show(i-1,true));
+  root.querySelector(".next").addEventListener("click",()=>show(i+1,true));
+  let x0=null; const fr=root.querySelector(".frame");
+  fr.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
+  fr.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx<0?1:-1),true);x0=null;},{passive:true});
+  buildThumbs(); show(0,false);
+  scRefreshers.push(()=>{ buildThumbs(); show(i,false); });
+}
+document.querySelectorAll(".showcase").forEach(initShowcase);
+function themeLabel(){
+  const t=T[lang], th=document.documentElement.dataset.theme||"auto";
+  const tb=document.getElementById("theme"); if(tb) tb.textContent=th==="light"?t.thLight:th==="dark"?t.thDark:t.thAuto;
+  const bt=document.getElementById("themeBtn"); if(bt) bt.title=t.thTip;
+}
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(el=>{ if(t[el.dataset.i]!=null) el.textContent=t[el.dataset.i]; });
+  document.querySelectorAll("[data-h]").forEach(el=>{ if(t[el.dataset.h]!=null) el.innerHTML=t[el.dataset.h]; });
+  const lb=document.getElementById("lang"); if(lb) lb.textContent=lang==="es"?"English":"Español";
+  scRefreshers.forEach(fn=>fn());
+  themeLabel();
+}
+render();
+document.getElementById("lang").addEventListener("click", () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("alp_lang", lang); } catch (e) {} render(); });
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || "auto";
+  const next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
+  if (next === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
+  try { if (next === "auto") localStorage.removeItem("alp_theme"); else localStorage.setItem("alp_theme", next); } catch (e) {}
+  themeLabel();
+});
 </script>
 
 <footer>
     <div class="wrap">
-        <p>APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.</p>
+        <p data-h="fCopy">APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.</p>
         <div class="links">
-            <a href="/">Inicio</a>
-            <a href="/firmware/tracker/">Firmware tracker</a>
-            <a href="/firmware/igate/">Firmware iGate</a>
+            <a href="/" data-i="fHome">Inicio</a>
+            <a href="/firmware/tracker/" data-i="fTracker">Firmware tracker</a>
+            <a href="/firmware/igate/" data-i="fIgate">Firmware iGate</a>
             <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Plotter</a>
             <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-NMEA2000">NMEA 2000</a>
             <a href="https://www.qrz.com/db/EA7JRS">EA7JRS</a>
