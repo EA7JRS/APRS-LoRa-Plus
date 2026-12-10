@@ -240,6 +240,7 @@ namespace {
         FS(Beacon, comment,            0, ""),
         FB(Beacon, smartBeaconActive,  0, true),
         FB(Beacon, smartBeaconSetting, 0, 0),
+        FC(Beacon, interval,           0, 20, 20, 1440),     // intervalo de baliza fija por perfil (min); suelo 20 (etiqueta del canal, EA7JRS)
         FB(Beacon, gpsEcoMode,         0, true),
         FS(Beacon, profileLabel,       0, ""),
         FS(Beacon, status,             0, ""),
@@ -1005,7 +1006,7 @@ bool Configuration::readFile() {
             while (baseBeacons < 3) {
                 Beacon bcn;
                 bcn.callsign = "NOCALL-7"; bcn.symbol = "["; bcn.overlay = "/"; bcn.micE = ""; bcn.comment = ""; bcn.status = "";
-                bcn.smartBeaconActive = true; bcn.smartBeaconSetting = 0; bcn.gpsEcoMode = true; bcn.profileLabel = "";
+                bcn.smartBeaconActive = true; bcn.smartBeaconSetting = 0; bcn.interval = 20; bcn.gpsEcoMode = true; bcn.profileLabel = "";
                 beacons.insert(beacons.begin() + baseBeacons, bcn);
                 baseBeacons++;
                 needsRewrite = true;
@@ -1065,6 +1066,16 @@ bool Configuration::readFile() {
         standingUpdateTime              = data["other"]["standingUpdateTime"] | 15;
         minBeaconIntervalSec            = data["other"]["minBeaconIntervalSec"] | 30;    // suelo anti-inundacion (s); configs anteriores toman 30 sin reiniciar la configuracion
         if (minBeaconIntervalSec < 0 || minBeaconIntervalSec > 3600) minBeaconIntervalSec = 30;   // 0 = sin suelo; un valor absurdo no debe bloquear las balizas
+        {   // Intervalo de baliza por perfil (EA7JRS): las configuraciones anteriores no lo guardaban; cada perfil toma el ritmo comun (nonSmartBeaconRate)
+            JsonArray beaconsForInterval = data["beacons"];
+            for (int i = 0; i < (int) beacons.size() && i < (int) beaconsForInterval.size(); i++) {
+                if (beaconsForInterval[i]["interval"].isNull()) {
+                    beacons[i].interval = nonSmartBeaconRate;
+                    if (!beacons[i].aisProfile && beacons[i].interval < 20) beacons[i].interval = 20;   // suelo 20 min en los perfiles APRS
+                    needsRewrite = true;
+                }
+            }
+        }
         sendAltitude                    = data["other"]["sendAltitude"] | true;
         disableGPS                      = data["other"]["disableGPS"] | false;
         cadActive                       = data["other"]["cadActive"] | true;
@@ -1170,6 +1181,7 @@ bool Configuration::ensureAisProfiles() {
         beacon.status               = "";
         beacon.smartBeaconActive    = true;
         beacon.smartBeaconSetting   = 5;
+        beacon.interval             = 20;                       // el perfil AIS no usa intervalo fijo (ritmo ITU-R M.1371); valor por coherencia
         beacon.gpsEcoMode           = true;
         beacon.profileLabel         = "AIS";
         beacon.aisProfile           = true;
@@ -1569,6 +1581,7 @@ void Configuration::setDefaultValues() {
         beacon.comment              = "";
         beacon.smartBeaconActive    = true;
         beacon.smartBeaconSetting   = 0;
+        beacon.interval             = 20;
         beacon.gpsEcoMode           = true;
         beacon.profileLabel         = "";
         beacon.status               = "";

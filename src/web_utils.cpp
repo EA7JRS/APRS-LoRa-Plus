@@ -239,6 +239,8 @@ namespace WEB_Utils {
             beacon.micE             = getParamStringSafe(prefix + "micE", beacon.micE);
             beacon.smartBeaconActive    = getParamStringSafe(prefix + "smartBeaconActive", "") == "1";
             beacon.smartBeaconSetting   = getParamIntSafe(prefix + "smartBeaconSetting", beacon.smartBeaconSetting);
+            beacon.interval             = getParamIntSafe(prefix + "interval", beacon.interval);
+            if (beacon.interval < 20) beacon.interval = 20;     // suelo 20 min por perfil (etiqueta del canal, EA7JRS)
         }
 
         //  Station Config
@@ -246,6 +248,11 @@ namespace WEB_Utils {
         Config.sendCommentAfterXBeacons         = getParamIntSafe("sendCommentAfterXBeacons", Config.sendCommentAfterXBeacons);
         Config.nonSmartBeaconRate               = getParamIntSafe("nonSmartBeaconRate", Config.nonSmartBeaconRate);
         if (Config.nonSmartBeaconRate < 20) Config.nonSmartBeaconRate = 20;   // minimo 20 min para los perfiles APRS (EA7JRS)
+        // Compatibilidad con la WebUI actual (un unico "Fixed Beacon Rate"): si no se envian intervalos por perfil, el ritmo comun se aplica a todos los perfiles APRS (EA7JRS)
+        if (getParamStringSafe("beacons.0.interval", "\x01") == "\x01") {
+            for (size_t i = 0; i < Config.beacons.size(); i++)
+                if (!Config.beacons[i].aisProfile) Config.beacons[i].interval = Config.nonSmartBeaconRate;
+        }
         Config.standingUpdateTime               = getParamIntSafe("standingUpdateTime", Config.standingUpdateTime);
         Config.minBeaconIntervalSec             = getParamIntSafe("minBeaconIntervalSec", Config.minBeaconIntervalSec);
         Config.email                            = getParamStringSafe("email", Config.email);

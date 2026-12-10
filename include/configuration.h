@@ -93,6 +93,7 @@ public:
     bool    gpsEcoMode;
     String  profileLabel;
     String  status;
+    int     interval            = 20;       // intervalo de baliza fija de este perfil (min); con SmartBeacon desactivado. Minimo 20 en los perfiles APRS (EA7JRS). El perfil AIS no lo usa (ritmo ITU-R M.1371)
 
     // Perfil nautico AIS (solo el perfil con aisProfile = true; ver ais_vessel.h)
     bool        aisProfile      = false;

@@ -1151,7 +1151,7 @@ namespace {
         } else if (lastTxTime == 0) {
             snprintf(next, sizeof(next), "TX ---");
         } else {
-            uint32_t interval = smartBeaconActive ? txInterval : (uint32_t)Config.nonSmartBeaconRate * 60UL * 1000UL;
+            uint32_t interval = smartBeaconActive ? txInterval : (uint32_t)(currentBeacon ? currentBeacon->interval : Config.nonSmartBeaconRate) * 60UL * 1000UL;
             uint32_t elapsed = millis() - lastTxTime;
             char remaining[10];
             formatShort(elapsed >= interval ? 0 : (interval - elapsed) / 1000, remaining, sizeof(remaining));
@@ -7769,7 +7769,7 @@ namespace PAGES_Utils {
         // MAIN: baliza y ultima estacion
         w.text("bm", beaconManualMode ? "M" : (smartBeaconActive ? "S" : "A"));
         if (!beaconManualMode && !sendUpdate && lastTxTime != 0) {
-            const uint32_t interval = smartBeaconActive ? txInterval : (uint32_t)Config.nonSmartBeaconRate * 60UL * 1000UL;
+            const uint32_t interval = smartBeaconActive ? txInterval : (uint32_t)(currentBeacon ? currentBeacon->interval : Config.nonSmartBeaconRate) * 60UL * 1000UL;
             const uint32_t elapsed = nowMs - lastTxTime;
             w.num("ntx", elapsed >= interval ? 0 : (long)((interval - elapsed) / 1000));
         }

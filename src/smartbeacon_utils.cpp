@@ -91,7 +91,8 @@ namespace SMARTBEACON_Utils {
     void checkFixedBeaconTime() {
         if (!smartBeaconActive) {
             uint32_t lastTxSmartBeacon = millis() - lastTxTime;
-            if (lastTxSmartBeacon >= (uint32_t)Config.nonSmartBeaconRate * 60000UL) sendUpdate = true;
+            uint32_t rateMin = (currentBeacon ? currentBeacon->interval : Config.nonSmartBeaconRate);    // intervalo propio del perfil (EA7JRS)
+            if (lastTxSmartBeacon >= rateMin * 60000UL) sendUpdate = true;
         }
     }
 
