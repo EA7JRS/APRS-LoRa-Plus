@@ -428,7 +428,18 @@
         </div>
         <p style="color:var(--muted);font-size:.93rem;margin-top:10px" data-h="stdNote"></p>
         <div class="two" style="margin-top:28px">
-            <div><h3 data-i="plusT"></h3><p data-h="plusP"></p></div>
+            <div>
+                <h3 data-i="plusT">Más que LoRa APRS</h3>
+                <p data-h="plusP">APRS LoRa+ mantiene la compatibilidad con la red LoRa APRS y añade otros modos en las mismas placas: <b>APRS FSK 9600</b> (G3RUH) con los chips LoRa, <b>APRS AFSK 1200</b> en 144,800 MHz con la radio FM de la T-TWR Plus (compatible con el APRS de VHF de siempre), balizas <b>CW, WSPR, FT8, FT4 y FST4W</b>, <b>M17</b>, <b>FM</b> de voz, <b>SSDV</b>, recepción <b>DAPNET</b> y seguimiento de <b>satélites</b>.</p>
+                <ul>
+                    <li data-h="imp1"><b>Corrección de errores FX.25 e IL2P</b> — recupera tramas dañadas y sigue siendo compatible con los equipos APRS estándar.</li>
+                    <li data-h="imp2"><b>Mayor eficiencia</b> — CPU a 80 MHz y suspensión del GPS: menos consumo y menos calor en la placa.</li>
+                    <li data-h="imp3"><b>Núcleo y librerías al día</b> — base de compilación, controladores y dependencias actualizados, para más estabilidad y rendimiento.</li>
+                    <li data-h="imp4"><b>WebUI completa</b> — toda la configuración del equipo desde el navegador, sin recompilar.</li>
+                    <li data-h="imp5"><b>Control total por BLE</b> — la app Android, la pantalla y el rotor lo manejan y lo muestran todo, con actualización de firmware por el aire (OTA).</li>
+                    <li data-h="imp6"><b>iGate conforme a APRS-IS</b> — recepción a servidores Tier2 según las normas (qAO, sin duplicados) y reporte a PSK Reporter.</li>
+                </ul>
+            </div>
             <div><h3 data-i="goodT"></h3><ul><li data-h="g1"></li><li data-h="g2"></li><li data-h="g3"></li><li data-h="g4"></li><li data-h="g5"></li></ul></div>
         </div>
     </div>
@@ -1139,7 +1150,13 @@ const T = {
         profEU: "Europa y la mayor parte del mundo", profPL: "Polonia (rápido)", profUK: "Reino Unido", profUS: "EE. UU. (banda de 33 cm)",
         stdNote: "* Para una baliza típica de 60 bytes. Las estaciones solo se oyen entre sí si usan el mismo perfil: frecuencia, SF, BW y CR iguales. APRS LoRa+ trae estos perfiles y los demás de la base y se pueden cambiar desde la pantalla, la WebUI o la app. Consulta el plan de bandas de tu región y la normativa de tu país.",
         plusT: "Más que LoRa APRS",
-        plusP: "APRS LoRa+ mantiene la compatibilidad con la red LoRa APRS y añade otros modos en las mismas placas: <b>APRS FSK 9600</b> (G3RUH) con los chips LoRa, <b>APRS AFSK 1200</b> en 144,800 MHz con la radio FM de la T-TWR Plus (compatible con el APRS de VHF de siempre), balizas <b>CW, WSPR, FT8, FT4 y FST4W</b>, <b>M17</b>, recepción <b>DAPNET</b> y seguimiento de <b>satélites</b>.",
+        plusP: "APRS LoRa+ mantiene la compatibilidad con la red LoRa APRS y añade otros modos en las mismas placas: <b>APRS FSK 9600</b> (G3RUH) con los chips LoRa, <b>APRS AFSK 1200</b> en 144,800 MHz con la radio FM de la T-TWR Plus (compatible con el APRS de VHF de siempre), balizas <b>CW, WSPR, FT8, FT4 y FST4W</b>, <b>M17</b>, <b>FM</b> de voz, <b>SSDV</b>, recepción <b>DAPNET</b> y seguimiento de <b>satélites</b>.",
+        imp1: "<b>Corrección de errores FX.25 e IL2P</b> — recupera tramas dañadas y sigue siendo compatible con los equipos APRS estándar.",
+        imp2: "<b>Mayor eficiencia</b> — CPU a 80 MHz y suspensión del GPS: menos consumo y menos calor en la placa.",
+        imp3: "<b>Núcleo y librerías al día</b> — base de compilación, controladores y dependencias actualizados, para más estabilidad y rendimiento.",
+        imp4: "<b>WebUI completa</b> — toda la configuración del equipo desde el navegador, sin recompilar.",
+        imp5: "<b>Control total por BLE</b> — la app Android, la pantalla y el rotor lo manejan y lo muestran todo, con actualización de firmware por el aire (OTA).",
+        imp6: "<b>iGate conforme a APRS-IS</b> — recepción a servidores Tier2 según las normas (qAO, sin duplicados) y reporte a PSK Reporter.",
         goodT: "Buenas prácticas",
         g1: "<b>Baliza con cabeza:</b> SmartBeacon en movimiento y cada 15–30 minutos parado. Una estación fija no necesita más.",
         g2: "<b>Camino corto:</b> <span class=\"mono\">WIDE1-1</span> o ninguno. Los digipetidores LoRa están en sitios altos; más saltos solo llenan el canal.",
@@ -1325,7 +1342,13 @@ const T = {
         profEU: "Europe and most of the world", profPL: "Poland (fast)", profUK: "United Kingdom", profUS: "USA (33 cm band)",
         stdNote: "* For a typical 60-byte beacon. Stations only hear each other if they use the same profile: same frequency, SF, BW and CR. APRS LoRa+ ships these profiles and the others from the base, and you can switch them from the screen, the WebUI or the app. Check your region's band plan and your country's rules.",
         plusT: "More than LoRa APRS",
-        plusP: "APRS LoRa+ stays compatible with the LoRa APRS network and adds other modes on the same boards: <b>APRS FSK 9600</b> (G3RUH) on the LoRa chips, <b>APRS AFSK 1200</b> on 144.800 MHz with the T-TWR Plus FM radio (compatible with classic VHF APRS), <b>CW, WSPR, FT8, FT4 and FST4W</b> beacons, <b>M17</b>, <b>DAPNET</b> reception and <b>satellite</b> tracking.",
+        plusP: "APRS LoRa+ stays compatible with the LoRa APRS network and adds other modes on the same boards: <b>APRS FSK 9600</b> (G3RUH) on the LoRa chips, <b>APRS AFSK 1200</b> on 144.800 MHz with the T-TWR Plus FM radio (compatible with classic VHF APRS), <b>CW, WSPR, FT8, FT4 and FST4W</b> beacons, <b>M17</b>, voice <b>FM</b>, <b>SSDV</b>, <b>DAPNET</b> reception and <b>satellite</b> tracking.",
+        imp1: "<b>FX.25 and IL2P error correction</b> — recovers damaged frames and stays compatible with standard APRS equipment.",
+        imp2: "<b>Greater efficiency</b> — CPU at 80 MHz and GPS sleep: lower power draw and less heat on the board.",
+        imp3: "<b>Up-to-date core and libraries</b> — refreshed build base, drivers and dependencies for more stability and performance.",
+        imp4: "<b>Full WebUI</b> — configure the whole device from the browser, no recompiling.",
+        imp5: "<b>Full BLE control</b> — the Android app, the display and the rotor control and show everything, with over-the-air firmware updates (OTA).",
+        imp6: "<b>APRS-IS-compliant iGate</b> — receive-only upload to Tier2 servers by the book (qAO, no duplicates) and PSK Reporter spotting.",
         goodT: "Good practice",
         g1: "<b>Beacon sensibly:</b> SmartBeacon on the move and every 15–30 minutes when parked. A fixed station needs no more.",
         g2: "<b>Short path:</b> <span class=\"mono\">WIDE1-1</span> or none. LoRa digipeaters sit on high sites; extra hops only fill the channel.",
