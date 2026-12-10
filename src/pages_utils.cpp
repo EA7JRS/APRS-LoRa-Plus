@@ -3830,18 +3830,6 @@ namespace {
 
 namespace PAGES_Utils {
 
-    const uint8_t* iconData(uint8_t kind, size_t& len) {
-        switch (kind) {
-            case 0: len = sizeof(APRS_ICONS_PRIMARY);   return (const uint8_t*)APRS_ICONS_PRIMARY;
-            case 1: len = sizeof(APRS_ICONS_SECONDARY); return (const uint8_t*)APRS_ICONS_SECONDARY;
-            #ifdef HAS_TFT
-            case 2: len = sizeof(APRS_COLOR40_PRIMARY);   return (const uint8_t*)APRS_COLOR40_PRIMARY;
-            case 3: len = sizeof(APRS_COLOR40_SECONDARY); return (const uint8_t*)APRS_COLOR40_SECONDARY;
-            #endif
-            default: len = 0; return nullptr;
-        }
-    }
-
     void setup() {
         heard.clear();
         altProfile.clear();

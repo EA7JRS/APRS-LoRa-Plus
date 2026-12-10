@@ -29,7 +29,6 @@
 #include "gps_utils.h"
 #include "web_utils.h"
 #include "ble_control.h"
-#include "pages_utils.h"
 #include "board_pins.h"
 #include "display.h"
 #include "utils.h"
@@ -981,18 +980,6 @@ namespace WEB_Utils {
             r->addHeader("Cache-Control", "no-store");
             request->send(r);
         });
-        #ifdef HAS_APRS_PAGES
-        // Iconos APRS del firmware para la WebUI (los mismos de la pantalla; asi la pagina no lleva otra copia): k = 0 / 1 tabla
-        // primaria / alternativa en 1 bit (28x28), 2 / 3 a color (40x40, solo pantallas TFT; 404 si la placa no los tiene)
-        server.on("/api/icons", HTTP_GET, [](AsyncWebServerRequest *request) {
-            size_t len = 0;
-            const uint8_t* data = PAGES_Utils::iconData(request->hasParam("k") ? (uint8_t)request->getParam("k")->value().toInt() : 0, len);
-            if (!data) { request->send(404, "text/plain", "Not Found"); return; }
-            AsyncWebServerResponse *r = request->beginResponse(200, "application/octet-stream", data, len);
-            r->addHeader("Cache-Control", "max-age=86400");
-            request->send(r);
-        });
-        #endif
         server.on("/version", HTTP_GET, handleVersion);
         server.on("/gpsinfo", HTTP_GET, handleGpsInfo);
         server.on("/api/keypad", HTTP_GET, handleKeypad);
