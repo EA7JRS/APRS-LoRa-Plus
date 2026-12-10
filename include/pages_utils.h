@@ -101,6 +101,9 @@ namespace PAGES_Utils {
     uint8_t     pageCount();
     const char* pageTitleOf(uint8_t page);
     bool        selectPage(uint8_t page);
+    // Iconos APRS que ya lleva el firmware, para que la WebUI no cargue otra copia: kind 0 / 1 = tabla primaria / alternativa
+    // de 28x28 y 1 bit (APRS_ICON_COUNT iconos de 112 bytes); 2 / 3 = las de 40x40 a color de las pantallas TFT (nullptr sin ellas)
+    const uint8_t* iconData(uint8_t kind, size_t& len);
     uint32_t    msgSeq();               // sube con cada cambio del registro de mensajes
     uint8_t     msgCount();
     uint8_t     msgUnread();
