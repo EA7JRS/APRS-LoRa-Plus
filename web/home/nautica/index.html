@@ -98,6 +98,23 @@
     footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 24px 0 40px; color: var(--muted); font-size: .92rem; }
     footer a { color: var(--sub); }
     footer .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+    .showcase { margin: 10px 0 8px; --ar: 1024 / 600; }
+    .frame { position: relative; background: #07090C; border: 1px solid #2B3A4A; border-radius: 24px; padding: 18px 18px 38px; box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 6px rgba(40,181,225,.06); max-width: 1000px; margin: 0 auto; }
+    .frame img { width: 100%; height: auto; display: block; border-radius: 6px; aspect-ratio: var(--ar); background: #131A22; }
+    .showcase[data-sc="wind"] .frame { max-width: 560px; }
+    .bezel { white-space: nowrap; overflow: hidden; position: absolute; left: 0; right: 0; bottom: 11px; text-align: center; color: #8392A1; font: 500 .78rem Barlow, sans-serif; letter-spacing: .06em; }
+    .scnav { position: absolute; top: calc(50% - 30px); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(10,14,19,.65); color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding-bottom: 4px; }
+    .scnav:hover { border-color: var(--cyan); color: var(--cyan); }
+    .scnav.prev { left: -14px; } .scnav.next { right: -14px; }
+    .sc-cap { text-align: center; color: var(--sub); max-width: 820px; margin: 16px auto 12px; min-height: 2.6em; }
+    .sc-cap b { color: var(--text); }
+    .sc-n { color: var(--muted); font-size: .85rem; margin-left: 6px; }
+    .thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
+    .thumbs button { flex: 0 0 auto; width: 132px; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; scroll-snap-align: center; opacity: .7; }
+    .thumbs button img { width: 100%; height: auto; display: block; border-radius: 6px; aspect-ratio: var(--ar); }
+    .thumbs button.on { border-color: var(--green); opacity: 1; }
+    .thumbs button:hover { opacity: 1; }
+    @media (max-width: 760px) { .frame { padding: 8px 8px 28px; border-radius: 16px; } .scnav { width: 36px; height: 36px; font-size: 1.4rem; } .scnav.prev { left: 4px; } .scnav.next { right: 4px; } .bezel { font-size: .65rem; bottom: 7px; } .thumbs button { width: 104px; } }
 </style>
 </head>
 <body>
@@ -144,6 +161,30 @@
             <div class="card"><h3>Conectividad</h3><p>NMEA 2000 (escucha), NMEA 0183 por serie, Signal K, WiFi (TCP / UDP) y BLE con el tracker APRS LoRa+.</p></div>
         </div>
 
+        <h2>Pantallas</h2>
+        <p class="lead" style="max-width:68ch;margin-bottom:8px">El plotter de 7″ en marcha y el instrumento de viento de 4″.</p>
+        <div class="showcase" data-sc="nautica">
+            <div class="frame">
+                <img class="sc-main" src="/img/nav/carta.png" width="1024" height="600" alt="Carta del plotter náutico APRS LoRa+">
+                <button class="scnav prev" type="button" aria-label="Anterior">‹</button>
+                <button class="scnav next" type="button" aria-label="Siguiente">›</button>
+                <div class="bezel">Waveshare ESP32-S3-Touch-LCD-7B · 1024 × 600</div>
+            </div>
+            <p class="sc-cap"><b class="sc-title">Carta</b> <span class="sc-text">con OpenSeaMap, derrota y panel del punto tocado</span> <span class="sc-n">1 / 6</span></p>
+            <div class="thumbs"></div>
+        </div>
+        <h3 style="margin-top:26px">Instrumento de viento (4″)</h3>
+        <div class="showcase" data-sc="wind" style="--ar:1 / 1">
+            <div class="frame">
+                <img class="sc-main" src="/img/nav/w_rosa.png" width="480" height="480" alt="Rosa de viento del instrumento de viento APRS LoRa+">
+                <button class="scnav prev" type="button" aria-label="Anterior">‹</button>
+                <button class="scnav next" type="button" aria-label="Siguiente">›</button>
+                <div class="bezel">Waveshare ESP32-S3-Touch-LCD-4 · 480 × 480</div>
+            </div>
+            <p class="sc-cap"><b class="sc-title">Rosa</b> <span class="sc-text">de viento con datos en columna</span> <span class="sc-n">1 / 4</span></p>
+            <div class="thumbs"></div>
+        </div>
+
         <h2>Placas</h2>
         <div class="boards">
             <span>Waveshare ESP32-S3-Touch-LCD-7B (plotter)</span><span>Waveshare ESP32-S3-Touch-LCD-4 (viento)</span>
@@ -160,6 +201,50 @@
     </div>
 </section>
 </main>
+
+<script>
+(function(){
+  const DATA = {
+    nautica: [
+      ["carta","Carta","con OpenSeaMap, derrota y panel del punto tocado"],
+      ["radar","Radar AIS","con CPA y TCPA de cada blanco"],
+      ["instrumentos","Instrumentos","velocidad, rumbo, sonda y viento"],
+      ["viento","Viento","aparente y real con historial"],
+      ["piloto","Piloto","rumbo a gobernar y datos de ruta"],
+      ["alerta","Alerta","ventana de riesgo de colisión"]
+    ],
+    wind: [
+      ["w_rosa","Rosa","de viento con datos en columna"],
+      ["w_viento","Viento","página del instrumento"],
+      ["w_historial","Historial","de 30 minutos"],
+      ["w_noche","Modo noche",""]
+    ]
+  };
+  function init(root){
+    const list = DATA[root.dataset.sc]; if(!list) return;
+    const main=root.querySelector(".sc-main"), title=root.querySelector(".sc-title"),
+          text=root.querySelector(".sc-text"), nEl=root.querySelector(".sc-n"),
+          thumbs=root.querySelector(".thumbs");
+    thumbs.innerHTML=list.map((s,k)=>`<button type="button" data-k="${k}" title="${s[1]}"><img src="/img/nav/${s[0]}.png" loading="lazy" alt="${s[1]}"></button>`).join("");
+    const btns=[...thumbs.querySelectorAll("button")]; let i=0;
+    function show(k,scroll){
+      i=(k+list.length)%list.length; const s=list[i];
+      main.src="/img/nav/"+s[0]+".png"; main.alt=s[1]+(s[2]?" — "+s[2]:"");
+      title.textContent=s[1]; text.textContent=s[2]; nEl.textContent=(i+1)+" / "+list.length;
+      btns.forEach((b,x)=>b.classList.toggle("on",x===i));
+      if(scroll&&btns[i]) btns[i].scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+    }
+    thumbs.addEventListener("click",e=>{const b=e.target.closest("button"); if(b) show(+b.dataset.k,true);});
+    root.querySelector(".prev").addEventListener("click",()=>show(i-1,true));
+    root.querySelector(".next").addEventListener("click",()=>show(i+1,true));
+    let x0=null; const fr=root.querySelector(".frame");
+    fr.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
+    fr.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx<0?1:-1),true);x0=null;},{passive:true});
+    show(0,false);
+  }
+  document.querySelectorAll(".showcase").forEach(init);
+})();
+</script>
 
 <footer>
     <div class="wrap">
