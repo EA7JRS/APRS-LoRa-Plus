@@ -232,7 +232,8 @@ namespace STATION_Utils {
         if (!miceActive && Config.phgMode > 0 && !smartBeaconActive && !currentBeacon->aisProfile) {
             auto cd = [](int v){ return v < 0 ? 0 : (v > 9 ? 9 : v); };
             int p = cd((int)lround(sqrt((double)(Config.phgPowerW > 0 ? Config.phgPowerW : 0))));
-            int h = Config.phgHeightFt > 10 ? cd((int)lround(log((double)Config.phgHeightFt / 10.0) / log(2.0))) : 0;
+            int htFt = Config.phgHeightFt > 0 ? Config.phgHeightFt : (int)lround(GPS_Utils::getAltitudeFeet());   // 0 = altura del GPS (EA7JRS)
+            int h = htFt > 10 ? cd((int)lround(log((double)htFt / 10.0) / log(2.0))) : 0;
             int g = cd(Config.phgGainDbi);
             int d = Config.phgDir < 0 ? 0 : (Config.phgDir > 8 ? 8 : Config.phgDir);
             char ext[12];
