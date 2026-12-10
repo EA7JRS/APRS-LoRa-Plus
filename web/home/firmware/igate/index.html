@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try { const t = localStorage.getItem("alp_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <title>Firmware del iGate y digipeater APRS LoRa+ — LoRa APRS a APRS-IS (ESP32)</title>
 <meta name="description" content="Firmware del iGate y digipeater APRS LoRa+ para placas ESP32: recibe APRS por LoRa y lo pasa a internet (APRS-IS), o repite en RF como digipeater. WiFi y celular, instalación por USB desde el navegador y OTA. Software libre GPL-3 de EA7JRS.">
 <link rel="canonical" href="https://aprsloraplus.com/firmware/igate/">
@@ -102,72 +103,76 @@
     footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 24px 0 40px; color: var(--muted); font-size: .92rem; }
     footer a { color: var(--sub); }
     footer .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+    .ctl { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .btn.sm { padding: 7px 13px; font-size: .9rem; border-radius: 999px; }
+    .lang { white-space: nowrap; border: 1px solid var(--line); background: transparent; color: var(--sub); font: 600 .85rem Barlow, sans-serif; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+    .lang:hover { color: var(--text); border-color: var(--cyan); }
 </style>
 </head>
 <body>
 <header class="top">
     <div class="wrap">
         <a class="brand" href="/"><img src="/img/icon.png" alt="" width="30" height="30">APRS&nbsp;LoRa<b>+</b></a>
-        <a class="btn" href="/install/">Instalador · Installer</a>
+        <div class="ctl">
+            <a class="btn sm" href="/" data-i="navHome">Inicio</a>
+            <a class="btn sm" href="/install/" data-i="navInstall">Instalador</a>
+            <button class="lang" id="themeBtn" type="button"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="theme">Auto</span></button>
+            <button class="lang" id="lang" type="button">English</button>
+        </div>
     </div>
 </header>
 
 <main>
 <section class="hero">
     <div class="wrap">
-        <h1>Firmware del iGate y digipeater APRS LoRa+</h1>
-        <p class="lead">Firmware para convertir una placa <b>ESP32 / ESP32-S3</b> con módulo LoRa en una estación fija: <b>iGate</b> que recibe APRS por LoRa y lo pasa a internet (APRS-IS), o <b>digipeater</b> que lo repite en RF. Conexión por WiFi o celular. Ampliación propia sobre la base de CA2RXU. Software libre (GPL-3) de Manuel, EA7JRS.</p>
+        <h1 data-i="h1">Firmware del iGate y digipeater APRS LoRa+</h1>
+        <p class="lead" data-h="heroLead">Firmware para convertir una placa <b>ESP32 / ESP32-S3</b> con módulo LoRa en una estación fija: <b>iGate</b> que recibe APRS por LoRa y lo pasa a internet (APRS-IS), o <b>digipeater</b> que lo repite en RF. Conexión por WiFi o celular. Ampliación propia sobre la base de CA2RXU. Software libre (GPL-3) de Manuel, EA7JRS.</p>
         <div class="cta">
-            <a class="btn primary" href="/install/">Instalar por USB</a>
-            <a class="btn cyan" href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway/releases">Descargas y notas de versión</a>
-            <a class="btn" href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway">Código y manuales</a>
+            <a class="btn primary" href="/install/" data-i="ctaInstall">Instalar por USB</a>
+            <a class="btn cyan" href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway/releases" data-i="ctaDl">Descargas y notas de versión</a>
+            <a class="btn" href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway" data-i="ctaCode">Código y manuales</a>
         </div>
-        <span class="ver">Versión actual: 5.5.9</span>
+        <span class="ver" data-i="ver">Versión actual: 5.5.9</span>
     </div>
 </section>
 
 <section>
     <div class="wrap">
-        <h2>Qué es</h2>
-        <p class="lead" style="max-width:68ch">El iGate APRS LoRa+ es una estación fija que escucha el canal APRS LoRa y reenvía lo recibido a la red <b>APRS-IS</b> (solo recepción, cumpliendo las recomendaciones de iGate de aprsc), de modo que las estaciones LoRa aparecen en aprs.fi y demás. En modo <b>digipeater</b> repite las tramas por radio para ampliar la cobertura. Se configura por WebUI y comparte código y manuales con el <a href="/firmware/tracker/">tracker</a>.</p>
+        <h2 data-i="s1T">Qué es</h2>
+        <p class="lead" style="max-width:68ch" data-h="s1P">El iGate APRS LoRa+ es una estación fija que escucha el canal APRS LoRa y reenvía lo recibido a la red <b>APRS-IS</b> (solo recepción, cumpliendo las recomendaciones de iGate de aprsc), de modo que las estaciones LoRa aparecen en aprs.fi y demás. En modo <b>digipeater</b> repite las tramas por radio para ampliar la cobertura. Se configura por WebUI y comparte código y manuales con el <a href="/firmware/tracker/">tracker</a>.</p>
 
-        <h2>Funciones</h2>
+        <h2 data-i="s2T">Funciones</h2>
         <div class="grid">
-            <div class="card"><h3>iGate a APRS-IS</h3><p>Recibe APRS por LoRa y lo sube a APRS-IS (qAO, solo recepción), con filtro de duplicados.</p></div>
-            <div class="card"><h3>Digipeater</h3><p>Repite las tramas en RF (WIDEn-N), sin repetir lo que ya lleva su indicativo.</p></div>
-            <div class="card"><h3>WiFi y celular</h3><p>Conexión a internet por WiFi o por módem celular (A7670).</p></div>
-            <div class="card"><h3>Mic-E y objetos</h3><p>Decodifica posición sin comprimir y comprimida, Mic-E, objetos e ítems.</p></div>
-            <div class="card"><h3>WebUI y OTA</h3><p>Configuración por página web; actualización por USB o por Bluetooth.</p></div>
-            <div class="card"><h3>1 W opcional</h3><p>Compatible con módulos de 1 W (E22 / E220) con conmutador de RF.</p></div>
+            <div class="card"><h3 data-i="c1T">iGate a APRS-IS</h3><p data-i="c1P">Recibe APRS por LoRa y lo sube a APRS-IS (qAO, solo recepción), con filtro de duplicados.</p></div>
+            <div class="card"><h3 data-i="c2T">Digipeater</h3><p data-i="c2P">Repite las tramas en RF (WIDEn-N), sin repetir lo que ya lleva su indicativo.</p></div>
+            <div class="card"><h3 data-i="c3T">WiFi y celular</h3><p data-i="c3P">Conexión a internet por WiFi o por módem celular (A7670).</p></div>
+            <div class="card"><h3 data-i="c4T">Mic-E y objetos</h3><p data-i="c4P">Decodifica posición sin comprimir y comprimida, Mic-E, objetos e ítems.</p></div>
+            <div class="card"><h3 data-i="c5T">WebUI y OTA</h3><p data-i="c5P">Configuración por página web; actualización por USB o por Bluetooth.</p></div>
+            <div class="card"><h3 data-i="c6T">1 W opcional</h3><p data-i="c6P">Compatible con módulos de 1 W (E22 / E220) con conmutador de RF.</p></div>
         </div>
 
-        <h2>Placas compatibles</h2>
+        <h2 data-i="s3T">Placas compatibles</h2>
         <div class="boards">
             <span>Heltec WiFi LoRa 32 V3 / V2</span><span>Heltec Wireless Tracker</span><span>Heltec Wireless Stick Lite V3</span>
             <span>LilyGO T-Beam</span><span>ESP32 + SX126x / SX127x</span><span>Módulos E22 / E220 1 W</span>
         </div>
 
-        <h2>Cómo instalar</h2>
+        <h2 data-i="s4T">Cómo instalar</h2>
         <ol class="steps">
-            <li><b>Por USB (instalador web).</b> Conecta la placa por USB, abre el <a href="/install/">instalador</a> en Chrome o Edge (de escritorio, con Web Serial), elige tu placa y pulsa instalar.</li>
-            <li><b>Configurar.</b> Al arrancar crea su punto de acceso WiFi; entra en la WebUI, pon tu indicativo y los datos de APRS-IS, y elige modo iGate o digipeater.</li>
-            <li><b>Notas de versión.</b> Cada versión y sus cambios están en las <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway/releases">releases de GitHub</a>.</li>
+            <li data-h="st1"><b>Por USB (instalador web).</b> Conecta la placa por USB, abre el <a href="/install/">instalador</a> en Chrome o Edge (de escritorio, con Web Serial), elige tu placa y pulsa instalar.</li>
+            <li data-h="st2"><b>Configurar.</b> Al arrancar crea su punto de acceso WiFi; entra en la WebUI, pon tu indicativo y los datos de APRS-IS, y elige modo iGate o digipeater.</li>
+            <li data-h="st3"><b>Notas de versión.</b> Cada versión y sus cambios están en las <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway/releases">releases de GitHub</a>.</li>
         </ol>
-
-        <div class="en">
-            <h2>In English</h2>
-            <p><b>APRS LoRa+ iGate and digipeater firmware</b> turns an ESP32 / ESP32-S3 board with a LoRa radio into a fixed station: an <b>iGate</b> that receives APRS over LoRa and forwards it to the internet (APRS-IS, receive-only), or a <b>digipeater</b> that repeats it on RF. Internet over WiFi or cellular. An extension of the CA2RXU base; free software (GPL-3) by Manuel, EA7JRS. <b>Current version: 5.5.9.</b> Install over <a href="/install/">USB from the browser</a> (Web Serial) or over Bluetooth (OTA). Builds and release notes on <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway/releases">GitHub</a>.</p>
-        </div>
     </div>
 </section>
 </main>
 
 <footer>
     <div class="wrap">
-        <p>APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.</p>
+        <p data-h="fCopy">APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.</p>
         <div class="links">
-            <a href="/">Inicio</a>
-            <a href="/firmware/tracker/">Firmware tracker</a>
+            <a href="/" data-i="fHome">Inicio</a>
+            <a href="/firmware/tracker/" data-i="fTracker">Firmware tracker</a>
             <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway">iGate</a>
             <a href="https://github.com/EA7JRS/APRS-LoRa-Plus">Tracker</a>
             <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Android">App Android</a>
@@ -175,5 +180,75 @@
         </div>
     </div>
 </footer>
+<script>
+const T = {
+  es: {
+    navHome: "Inicio", navInstall: "Instalador", thAuto: "Auto", thLight: "Claro", thDark: "Oscuro", thTip: "Tema: automático (el del sistema), claro u oscuro",
+    h1: "Firmware del iGate y digipeater APRS LoRa+",
+    heroLead: 'Firmware para convertir una placa <b>ESP32 / ESP32-S3</b> con módulo LoRa en una estación fija: <b>iGate</b> que recibe APRS por LoRa y lo pasa a internet (APRS-IS), o <b>digipeater</b> que lo repite en RF. Conexión por WiFi o celular. Ampliación propia sobre la base de CA2RXU. Software libre (GPL-3) de Manuel, EA7JRS.',
+    ctaInstall: "Instalar por USB", ctaDl: "Descargas y notas de versión", ctaCode: "Código y manuales", ver: "Versión actual: 5.5.9",
+    s1T: "Qué es",
+    s1P: 'El iGate APRS LoRa+ es una estación fija que escucha el canal APRS LoRa y reenvía lo recibido a la red <b>APRS-IS</b> (solo recepción, cumpliendo las recomendaciones de iGate de aprsc), de modo que las estaciones LoRa aparecen en aprs.fi y demás. En modo <b>digipeater</b> repite las tramas por radio para ampliar la cobertura. Se configura por WebUI y comparte código y manuales con el <a href="/firmware/tracker/">tracker</a>.',
+    s2T: "Funciones",
+    c1T: "iGate a APRS-IS", c1P: "Recibe APRS por LoRa y lo sube a APRS-IS (qAO, solo recepción), con filtro de duplicados.",
+    c2T: "Digipeater", c2P: "Repite las tramas en RF (WIDEn-N), sin repetir lo que ya lleva su indicativo.",
+    c3T: "WiFi y celular", c3P: "Conexión a internet por WiFi o por módem celular (A7670).",
+    c4T: "Mic-E y objetos", c4P: "Decodifica posición sin comprimir y comprimida, Mic-E, objetos e ítems.",
+    c5T: "WebUI y OTA", c5P: "Configuración por página web; actualización por USB o por Bluetooth.",
+    c6T: "1 W opcional", c6P: "Compatible con módulos de 1 W (E22 / E220) con conmutador de RF.",
+    s3T: "Placas compatibles", s4T: "Cómo instalar",
+    st1: '<b>Por USB (instalador web).</b> Conecta la placa por USB, abre el <a href="/install/">instalador</a> en Chrome o Edge (de escritorio, con Web Serial), elige tu placa y pulsa instalar.',
+    st2: '<b>Configurar.</b> Al arrancar crea su punto de acceso WiFi; entra en la WebUI, pon tu indicativo y los datos de APRS-IS, y elige modo iGate o digipeater.',
+    st3: '<b>Notas de versión.</b> Cada versión y sus cambios están en las <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway/releases">releases de GitHub</a>.',
+    fCopy: 'APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.',
+    fHome: "Inicio", fTracker: "Firmware tracker"
+  },
+  en: {
+    navHome: "Home", navInstall: "Installer", thAuto: "Auto", thLight: "Light", thDark: "Dark", thTip: "Theme: automatic (the system's), light or dark",
+    h1: "APRS LoRa+ iGate and digipeater firmware",
+    heroLead: 'Firmware that turns an <b>ESP32 / ESP32-S3</b> board with a LoRa radio into a fixed station: an <b>iGate</b> that receives APRS over LoRa and forwards it to the internet (APRS-IS), or a <b>digipeater</b> that repeats it on RF. Internet over WiFi or cellular. An extension of the CA2RXU base. Free software (GPL-3) by Manuel, EA7JRS.',
+    ctaInstall: "Install over USB", ctaDl: "Downloads and release notes", ctaCode: "Code and manuals", ver: "Current version: 5.5.9",
+    s1T: "What it is",
+    s1P: 'The APRS LoRa+ iGate is a fixed station that listens to the APRS LoRa channel and forwards what it receives to the <b>APRS-IS</b> network (receive-only, following aprsc\'s iGate recommendations), so LoRa stations show up on aprs.fi and elsewhere. In <b>digipeater</b> mode it repeats frames on radio to extend coverage. It is configured from the WebUI and shares code and manuals with the <a href="/firmware/tracker/">tracker</a>.',
+    s2T: "Functions",
+    c1T: "iGate to APRS-IS", c1P: "Receives APRS over LoRa and uploads it to APRS-IS (qAO, receive-only), with duplicate filtering.",
+    c2T: "Digipeater", c2P: "Repeats frames on RF (WIDEn-N), without repeating what already carries its callsign.",
+    c3T: "WiFi and cellular", c3P: "Internet connection over WiFi or a cellular modem (A7670).",
+    c4T: "Mic-E and objects", c4P: "Decodes uncompressed and compressed position, Mic-E, objects and items.",
+    c5T: "WebUI and OTA", c5P: "Configuration from a web page; update over USB or Bluetooth.",
+    c6T: "1 W optional", c6P: "Compatible with 1 W modules (E22 / E220) with an RF switch.",
+    s3T: "Compatible boards", s4T: "How to install",
+    st1: '<b>Over USB (web installer).</b> Connect the board over USB, open the <a href="/install/">installer</a> in desktop Chrome or Edge (with Web Serial), pick your board and hit install.',
+    st2: '<b>Configure.</b> On start-up it creates its WiFi access point; open the WebUI, set your callsign and APRS-IS details, and choose iGate or digipeater mode.',
+    st3: '<b>Release notes.</b> Every version and its changes are in the <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway/releases">GitHub releases</a>.',
+    fCopy: 'APRS LoRa+ · © 2026 Manuel - EA7JRS · Free software <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.',
+    fHome: "Home", fTracker: "Tracker firmware"
+  }
+};
+let lang = "es";
+try { lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("alp_lang") || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en"); } catch (e) {}
+function themeLabel() {
+  const t = T[lang], th = document.documentElement.dataset.theme || "auto";
+  const tb = document.getElementById("theme"); if (tb) tb.textContent = th === "light" ? t.thLight : th === "dark" ? t.thDark : t.thAuto;
+  const bt = document.getElementById("themeBtn"); if (bt) bt.title = t.thTip;
+}
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach(el => { if (t[el.dataset.i] != null) el.textContent = t[el.dataset.i]; });
+  document.querySelectorAll("[data-h]").forEach(el => { if (t[el.dataset.h] != null) el.innerHTML = t[el.dataset.h]; });
+  const lb = document.getElementById("lang"); if (lb) lb.textContent = lang === "es" ? "English" : "Español";
+  themeLabel();
+}
+render();
+document.getElementById("lang").addEventListener("click", () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("alp_lang", lang); } catch (e) {} render(); });
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || "auto";
+  const next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
+  if (next === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
+  try { if (next === "auto") localStorage.removeItem("alp_theme"); else localStorage.setItem("alp_theme", next); } catch (e) {}
+  themeLabel();
+});
+</script>
 </body>
 </html>
