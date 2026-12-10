@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try { const t = localStorage.getItem("alp_theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <title>Firmware del iGate y digipeater APRS LoRa+ — LoRa APRS a APRS-IS (ESP32)</title>
-<meta name="description" content="Firmware del iGate y digipeater APRS LoRa+ para placas ESP32: recibe APRS por LoRa y lo pasa a internet (APRS-IS), o repite en RF como digipeater. WiFi y celular, instalación por USB desde el navegador y OTA. Software libre GPL-3 de EA7JRS.">
+<meta name="description" content="Firmware del iGate y digipeater APRS LoRa+ para placas ESP32/ESP32-S3: recibe APRS por LoRa y lo pasa a internet (APRS-IS), o repite en RF como digipeater. También un digipeater autónomo para nRF52840 (FakeTec y ProMicro DIY). WiFi y celular, instalación por USB desde el navegador y OTA. Software libre GPL-3 de EA7JRS.">
 <link rel="canonical" href="https://aprsloraplus.com/firmware/igate/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="APRS LoRa+">
@@ -156,12 +156,14 @@
             <div class="card"><h3 data-i="rf1T">RF puro (RF-only)</h3><p data-i="rf1P">Funcionamiento autónomo 100 % RF, con digipeater integrado.</p></div>
             <div class="card"><h3 data-i="rf2T">Modulación rápida</h3><p data-i="rf2P">SF9, CR 4/5, BW 125 kHz junto al estándar clásico (SF12).</p></div>
             <div class="card"><h3 data-i="rf3T">Nivel 2 robusto</h3><p data-i="rf3P">Protocolos AX.25, FX.25 e IL2P para exprimir enlaces débiles con baja potencia.</p></div>
+            <div class="card"><h3 data-i="rf4T">Digipeater solar (nRF52840)</h3><p data-i="rf4P">Firmware aparte para la FakeTec y otras ProMicro DIY (nRF52840 + SX1262/SX1268): digipeater y baliza autónomos, sin WiFi, de muy bajo consumo.</p></div>
         </div>
 
         <h2 data-i="s3T">Placas compatibles</h2>
         <div class="boards">
             <span>Heltec WiFi LoRa 32 V3 / V2</span><span>Heltec Wireless Tracker</span><span>Heltec Wireless Stick Lite V3</span>
             <span>LilyGO T-Beam</span><span>ESP32 + SX126x / SX127x</span><span>Módulos E22 / E220 1 W</span>
+            <span>FakeTec / ProMicro DIY (nRF52840) · solo digipeater</span>
         </div>
 
         <h2 data-i="s4T">Cómo instalar</h2>
@@ -207,6 +209,7 @@ const T = {
     rf1T: "RF puro (RF-only)", rf1P: "Funcionamiento autónomo 100 % RF, con digipeater integrado.",
     rf2T: "Modulación rápida", rf2P: "SF9, CR 4/5, BW 125 kHz junto al estándar clásico (SF12).",
     rf3T: "Nivel 2 robusto", rf3P: "Protocolos AX.25, FX.25 e IL2P para exprimir enlaces débiles con baja potencia.",
+    rf4T: "Digipeater solar (nRF52840)", rf4P: "Firmware aparte para la FakeTec y otras ProMicro DIY (nRF52840 + SX1262/SX1268): digipeater y baliza autónomos, sin WiFi, de muy bajo consumo.",
     s3T: "Placas compatibles", s4T: "Cómo instalar",
     st1: '<b>Por USB (instalador web).</b> Conecta la placa por USB, abre el <a href="/install/">instalador</a> en Chrome o Edge (de escritorio, con Web Serial), elige tu placa y pulsa instalar.',
     st2: '<b>Configurar.</b> Al arrancar crea su punto de acceso WiFi; entra en la WebUI, pon tu indicativo y los datos de APRS-IS, y elige modo iGate o digipeater.',
@@ -232,6 +235,7 @@ const T = {
     rf1T: "RF-only", rf1P: "Fully autonomous RF-only operation, with an integrated digipeater.",
     rf2T: "Fast modulation", rf2P: "SF9, CR 4/5, BW 125 kHz alongside the classic standard (SF12).",
     rf3T: "Robust layer 2", rf3P: "AX.25, FX.25 and IL2P protocols to squeeze weak links at low power.",
+    rf4T: "Solar digipeater (nRF52840)", rf4P: "A separate firmware for the FakeTec and other ProMicro DIY boards (nRF52840 + SX1262/SX1268): a standalone digipeater and beacon, no WiFi, very low power.",
     s3T: "Compatible boards", s4T: "How to install",
     st1: '<b>Over USB (web installer).</b> Connect the board over USB, open the <a href="/install/">installer</a> in desktop Chrome or Edge (with Web Serial), pick your board and hit install.',
     st2: '<b>Configure.</b> On start-up it creates its WiFi access point; open the WebUI, set your callsign and APRS-IS details, and choose iGate or digipeater mode.',
