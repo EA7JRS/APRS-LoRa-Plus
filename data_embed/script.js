@@ -794,6 +794,7 @@ function loadSettings(settings) {
     document.getElementById("phgPowerW").value                          = settings.other.phgPowerW ?? 0;
     document.getElementById("phgHeightFt").value                        = settings.other.phgHeightFt ?? 0;
     document.getElementById("phgGainDbi").value                         = settings.other.phgGainDbi ?? 0;
+    document.getElementById("phgDir").value                             = settings.other.phgDir ?? 0;
     document.getElementById("dfsStrength").value                        = settings.other.dfsStrength ?? 0;
     document.getElementById("sendAltitude").checked                     = settings.other.sendAltitude ;
     document.getElementById("disableGPS").checked                       = settings.other.disableGPS;

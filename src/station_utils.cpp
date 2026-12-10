@@ -235,7 +235,7 @@ namespace STATION_Utils {
             int htFt = Config.phgHeightFt > 0 ? Config.phgHeightFt : (int)lround(GPS_Utils::getAltitudeFeet());   // 0 = altura del GPS (EA7JRS)
             int h = htFt > 10 ? cd((int)lround(log((double)htFt / 10.0) / log(2.0))) : 0;
             int g = cd(Config.phgGainDbi);
-            int d = 0;   // los trackers usan antena omnidireccional: directividad siempre 0 (EA7JRS)
+            int d = Config.phgDir < 0 ? 0 : (Config.phgDir > 8 ? 8 : Config.phgDir);
             char ext[12];
             if (Config.phgMode == 3) {
                 snprintf(ext, sizeof(ext), "DFS%d%d%d%d", cd(Config.dfsStrength), h, g, d);
