@@ -31,10 +31,6 @@ namespace WEB_Utils {
     void handleNotFound(AsyncWebServerRequest *request);
     void handleStatus(AsyncWebServerRequest *request);
     void handleHome(AsyncWebServerRequest *request);
-    void handleStyle(AsyncWebServerRequest *request);
-    void handleScript(AsyncWebServerRequest *request);
-    void handleBootstrapStyle(AsyncWebServerRequest *request);
-    void handleBootstrapScript(AsyncWebServerRequest *request);
 
     void setup();
     // Guarda la configuracion pedida por la WebUI fuera de la tarea del servidor web (el guardado puede tardar mas que el

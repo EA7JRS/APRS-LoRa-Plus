@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Manuel - EA7JRS   (GPL-3.0-or-later)
  *
  * Codigo puro (sin Arduino): se prueba en el PC con tools/test_iaru_plan.cpp.
- * Las tablas de canales deben coincidir con las de data_embed/script.js (tools/check_iaru_tables.py lo comprueba).
+ * Las tablas de canales deben coincidir con las de data_embed/index.html (tools/check_iaru_tables.py lo comprueba).
  * Los limites de las regiones son una simplificacion del art. 5.2 del Reglamento de Radiocomunicaciones de la UIT:
  * en tierra pueden fallar decenas de km junto a las fronteras R1/R3, y las normas nacionales prevalecen siempre.
  */

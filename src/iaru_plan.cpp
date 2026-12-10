@@ -18,7 +18,7 @@ namespace IARU_Plan {
             return c;
         }
 
-        // Canales (Hz) por tipo y region (copia de IARU_CHANNELS / _FSK / _CW / _CWB / _VHF de data_embed/script.js)
+        // Canales (Hz) por tipo y region (copia de IARU_CHANNELS / _FSK / _CW / _CWB / _VHF de data_embed/index.html)
         const long LORA_1[] = {433625000, 433650000, 433675000, 433700000, 433725000, 433750000, 433775000,
                                434450000, 434475000, 434500000, 434525000, 434550000, 434575000, 434855000,
                                438025000, 438050000, 438075000, 438100000, 438125000, 438150000, 438175000, 439912500};
