@@ -131,16 +131,19 @@
 
     /* barra superior */
     header.top { position: sticky; top: 0; z-index: 10; background: var(--hdr); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-    header.top .wrap { max-width: 1260px; display: flex; align-items: center; gap: 18px; height: 60px; }
+    header.top .wrap { max-width: 1480px; display: flex; align-items: center; gap: 18px; height: 60px; }
     .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 700 1.35rem "Barlow Condensed", sans-serif; }
     .brand img { width: 34px; height: 34px; border-radius: 8px; }
     .brand b { color: var(--green); font-weight: 700; }
     nav.links { display: flex; gap: 14px; margin-left: auto; font-weight: 500; font-size: .95rem; white-space: nowrap; }
     nav.links a { color: var(--sub); }
     nav.links a:hover { color: var(--text); text-decoration: none; }
+    .ctl .plink { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--text); font: 600 .85rem Barlow, sans-serif; white-space: nowrap; text-decoration: none; }
+    .ctl .plink:hover { border-color: var(--cyan); }
+    @media (max-width: 760px) { .ctl .plink { display: none; } }
     .lang { white-space: nowrap; border: 1px solid var(--line); background: transparent; color: var(--sub); font: 600 .85rem Barlow, sans-serif; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
     .lang:hover { color: var(--text); border-color: var(--cyan); }
-    @media (max-width: 1250px) { nav.links { display: none; } .ctl { margin-left: auto; } }
+    @media (max-width: 1480px) { nav.links { display: none; } .ctl { margin-left: auto; } }
     .ctl { display: flex; gap: 8px; }
 
     /* portada */
@@ -313,7 +316,7 @@
             <a href="#faq" data-i="nFaq"></a>
             <a href="#docs" data-i="nDocs"></a>
         </nav>
-        <div class="ctl"><button class="lang" id="themeBtn" type="button"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="theme"></span></button><button class="lang" id="lang" type="button">English</button></div>
+        <div class="ctl"><a class="plink" href="/firmware/tracker/" data-i="navTk">Tracker</a><a class="plink" href="/firmware/igate/" data-i="navIg">iGate</a><a class="plink" href="/nautica/" data-i="navNa">Náutica</a><button class="lang" id="themeBtn" type="button"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="theme"></span></button><button class="lang" id="lang" type="button">English</button></div>
     </div>
 </header>
 
@@ -1176,6 +1179,7 @@ const T = {
         g5: "<b>Mensajes cortos:</b> el tiempo en el aire es de todos.",
         faqT: "Preguntas frecuentes", faqL: "Lo que se suele preguntar al empezar con LoRa APRS y con este proyecto.",
         nEco: "Ecosistema", nFeat: "Funciones", nBoards: "Placas", nInstall: "Instalar", nDocs: "Documentación",
+        navTk: "Tracker", navIg: "iGate", navNa: "Náutica",
         claim: "Firmware APRS para placas ESP32 con LoRa o FM, y un ecosistema de equipos que trabajan juntos: app Android, pantallas, rotor, plotter náutico y pasarelas. Para radioaficionados con licencia.",
         ctaInstall: "Instalar en tu placa", ctaCode: "Código en GitHub", ctaEco: "Ver el ecosistema", ytHero: "Vídeos", ytBtn: "Canal de YouTube", verLabel: "Última versión:",
         ecoT: "Ecosistema", ecoL: "Todos los equipos usan la misma versión y se instalan desde el mismo instalador web. La app Android puede controlarlos y mostrar todos sus datos.",
@@ -1372,6 +1376,7 @@ const T = {
         g5: "<b>Keep messages short:</b> airtime belongs to everyone.",
         faqT: "Frequently asked questions", faqL: "What people usually ask when starting with LoRa APRS and with this project.",
         nEco: "Ecosystem", nFeat: "Features", nBoards: "Boards", nInstall: "Install", nDocs: "Docs",
+        navTk: "Tracker", navIg: "iGate", navNa: "Marine",
         claim: "APRS firmware for ESP32 boards with LoRa or FM, and an ecosystem of devices that work together: Android app, screens, rotator, marine plotter and gateways. For licensed radio amateurs.",
         ctaInstall: "Install on your board", ctaCode: "Code on GitHub", ctaEco: "See the ecosystem", ytHero: "Videos", ytBtn: "YouTube channel", verLabel: "Latest version:",
         ecoT: "Ecosystem", ecoL: "All devices share the same version and install from the same web installer. The Android app can control them and show all their data.",
