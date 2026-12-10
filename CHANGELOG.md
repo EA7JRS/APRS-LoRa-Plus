@@ -1,5 +1,21 @@
 # Changelog
 
+## 5.5.10 — 2026-12-11
+
+WebUI nueva y balizas por perfil. **Sin probar en placa**: compila en la CI para todas las placas.
+
+- **WebUI nueva** (EA7JRS): la página de configuración se ha rehecho con el estilo de la del iGate, en una sola página y sin Bootstrap. Secciones: *Panel*, *Estación* (3 perfiles APRS + 1 AIS), *Radio y formatos*, *Modos y balizas*, *GNSS y sensores*, *Equipo y red*, *Comprobar* y *Acerca de*. Español / inglés, temas claro / oscuro / noche / automático, y aviso antes de guardar si la configuración tiene errores.
+  - La página edita el mismo JSON que guarda el tracker y lo devuelve entero (`POST /api/config`): lo que la página no muestra se conserva. Desaparece el guardado por formulario del firmware.
+  - Solo muestra lo que la placa tiene (pestañas de FM / SA868, radio comercial, rotor, AIS…) y los ajustes del receptor GNSS que lleva (u-blox M10, L76K, UC6580 o GPS estándar).
+  - Guía de pines con aviso bajo cada campo (libre, ocupado, solo entrada); en la T-Beam S3 Supreme, con las etiquetas de su conector de expansión y la asignación sugerida.
+  - Iconos APRS a color en el selector de símbolo; símbolo automático según el SSID.
+  - Ocupa menos: unos **85 kB** de flash libres en la T-Beam S3 Supreme (79 kB en la T-Beam v1.2, 96 kB en la T-TWR Plus).
+  - **Ya no están en la WebUI**: el distintivo marítimo del perfil AIS y su comprobación (se gestiona desde el plotter o la app). Las estaciones oídas y los mensajes siguen en la pantalla del equipo y en la app.
+- **Intervalo de baliza fija por perfil, mínimo 20 minutos**: cada perfil APRS guarda el suyo (antes era común); 20 min como mínimo por etiqueta del canal. Al actualizar, cada perfil hereda el intervalo común que había.
+- **Estado Mic-E por perfil** con los códigos estándar (Off Duty … Emergency).
+- **PHG / PHGR / DFS**: extensión de datos APRS de potencia, altura, ganancia y directividad (o intensidad de señal para radiogoniometría) en las balizas de perfiles con intervalo fijo. Altura 0 = la altitud del GPS; antena omnidireccional de serie.
+- **`/api/config`**: guardado de la configuración entera en JSON por la WebUI.
+
 ## 5.5.9 — 2026-12-08
 
 Corrección del Bluetooth: vuelta de **NimBLE-Arduino a la 2.5.2**.
