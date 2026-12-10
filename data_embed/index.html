@@ -148,7 +148,7 @@ var CFG = {
     { callsign:"NOCALL-7",  symbol:"[", overlay:"/", micE:"110", comment:"",                  smartBeaconActive:true,  smartBeaconSetting:6, interval:30, gpsEcoMode:true, profileLabel:"APRS 2", status:"", aisProfile:false },
     { callsign:"NOCALL-13", symbol:"_", overlay:"/", micE:"",    comment:"",                  smartBeaconActive:false, smartBeaconSetting:0, interval:20, gpsEcoMode:true, profileLabel:"APRS 3", status:"", aisProfile:false },
     { callsign:"NOCALL-8",  symbol:"Y", overlay:"/", micE:"",    comment:"",                  smartBeaconActive:true,  smartBeaconSetting:5, interval:20, gpsEcoMode:true, profileLabel:"AIS",    status:"", aisProfile:true,
-      aisVesselType:3, aisName:"", aisCall:"", aisMmsi:0, aisLength:0, aisBeam:0, aisDraft:0 }
+      aisVesselType:3, aisName:"", aisMmsi:0, aisLength:0, aisBeam:0, aisDraft:0 }
   ],
   display:{ showSymbol:true, ecoMode:true, timeout:4, turn180:false, theme:0, splash:1, alertPopup:1, alertBuzz:3, rgbLed:1 },
   bluetooth:{ active:true, deviceName:"APRS LoRa+ Tracker", useBLE:true, useKISS:true, sppNmea:false, controlPin:123456 },
@@ -481,7 +481,6 @@ function estacion(){
       ["prof.callsign","ssid",["Indicativo-SSID","Callsign-SSID"]],
       ["prof.aisVesselType","s",["Tipo de embarcación","Vessel type"],null,AISTYPE,1],
       ["prof.aisName","t",["Nombre (máx. 20)","Name (max 20)"]],
-      ["prof.aisCall","t",["Distintivo marítimo","Maritime callsign"],["Del MMSI; vacío = el indicativo APRS","From the MMSI; empty = the APRS callsign"]],
       ["prof.aisMmsi","n",["MMSI (9 cifras)","MMSI (9 digits)"]]
     ],true);
     h+=cardOf(["Dimensiones","Dimensions"],[
@@ -1111,7 +1110,7 @@ document.addEventListener("change",function(e){ var el=e.target,k=el.getAttribut
   if(!k) return;
   var old=get(k),v=el.type==="checkbox"?el.checked:el.value;
   if(el.type==="number"||typeof old==="number"){ var num=parseFloat(v); v=isNaN(num)?0:num; } else if(typeof old==="boolean"&&el.type!=="checkbox") v=(v==="true");
-  if(typeof v==="string"&&/(callsign|locator|path|aprsPath|Calls|aisCall|aisName|followFilter)$/.test(k)) v=v.toUpperCase().trim();   // como hacía el firmware al guardar
+  if(typeof v==="string"&&/(callsign|locator|path|aprsPath|Calls|aisName|followFilter)$/.test(k)) v=v.toUpperCase().trim();   // como hacía el firmware al guardar
   set(k,v); applySym(); if(el.getAttribute("data-re")) render(); });
 document.addEventListener("click",function(e){
   var bt=e.target.closest?e.target.closest("button"):null; if(!bt){ document.getElementById("themeMenu").classList.remove("open"); return; }
