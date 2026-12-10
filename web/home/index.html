@@ -284,6 +284,10 @@
     .thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
     .thumbs button { flex: 0 0 auto; width: 132px; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; scroll-snap-align: center; opacity: .7; }
     .thumbs button img { width: 100%; height: auto; display: block; border-radius: 6px; aspect-ratio: 1024 / 600; }
+    .frame.phone { max-width: 300px; padding: 14px 14px 30px; }
+    .frame.phone img { aspect-ratio: 420 / 919; background: #0B1118; }
+    .thumbs.phone button { width: 58px; }
+    .thumbs.phone button img { aspect-ratio: 420 / 919; background: #0B1118; }
     .thumbs button.on { border-color: var(--green); opacity: 1; }
     .thumbs button:hover { opacity: 1; }
     @media (max-width: 760px) { .frame { padding: 8px 8px 28px; border-radius: 16px; } .scnav { width: 36px; height: 36px; font-size: 1.4rem; } .scnav.prev { left: 4px; } .scnav.next { right: 4px; } .bezel { font-size: .65rem; bottom: 7px; } .thumbs button { width: 104px; } }
@@ -614,7 +618,16 @@
         <div class="kicker" data-i="appK"></div>
         <h2 data-i="appT"></h2>
         <p class="lead" data-h="appL"></p>
-        <div class="shots hd phone"><figure><a href="img/app/main.jpg" target="_blank" rel="noopener"><img src="img/app/main.jpg" width="420" height="919" loading="lazy" data-alt="app_main"></a><figcaption data-i="app_main"></figcaption></figure><figure><a href="img/app/stationlist.jpg" target="_blank" rel="noopener"><img src="img/app/stationlist.jpg" width="420" height="919" loading="lazy" data-alt="app_stationlist"></a><figcaption data-i="app_stationlist"></figcaption></figure><figure><a href="img/app/stationdetail.jpg" target="_blank" rel="noopener"><img src="img/app/stationdetail.jpg" width="420" height="919" loading="lazy" data-alt="app_stationdetail"></a><figcaption data-i="app_stationdetail"></figcaption></figure><figure><a href="img/app/messages.jpg" target="_blank" rel="noopener"><img src="img/app/messages.jpg" width="420" height="919" loading="lazy" data-alt="app_messages"></a><figcaption data-i="app_messages"></figcaption></figure><figure><a href="img/app/messagedetail.jpg" target="_blank" rel="noopener"><img src="img/app/messagedetail.jpg" width="420" height="919" loading="lazy" data-alt="app_messagedetail"></a><figcaption data-i="app_messagedetail"></figcaption></figure><figure><a href="img/app/map.jpg" target="_blank" rel="noopener"><img src="img/app/map.jpg" width="420" height="919" loading="lazy" data-alt="app_map"></a><figcaption data-i="app_map"></figcaption></figure><figure><a href="img/app/wx.jpg" target="_blank" rel="noopener"><img src="img/app/wx.jpg" width="420" height="919" loading="lazy" data-alt="app_wx"></a><figcaption data-i="app_wx"></figcaption></figure><figure><a href="img/app/dxcluster.jpg" target="_blank" rel="noopener"><img src="img/app/dxcluster.jpg" width="420" height="919" loading="lazy" data-alt="app_dxcluster"></a><figcaption data-i="app_dxcluster"></figcaption></figure><figure><a href="img/app/alert.jpg" target="_blank" rel="noopener"><img src="img/app/alert.jpg" width="420" height="919" loading="lazy" data-alt="app_alert"></a><figcaption data-i="app_alert"></figcaption></figure></div>
+        <div class="showcase app">
+            <div class="frame phone">
+                <img id="scMainApp" src="img/app/main.jpg" width="420" height="919" alt="">
+                <button class="scnav prev" type="button" aria-label="&lt;" id="scPrevApp">‹</button>
+                <button class="scnav next" type="button" aria-label="&gt;" id="scNextApp">›</button>
+                <div class="bezel">APRS LoRa+ · Android</div>
+            </div>
+            <p class="sc-cap"><b id="scTitleApp"></b> <span id="scTextApp"></span> <span class="sc-n" id="scNApp"></span></p>
+            <div class="thumbs phone" id="scThumbsApp"></div>
+        </div>
         <p class="shotnote" data-i="appNote"></p>
     </div>
 </section>
@@ -1382,6 +1395,30 @@ let lang = "es";
 try { lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("alp_lang") || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en"); } catch (e) {}
 if (lang !== "en") lang = "es";
 
+const SCA = [
+    ["main","Radio","Radio","dos bandas (A tracker LoRa, B CAT), S-meter, baliza, iGate y rotor","two bands (A LoRa tracker, B CAT), S-meter, beacon, iGate and rotor"],
+    ["stationlist","Estaciones","Stations","lista de estaciones oídas, con símbolo APRS, distancia y rumbo","heard-stations list, with APRS symbol, distance and bearing"],
+    ["stationdetail","Detalle de estación","Station detail","paquete decodificado, GO TO y rotor","decoded packet, GO TO and rotor"],
+    ["messages","Mensajes","Messages","APRS: RX, TX, boletines y acuses","APRS: RX, TX, bulletins and acks"],
+    ["messagedetail","Conversación","Conversation","respuesta con el estado del envío","reply with delivery status"],
+    ["map","Mapa","Map","capas: estaciones APRS, anillos de alcance y haz del rotor","layers: APRS stations, range rings and rotor beam"],
+    ["wx","Meteorología","Weather","estaciones meteorológicas APRS: viento, presión y tendencia","APRS weather stations: wind, pressure and trend"],
+    ["dxcluster","DX Cluster","DX Cluster","y RBN → sintonizar el SDR, CAT y apuntar el rotor","and RBN → tune the SDR, CAT and aim the rotor"],
+    ["alert","Alertas","Alerts","de emergencia: baliza APRS, AIS y EAI, con GO TO","emergency: APRS beacon, AIS and EAI, with GO TO"]
+];
+let scAI = 0;
+function scShowApp(i, scroll) {
+    const es = lang === "es";
+    scAI = (i + SCA.length) % SCA.length;
+    const [f, te, tn, xe, xn] = SCA[scAI];
+    const img = document.getElementById("scMainApp");
+    img.src = "img/app/" + f + ".jpg"; img.alt = es ? te : tn;
+    document.getElementById("scTitleApp").textContent = es ? te : tn;
+    document.getElementById("scTextApp").textContent = es ? xe : xn;
+    document.getElementById("scNApp").textContent = (scAI + 1) + " / " + SCA.length;
+    document.querySelectorAll("#scThumbsApp button").forEach((b, k) => b.classList.toggle("on", k === scAI));
+    if (scroll) { const b = document.querySelectorAll("#scThumbsApp button")[scAI]; if (b) b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }
+}
 function render() {
     const t = T[lang], es = lang === "es";
     document.documentElement.lang = lang;
@@ -1399,6 +1436,8 @@ function render() {
         `<figure><img src="img/ex/${f}.png" width="480" height="240" loading="lazy" alt="${es ? ce : cn}"><figcaption>${es ? ce : cn}</figcaption></figure>`).join(""); });
     document.getElementById("scThumbs").innerHTML = SC.map(([f, te, tn], k) => `<button type="button" data-k="${k}" title="${es ? te : tn}"><img src="img/disp/${f}.png" width="1024" height="600" loading="lazy" alt="${es ? te : tn}"></button>`).join("");
     scShow(scI, false);
+    document.getElementById("scThumbsApp").innerHTML = SCA.map(([f, te, tn], k) => `<button type="button" data-k="${k}" title="${es ? te : tn}"><img src="img/app/${f}.jpg" width="420" height="919" loading="lazy" alt="${es ? te : tn}"></button>`).join("");
+    scShowApp(scAI, false);
     document.getElementById("faqList").innerHTML = FAQ.map(([qe, qn, ae, an]) => `<details><summary>${es ? qe : qn}</summary><p>${es ? ae : an}</p></details>`).join("");
     document.querySelectorAll("img[data-alt]").forEach(el => { el.alt = t[el.dataset.alt] ?? ""; });
     document.getElementById("lang").textContent = t.other;
@@ -1426,6 +1465,12 @@ document.getElementById("themeBtn").addEventListener("click", () => {      // Au
 document.getElementById("scThumbs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) scShow(+b.dataset.k, true); });
 document.getElementById("scPrev").addEventListener("click", () => scShow(scI - 1, true));
 document.getElementById("scNext").addEventListener("click", () => scShow(scI + 1, true));
+document.getElementById("scThumbsApp").addEventListener("click", e => { const b = e.target.closest("button"); if (b) scShowApp(+b.dataset.k, true); });
+document.getElementById("scPrevApp").addEventListener("click", () => scShowApp(scAI - 1, true));
+document.getElementById("scNextApp").addEventListener("click", () => scShowApp(scAI + 1, true));
+(() => { let x0 = null; const fr = document.querySelector(".frame.phone"); if (!fr) return;
+    fr.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+    fr.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) scShowApp(scAI + (dx < 0 ? 1 : -1), true); }, { passive: true }); })();
 document.addEventListener("keydown", e => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;   // solo las flechas leen geometria: evita el reflujo forzado en cada tecla (INP)
     const r = document.querySelector(".showcase").getBoundingClientRect();
