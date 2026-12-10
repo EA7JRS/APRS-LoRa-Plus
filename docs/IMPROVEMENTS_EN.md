@@ -40,6 +40,16 @@ The base firmware runs LoRa APRS only. APRS LoRa+ adds, on the same boards:
 ### Sensors
 - Barometer, **IMU**, magnetometer, RTC and the **WMM** world magnetic model.
 
+### On-board calculations (no internet)
+All from the device's own GPS, clock and sensors, offline:
+- **Distances and bearings** by great circle (geodesy).
+- **Sun and Moon**: rise, set, phase, eclipses, EME and equilibrium tides (Meeus).
+- **Magnetic declination** from the **WMM** model (embedded coefficients).
+- **Sensor weather**: dew point, wind chill, heat index, Beaufort, barometric trend and **sea-level pressure (QNH)** using the standard hypsometric formula (station pressure, GPS altitude and temperature).
+- **Calibrated compass**: automatic magnetometer calibration (hard-iron, by turning the device flat through a full turn; stored in `/mag_cal.dat`), with **IMU** compensation (samples only when level), **gyro**-guided smoothing, **true north** from the WMM declination and learned **mounting offset** from GPS heading.
+
+> **HF propagation** (MUF/FOT/LUF, band conditions) and the **weather forecast** do need internet: space weather (SFI, Kp, SSN) and ionosonde data are fetched by the app (SWPC/KC2G), and the forecast comes from OpenWeatherMap/AEMET.
+
 ### Band plan
 - Automatic **IARU** region selection based on GPS.
 

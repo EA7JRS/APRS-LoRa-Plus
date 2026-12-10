@@ -440,6 +440,7 @@
                     <li data-h="imp6"><b>iGate conforme a APRS-IS</b> — recepción a servidores Tier2 según las normas (qAO, sin duplicados) y reporte a PSK Reporter.</li>
                     <li data-h="imp7"><b>Actualización del iGate/digipeater</b> — se actualiza por internet, de forma automática o manual, y avisa cuando hay una versión nueva.</li>
                     <li data-h="imp8"><b>Cálculos a bordo, sin internet</b> — distancias y rumbos por círculo máximo, declinación magnética con el modelo WMM, Sol y Luna (orto, ocaso, fase y almanaque) y meteorología a partir de los sensores (rocío, sensación térmica, Beaufort, tendencia de presión y presión reducida al nivel del mar / QNH según la fórmula hipsométrica estándar), todo con el GPS, la fecha y los sensores del propio equipo.</li>
+                    <li data-h="imp9"><b>Brújula calibrada</b> — calibración automática del magnetómetro (hierro duro, girando el equipo), compensada con el IMU y el giroscopio, con norte verdadero por el WMM y ajuste del desfase de montaje con el rumbo del GPS.</li>
                 </ul>
             </div>
             <div><h3 data-i="goodT"></h3><ul><li data-h="g1"></li><li data-h="g2"></li><li data-h="g3"></li><li data-h="g4"></li><li data-h="g5"></li></ul></div>
@@ -1161,6 +1162,7 @@ const T = {
         imp6: "<b>iGate conforme a APRS-IS</b> — recepción a servidores Tier2 según las normas (qAO, sin duplicados) y reporte a PSK Reporter.",
         imp7: "<b>Actualización del iGate/digipeater</b> — se actualiza por internet, de forma automática o manual, y avisa cuando hay una versión nueva.",
         imp8: "<b>Cálculos a bordo, sin internet</b> — distancias y rumbos por círculo máximo, declinación magnética con el modelo WMM, Sol y Luna (orto, ocaso, fase y almanaque) y meteorología a partir de los sensores (rocío, sensación térmica, Beaufort, tendencia de presión y presión reducida al nivel del mar / QNH según la fórmula hipsométrica estándar), todo con el GPS, la fecha y los sensores del propio equipo.",
+        imp9: "<b>Brújula calibrada</b> — calibración automática del magnetómetro (hierro duro, girando el equipo), compensada con el IMU y el giroscopio, con norte verdadero por el WMM y ajuste del desfase de montaje con el rumbo del GPS.",
         goodT: "Buenas prácticas",
         g1: "<b>Baliza con cabeza:</b> SmartBeacon en movimiento y cada 15–30 minutos parado. Una estación fija no necesita más.",
         g2: "<b>Camino corto:</b> <span class=\"mono\">WIDE1-1</span> o ninguno. Los digipetidores LoRa están en sitios altos; más saltos solo llenan el canal.",
@@ -1355,6 +1357,7 @@ const T = {
         imp6: "<b>APRS-IS-compliant iGate</b> — receive-only upload to Tier2 servers by the book (qAO, no duplicates) and PSK Reporter spotting.",
         imp7: "<b>iGate/digipeater updates</b> — updates itself over the internet, automatically or manually, and notifies you when a new version is available.",
         imp8: "<b>On-board calculations, no internet</b> — great-circle distances and bearings, magnetic declination from the WMM model, Sun and Moon (rise, set, phase and almanac) and sensor-based weather (dew point, wind chill, Beaufort, pressure trend and sea-level pressure / QNH using the standard hypsometric formula), all from the device's own GPS, clock and sensors.",
+        imp9: "<b>Calibrated compass</b> — automatic magnetometer calibration (hard-iron, by turning the device), IMU- and gyro-compensated, with true north from the WMM and mounting-offset alignment from GPS heading.",
         goodT: "Good practice",
         g1: "<b>Beacon sensibly:</b> SmartBeacon on the move and every 15–30 minutes when parked. A fixed station needs no more.",
         g2: "<b>Short path:</b> <span class=\"mono\">WIDE1-1</span> or none. LoRa digipeaters sit on high sites; extra hops only fill the channel.",
