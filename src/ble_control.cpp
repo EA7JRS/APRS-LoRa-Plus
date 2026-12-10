@@ -779,7 +779,7 @@ namespace {
         #endif
     }
 
-    void fillHeard(JW& j, int from, int cnt) {                  // el mismo contenido por BLE (orden heard) y por la WebUI (/api/heard)
+    void fillHeard(JW& j, int from, int cnt) {                  // contenido de la orden heard
         #ifdef HAS_APRS_PAGES
             j.num("tot", PAGES_Utils::heardCount());
             j.unum("pkts", PAGES_Utils::heardPackets());
@@ -2505,8 +2505,7 @@ namespace BLE_Control {
 
     String statusJson() { return statusJsonBuild(); }
 
-    // Estaciones oidas y registro de mensajes para la WebUI (solo lectura; mismos campos que las ordenes heard y msgs)
-    String heardJson(int from, int cnt) { JW j("heard"); fillHeard(j, max(0, from), constrain(cnt, 1, 12)); j.s += '}'; return j.s; }
+    // Registro de mensajes para la WebUI (solo lectura; mismos campos que la orden msgs)
     String msgsJson(int from, int cnt)  { JW j("msgs");  fillMsgs(j, max(0, from), constrain(cnt, 1, 20));  j.s += '}'; return j.s; }
 
 
