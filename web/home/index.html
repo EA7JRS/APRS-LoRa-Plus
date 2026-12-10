@@ -329,6 +329,7 @@
         <p><a href="install/">Web installer / Instalador</a> ·
             <a href="firmware/tracker/">Tracker firmware / Firmware del tracker</a> ·
             <a href="firmware/igate/">iGate &amp; digipeater firmware / Firmware iGate</a> ·
+            <a href="nautica/">Marine / Náutica</a> ·
             <a href="https://github.com/EA7JRS/APRS-LoRa-Plus/blob/main/docs/USER_MANUAL_EN.md">User manual</a> ·
             <a href="https://www.qrz.com/db/EA7JRS">QRZ EA7JRS</a> ·
             <a href="privacy.html">Privacy</a></p>
@@ -553,20 +554,10 @@
 
 <section id="plotter">
     <div class="wrap">
-        <div class="kicker" data-i="ncK"></div>
-        <h2 data-i="ncT"></h2>
-        <p class="lead" data-h="ncL"></p>
-        <div class="two">
-            <div><h3 data-i="ncPlT"></h3><ul><li data-h="np1"></li><li data-h="np2"></li><li data-h="np3"></li><li data-h="np4"></li><li data-h="np5"></li></ul></div>
-            <div><h3 data-i="ncDataT"></h3><ul><li data-h="nd1"></li><li data-h="nd2"></li><li data-h="nd3"></li><li data-h="nd4"></li></ul></div>
-        </div>
-        <div class="shots hd"><figure><a href="img/nav/carta.png" target="_blank" rel="noopener"><img src="img/nav/carta.png" width="1024" height="600" loading="lazy" data-alt="nc_carta"></a><figcaption data-i="nc_carta"></figcaption></figure><figure><a href="img/nav/radar.png" target="_blank" rel="noopener"><img src="img/nav/radar.png" width="1024" height="600" loading="lazy" data-alt="nc_radar"></a><figcaption data-i="nc_radar"></figcaption></figure><figure><a href="img/nav/instrumentos.png" target="_blank" rel="noopener"><img src="img/nav/instrumentos.png" width="1024" height="600" loading="lazy" data-alt="nc_instrumentos"></a><figcaption data-i="nc_instrumentos"></figcaption></figure><figure><a href="img/nav/viento.png" target="_blank" rel="noopener"><img src="img/nav/viento.png" width="1024" height="600" loading="lazy" data-alt="nc_viento"></a><figcaption data-i="nc_viento"></figcaption></figure><figure><a href="img/nav/piloto.png" target="_blank" rel="noopener"><img src="img/nav/piloto.png" width="1024" height="600" loading="lazy" data-alt="nc_piloto"></a><figcaption data-i="nc_piloto"></figcaption></figure><figure><a href="img/nav/alerta.png" target="_blank" rel="noopener"><img src="img/nav/alerta.png" width="1024" height="600" loading="lazy" data-alt="nc_alerta"></a><figcaption data-i="nc_alerta"></figcaption></figure></div>
-        <div class="two" style="margin-top:40px">
-            <div><h3 data-i="ncWT"></h3><p data-h="ncWP"></p></div>
-            <div><ul style="margin-top:8px"><li data-h="nw1"></li><li data-h="nw2"></li><li data-h="nw3"></li><li data-h="nw4"></li></ul></div>
-        </div>
-        <div class="shots hd sq"><figure><a href="img/nav/w_rosa.png" target="_blank" rel="noopener"><img src="img/nav/w_rosa.png" width="480" height="480" loading="lazy" data-alt="nc_w_rosa"></a><figcaption data-i="nc_w_rosa"></figcaption></figure><figure><a href="img/nav/w_viento.png" target="_blank" rel="noopener"><img src="img/nav/w_viento.png" width="480" height="480" loading="lazy" data-alt="nc_w_viento"></a><figcaption data-i="nc_w_viento"></figcaption></figure><figure><a href="img/nav/w_historial.png" target="_blank" rel="noopener"><img src="img/nav/w_historial.png" width="480" height="480" loading="lazy" data-alt="nc_w_historial"></a><figcaption data-i="nc_w_historial"></figcaption></figure><figure><a href="img/nav/w_noche.png" target="_blank" rel="noopener"><img src="img/nav/w_noche.png" width="480" height="480" loading="lazy" data-alt="nc_w_noche"></a><figcaption data-i="nc_w_noche"></figcaption></figure></div>
-        <p class="shotnote" data-i="ncNote"></p>
+        <div class="kicker" data-i="ncK">Náutica</div>
+        <h2 data-i="ncT">Plotter náutico y accesorio de viento</h2>
+        <p class="lead" data-h="ncL">APRS LoRa+ también va al mar: un <b>plotter</b> en la Waveshare ESP32-S3-Touch-LCD-7B (7″, 1024 × 600, táctil) y un <b>instrumento de viento</b> de 4″ que se le conecta. Diseño propio, pensado para un velero y para trabajar sin internet.</p>
+        <p style="margin-top:18px"><a class="btn" href="/nautica/" data-i="ncMore">Ver la náutica →</a></p>
     </div>
 </section>
 
@@ -717,7 +708,7 @@
 <footer>
     <div class="wrap">
         <span class="fbrand"><img src="img/icon.png" width="22" height="22" alt="">APRS LoRa+ · © 2026 Manuel - EA7JRS · GPL-3.0</span>
-        <span><a href="firmware/tracker/">Firmware tracker</a> · <a href="firmware/igate/">Firmware iGate</a></span>
+        <span><a href="firmware/tracker/">Firmware tracker</a> · <a href="firmware/igate/">Firmware iGate</a> · <a href="nautica/">Náutica</a></span>
         <span data-i="author"></span>
         <span data-i="base"></span>
         <span><a href="https://www.qrz.com/db/EA7JRS" target="_blank" rel="noopener">QRZ EA7JRS</a> · <a href="https://www.youtube.com/@EA7JRS" target="_blank" rel="noopener">YouTube @EA7JRS</a> · <a href="mailto:ea7jrs.manuel@gmail.com" data-i="contact"></a> · <a href="privacy.html" data-i="privacy"></a></span>
@@ -1050,6 +1041,7 @@ const T = {
         thAuto: "Auto", thLight: "Claro", thDark: "Oscuro", thTip: "Tema: automático (el del sistema), claro u oscuro",
         ncK: "Náutica", ncT: "Plotter náutico y accesorio de viento",
         ncL: "APRS LoRa+ también va al mar: un <b>plotter</b> en la Waveshare ESP32-S3-Touch-LCD-7B (7″, 1024 × 600, táctil) y un <b>instrumento de viento</b> de 4″ que se le conecta. Diseño propio, pensado para un velero y para trabajar sin internet.",
+        ncMore: "Ver la náutica →",
         ncPlT: "El plotter",
         np1: "<b>Carta</b> con teselas de la tarjeta microSD (OpenSeaMap, IGN, ortofoto), derrota, waypoints, rutas, medir, MOB e «Ir a».",
         np2: "<b>Radar AIS</b> con CPA / TCPA, ficha de cada blanco y ventana de riesgo de colisión; las estaciones APRS oídas por el tracker también salen como blancos.",
@@ -1245,6 +1237,7 @@ const T = {
         thAuto: "Auto", thLight: "Light", thDark: "Dark", thTip: "Theme: automatic (the system's), light or dark",
         ncK: "Marine", ncT: "Marine plotter and wind accessory",
         ncL: "APRS LoRa+ goes to sea too: a <b>plotter</b> on the Waveshare ESP32-S3-Touch-LCD-7B (7″, 1024 × 600, touch) and a 4″ <b>wind instrument</b> that connects to it. Our own design, made for a sailing boat and for working without internet.",
+        ncMore: "Explore the marine kit →",
         ncPlT: "The plotter",
         np1: "<b>Chart</b> with tiles from the microSD card (OpenSeaMap, IGN, aerial imagery), track, waypoints, routes, measuring, MOB and Go to.",
         np2: "<b>AIS radar</b> with CPA / TCPA, a card for each target and a collision-risk window; APRS stations heard by the tracker show up as targets too.",

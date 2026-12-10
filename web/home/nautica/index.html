@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Náutica APRS LoRa+ — plotter, viento, AIS y pasarelas NMEA 2000</title>
+<meta name="description" content="El ecosistema marino de APRS LoRa+: plotter náutico para Waveshare de 7″ (carta, radar AIS, rutas, fondeo, piloto, avisos y navegación astronómica), instrumento de viento de 4″, transponder AIS por APRS y pasarelas NMEA 2000 y OBD-II. Software libre GPL-3 de EA7JRS.">
+<link rel="canonical" href="https://aprsloraplus.com/nautica/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="APRS LoRa+">
+<meta property="og:title" content="Náutica APRS LoRa+ — plotter, viento, AIS y NMEA 2000">
+<meta property="og:description" content="Plotter náutico de 7″ (carta, radar AIS, rutas, fondeo, piloto, avisos), instrumento de viento de 4″, transponder AIS por APRS y pasarelas NMEA 2000 y OBD-II.">
+<meta property="og:url" content="https://aprsloraplus.com/nautica/">
+<meta property="og:image" content="https://aprsloraplus.com/img/aprs-lora-plus-banner.jpg">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Náutica APRS LoRa+ — plotter, viento, AIS y NMEA 2000">
+<meta name="twitter:description" content="Plotter náutico de 7″, instrumento de viento de 4″, transponder AIS por APRS y pasarelas NMEA 2000 y OBD-II.">
+<meta name="twitter:image" content="https://aprsloraplus.com/img/aprs-lora-plus-banner.jpg">
+<!-- Copyright (C) 2026 Manuel - EA7JRS. SPDX-License-Identifier: GPL-3.0-or-later. Pagina del ecosistema nautico APRS LoRa+. -->
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=optional"></noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "APRS LoRa+ marine plotter",
+      "description": "Plotter náutico APRS LoRa+ para la Waveshare ESP32-S3 de 7″: carta con teselas, radar AIS con alarma de colisión, rutas y waypoints (GPX), vigilancia de fondeo, viento, datos de ruta al piloto (NMEA 0183), avisos oficiales y navegación astronómica. Lee NMEA 2000, NMEA 0183, Signal K y el tracker APRS LoRa+ por BLE.",
+      "applicationCategory": "Marine navigation / chartplotter firmware",
+      "operatingSystem": "ESP32-S3",
+      "softwareVersion": "5.5.9",
+      "downloadUrl": "https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter/releases",
+      "installUrl": "https://aprsloraplus.com/install/",
+      "codeRepository": "https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "isAccessibleForFree": true,
+      "author": {"@type": "Person", "name": "Manuel", "alternateName": "EA7JRS", "url": "https://www.qrz.com/db/EA7JRS"},
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "APRS LoRa+", "item": "https://aprsloraplus.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Náutica", "item": "https://aprsloraplus.com/nautica/"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+    :root {
+        --bg: #131A22; --bg2: #18212B; --card: #1C2631; --line: #2B3A4A; --text: #E8EEF3; --sub: #B6C2CE; --muted: #8C9AA8;
+        --green: #3CE68A; --cyan: #28B5E1; --amber: #FFB347; --green-ink: #3CE68A; --cyan-ink: #28B5E1; --amber-ink: #FFB347; --hdr: rgba(19,26,34,.92); --glow: #1D2A36; --ico: #22303D;
+        color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) {
+            --bg: #F4F7FA; --bg2: #E9EFF4; --card: #FFFFFF; --line: #D2DBE3; --text: #13202B; --sub: #3D4E5D; --muted: #59697A;
+            --green: #0E9A52; --cyan: #1A86B3; --amber: #B5650A; --green-ink: #0A7A40; --cyan-ink: #156F93; --amber-ink: #9C5607; --hdr: rgba(244,247,250,.92); --glow: #E3ECF3; --ico: #EAF1F6; color-scheme: light;
+        }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+    a { color: var(--cyan-ink); }
+    h1, h2, h3 { font-family: "Barlow Condensed", Barlow, sans-serif; line-height: 1.12; text-wrap: balance; }
+    h1 { font-size: clamp(1.9rem, 6vw, 3rem); margin: 0 0 .3em; }
+    h2 { font-size: clamp(1.4rem, 4.5vw, 2rem); margin: 1.6em 0 .5em; }
+    header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--hdr); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--hdr); z-index: 11; }
+    header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 1.15rem "Barlow Condensed", sans-serif; color: var(--text); text-decoration: none; letter-spacing: .3px; }
+    .brand img { width: 30px; height: 30px; border-radius: 6px; }
+    .brand b { color: var(--green-ink); }
+    .hero { padding: 36px 0 24px; background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, var(--bg) 70%); }
+    .lead { color: var(--sub); font-size: 1.1rem; max-width: 62ch; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 4px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font: 600 1.02rem Barlow, sans-serif; border: 1px solid var(--line); color: var(--text); background: var(--card); text-decoration: none; }
+    .btn.primary { background: var(--green); border-color: var(--green); color: #0F1A14; }
+    .btn.cyan { background: #28B5E1; border-color: #28B5E1; color: #08222C; }
+    .ver { display: inline-block; margin-top: 14px; font: 600 .95rem "Share Tech Mono", monospace; color: var(--amber-ink); }
+    section { padding: 8px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 10px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; }
+    .card h3 { margin: 0 0 .35em; font-size: 1.15rem; color: var(--green-ink); }
+    .card p { margin: 0 0 .5em; color: var(--sub); font-size: .98rem; }
+    .card a { font-size: .95rem; font-weight: 600; }
+    .boards { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .boards span { border: 1px solid var(--line); border-radius: 8px; padding: 4px 11px; color: var(--sub); font-size: .92rem; background: var(--card); min-width: 0; }
+    .en { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--sub); }
+    .en h2 { color: var(--muted); }
+    footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 24px 0 40px; color: var(--muted); font-size: .92rem; }
+    footer a { color: var(--sub); }
+    footer .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+    <div class="wrap">
+        <a class="brand" href="/"><img src="/img/icon.png" alt="" width="30" height="30">APRS&nbsp;LoRa<b>+</b></a>
+        <a class="btn" href="/install/">Instalador · Installer</a>
+    </div>
+</header>
+
+<main>
+<section class="hero">
+    <div class="wrap">
+        <h1>Náutica APRS LoRa+</h1>
+        <p class="lead">El ecosistema marino de APRS LoRa+: un <b>plotter náutico</b> para la Waveshare de 7″, un <b>instrumento de viento</b> de 4″, un <b>transponder AIS</b> por APRS y <b>pasarelas NMEA 2000</b> para llevar las estaciones APRS y los datos del motor a tu plotter del barco. Software libre (GPL-3) de Manuel, EA7JRS.</p>
+        <div class="cta">
+            <a class="btn primary" href="/install/">Instalar por USB</a>
+            <a class="btn cyan" href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Código del plotter</a>
+        </div>
+        <span class="ver">Versión actual: 5.5.9</span>
+    </div>
+</section>
+
+<section>
+    <div class="wrap">
+        <h2>Equipos</h2>
+        <div class="grid">
+            <div class="card"><h3>Plotter náutico (7″)</h3><p>Waveshare ESP32-S3 de 7″: carta, radar AIS, rutas, fondeo, viento, datos al piloto y avisos. Lee NMEA 2000, NMEA 0183, Signal K y el tracker APRS LoRa+ por BLE.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Repositorio →</a></div>
+            <div class="card"><h3>Instrumento de viento (4″)</h3><p>Waveshare ESP32-S3 de 4″ que lee el NASA Target 2 Wind (MWV): rosa, números e historial, y lo pasa al plotter por BLE, NMEA 2000 o WiFi.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Repositorio →</a></div>
+            <div class="card"><h3>Transponder MAPRS</h3><p>Variante del tracker en la LilyGO T3 (433 MHz): hace de transponder AIS por APRS LoRa y mantiene los datos del barco sincronizados con el plotter.</p></div>
+            <div class="card"><h3>Pasarela NMEA 2000</h3><p>XIAO ESP32-S3 con CAN: las estaciones APRS aparecen como blancos AIS en el plotter del barco (Garmin GPSMAP y otros).</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-NMEA2000">Repositorio →</a></div>
+            <div class="card"><h3>Pasarela OBD-II</h3><p>Datos del motor del coche como indicadores en el plotter APRS LoRa+ y en Garmin, por NMEA 2000.</p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-OBD2">Repositorio →</a></div>
+        </div>
+
+        <h2>Qué hace el plotter</h2>
+        <div class="grid">
+            <div class="card"><h3>Carta</h3><p>Cartas en teselas desde la microSD (OpenSeaMap, IGN, ortofoto PNOA, carta del IHM), con costa de reserva y medición.</p></div>
+            <div class="card"><h3>Radar AIS</h3><p>Blancos AIS con rumbo y vector, CPA / TCPA y <b>alarma de colisión</b>; ficha de cada buque y silenciado por barco.</p></div>
+            <div class="card"><h3>Rutas y waypoints</h3><p>Waypoints y rutas en GPX, navegación loxodrómica/ortodrómica, derrota, MOB y datos de ruta al piloto (NMEA 0183, Raymarine ST2000+).</p></div>
+            <div class="card"><h3>Fondeo</h3><p>Vigilancia de fondeo con alarma de garreo y radio recomendado según cadena y sonda.</p></div>
+            <div class="card"><h3>Viento y meteo</h3><p>Viento aparente y real con Beaufort, punto de rocío, sensación térmica y presión al nivel del mar; relevo por internet si falla un sensor.</p></div>
+            <div class="card"><h3>Avisos</h3><p>Avisos oficiales (AEMET, MeteoAlarm, NWS, terremotos, tsunamis), NAVTEX y DSC, en una ventana de alerta.</p></div>
+            <div class="card"><h3>Navegación astronómica</h3><p>Rectas de altura del Sol, la Luna, los planetas y 157 estrellas; corriente, situación por demoras y tablilla de desvíos.</p></div>
+            <div class="card"><h3>Conectividad</h3><p>NMEA 2000 (escucha), NMEA 0183 por serie, Signal K, WiFi (TCP / UDP) y BLE con el tracker APRS LoRa+.</p></div>
+        </div>
+
+        <h2>Placas</h2>
+        <div class="boards">
+            <span>Waveshare ESP32-S3-Touch-LCD-7B (plotter)</span><span>Waveshare ESP32-S3-Touch-LCD-4 (viento)</span>
+            <span>LilyGO T3 (MAPRS)</span><span>XIAO ESP32-S3 + CAN (NMEA 2000 / OBD-II)</span>
+        </div>
+
+        <h2>Cómo instalar</h2>
+        <p class="lead" style="max-width:68ch">Conecta la placa por USB y abre el <a href="/install/">instalador web</a> en Chrome o Edge de escritorio (con Web Serial): en el grupo <b>Náutica</b> elige el plotter, el instrumento de viento o la pasarela y pulsa instalar. Las descargas y las notas de cada versión están en <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter/releases">GitHub</a>.</p>
+
+        <div class="en">
+            <h2>In English</h2>
+            <p><b>APRS LoRa+ marine ecosystem.</b> A <b>marine plotter</b> for the 7″ Waveshare (chart, AIS radar with collision alarm, GPX routes and waypoints, anchor watch, wind, autopilot route data over NMEA 0183, official alerts, NAVTEX / DSC and celestial navigation), a 4″ <b>wind instrument</b> that reads the NASA Target 2 Wind, an <b>AIS transponder</b> over APRS LoRa, and <b>NMEA 2000 gateways</b> that put APRS stations and car-engine data onto your boat's plotter (Garmin GPSMAP and others). The plotter reads NMEA 2000, NMEA 0183, Signal K and the APRS LoRa+ tracker over BLE. Free software (GPL-3) by Manuel, EA7JRS. <b>Current version: 5.5.9.</b> Install over <a href="/install/">USB from the browser</a> (Web Serial). Code and release notes on <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">GitHub</a>.</p>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer>
+    <div class="wrap">
+        <p>APRS LoRa+ · © 2026 Manuel - EA7JRS · Software libre <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3</a>.</p>
+        <div class="links">
+            <a href="/">Inicio</a>
+            <a href="/firmware/tracker/">Firmware tracker</a>
+            <a href="/firmware/igate/">Firmware iGate</a>
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter">Plotter</a>
+            <a href="https://github.com/EA7JRS/APRS-LoRa-Plus-NMEA2000">NMEA 2000</a>
+            <a href="https://www.qrz.com/db/EA7JRS">EA7JRS</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
