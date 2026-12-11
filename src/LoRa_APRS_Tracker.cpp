@@ -94,8 +94,8 @@ ____________________________________________________________________*/
 #endif
 
 
-String      versionDate             = "2026-12-08";
-String      versionNumber           = "5.5.9";
+String      versionDate             = "2026-12-11";
+String      versionNumber           = "5.5.10";
 const char* lastResetReason         = "";       // motivo del ultimo reinicio si no fue normal (fallo, vigilante, tension baja): log, pantalla y evento info
 
 // Rastro del arranque anterior en memoria RTC (sobrevive a un reinicio por fallo, no a quitar la alimentacion): modo, segundos

@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 **APRS LoRa+** es una ampliación del firmware [LoRa APRS Tracker](https://github.com/richonguzman/LoRa_APRS_Tracker) e [iGate](https://github.com/richonguzman/LoRa_APRS_iGate) de Ricardo Guzman (**CA2RXU**), bajo GPL-3.0. Este documento resume lo que APRS LoRa+ **añade o mejora** sobre esa base. Los archivos derivados de CA2RXU conservan su copyright original.
 
-Referencia de la comparación: tracker base **v4.0.2** → APRS LoRa+ **v5.5.9**.
+Referencia de la comparación: tracker base **v4.0.2** → APRS LoRa+ **v5.5.10**.
 
 | | Base CA2RXU | APRS LoRa+ |
 |---|---|---|
@@ -62,7 +62,7 @@ Todo con el GPS, la fecha y los sensores del propio equipo, sin conexión:
 - Tiempo por internet, alertas oficiales y recepción **DAPNET**.
 
 ### WebUI
-- Interfaz web ampliada con la configuración completa de todas las funciones nuevas.
+- Interfaz web propia (5.5.10), en una sola página y sin Bootstrap: secciones por tarea, español / inglés, temas, guía de pines de la placa, iconos APRS a color y comprobación de la configuración antes de guardar. Edita el JSON del equipo y lo guarda entero, y ocupa unos 85 kB menos que la anterior.
 
 ### Eficiencia
 - **CPU a 80 MHz** y suspensión del GPS: menor consumo y menos calor en la placa. El módulo de alimentación propio (`power_utils`) pasa de 491 a 701 líneas (+43 %) respecto a la base.

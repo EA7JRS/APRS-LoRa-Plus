@@ -23,11 +23,10 @@ Import("env")
 
 files = [
   'data_embed/index.html',
-  'data_embed/script.js',
-  'data_embed/style.css',
-  'data_embed/bootstrap.js',
-  'data_embed/bootstrap.css',
   'data_embed/favicon.png',
+  'data_embed/aprs-symbols-24-0.png',
+  'data_embed/aprs-symbols-24-1.png',
+  'data_embed/aprs-symbols-24-2.png',
 ]
 
 string_to_find_str = "String"
@@ -50,8 +49,6 @@ for src in files:
     content = f.read()
     
   if src == 'data_embed/index.html':
-    # quita la sangria de cada linea (no hay <pre> ni <textarea>): menos bytes en la particion
-    content = re.sub(rb'\n[ \t]+', b'\n', content)
     env_vars = env["BOARD"] + "<br>" + ','.join(env["BUILD_FLAGS"]).replace('-Werror -Wall,', '').replace(',-DELEGANTOTA_USE_ASYNC_WEBSERVER=1', '') + "<br>" + "Version date: " + versionDate
     current_date = datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S') + " UTC"
     build_info = f'{env_vars}<br>Build date: {current_date}'.encode()

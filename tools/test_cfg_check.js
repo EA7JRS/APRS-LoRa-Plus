@@ -7,14 +7,14 @@
  * later version. See <https://www.gnu.org/licenses/>.
  */
 
-// Tests of the WebUI configuration check (data_embed/script.js, between CFG_CHECK BEGIN and END).
+// Tests of the WebUI configuration check (data_embed/index.html, between CFG_CHECK BEGIN and END).
 //   node tools/test_cfg_check.js
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 
-const src = fs.readFileSync(path.join(__dirname, "..", "data_embed", "script.js"), "utf8");
+const src = fs.readFileSync(path.join(__dirname, "..", "data_embed", "index.html"), "utf8");
 const block = src.split("// ---- CFG_CHECK BEGIN ----")[1].split("// ---- CFG_CHECK END ----")[0];
 const { cfgRules, cfgPathHops } = new Function(block + "\nreturn { cfgRules, cfgPathHops };")();
 
