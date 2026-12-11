@@ -295,6 +295,7 @@ namespace {
         FC(CWConfig, squelchDbm,    FF_KEEP, 0, -130, 0),
         FC(CWConfig, beaconMin,     FF_REQUIRED | FF_KEEP, 0, 0, 240),
         FC(CWConfig, beaconDashes,  FF_KEEP, 0, 0, 4),
+        FC(CWConfig, fox,           FF_KEEP, 0, 0, 6),
         FB(CWConfig, beaconFreq,    0, 0),                                          // 0 = se completa con el perfil CW al terminar de leer
         FB(CWConfig, beaconPower,   0, 0),
         FC(CWConfig, beaconRegion,  0, 1, 1, 3),
@@ -1538,6 +1539,7 @@ void Configuration::setCwDefaults() {
     cw.trainerGapWpm = 10;
     cw.squelchDbm    = 0;
     cw.beaconMin = 0;
+    cw.fox = 0;                                 // sin zorro ARDF: baliza de texto
     cw.beaconDashes = 0;                        // sin rayas de potencia escalonada
     cw.beaconFreq = 432050000; cw.beaconPower = 17; cw.beaconRegion = 1;
     cw.keyFreq    = 432050000; cw.keyPower    = 17; cw.keyRegion    = 1;

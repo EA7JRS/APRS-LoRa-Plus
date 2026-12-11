@@ -4743,7 +4743,7 @@ namespace PAGES_Utils {
         bool finished = CWMorse::send(run.text, run.wpm, hooks);
         // Baliza CW con rayas de potencia escalonada (como las del IBP): tras el texto, rayas de 1 s a P, P-10, P-20 y P-30 dB.
         // Quien la oye sabe con que margen llega segun cuantas rayas distingue. El boton aborta igual que en el texto.
-        const uint8_t dashes = beacon ? (uint8_t)constrain(Config.cw.beaconDashes, 0, (int)CWMorse::DASHES_MAX) : 0;
+        const uint8_t dashes = (beacon && Config.cw.fox == 0) ? (uint8_t)constrain(Config.cw.beaconDashes, 0, (int)CWMorse::DASHES_MAX) : 0;     // el zorro, sin rayas
         if (finished && dashes >= 2) {
             const int base = LoRa_Utils::getPower();
             run.next = millis();
@@ -4781,9 +4781,58 @@ namespace PAGES_Utils {
         return sendCwText(message);
     }
 
+    // ---- Zorro ARDF (EA7JRS), como el de WaveX: MOE, MOI, MOS, MOH o MO5 repetidos durante su minuto de cada cinco (por el
+    // reloj UTC: el zorro n emite en los minutos n-1, n+4, ...), y al final quien es («DE indicativo»). MO es la baliza de
+    // llegada: «MO MO MO DE indicativo» cada beaconMin minutos. Va por el perfil CW Beacon, sin rayas de potencia.
+    static const char* const CW_FOX_ID[7] = { "", "MO", "MOE", "MOI", "MOS", "MOH", "MO5" };
+    static int cwFoxLastMin = -1;
+
+    int cwFox() { return constrain(Config.cw.fox, 0, 6); }
+
+    // Minuto de la tanda de cinco (0 a 4): por el reloj si esta en hora; si no, desde el arranque (los zorros no iran a la par)
+    int cwFoxSlot(int* minuteOut) {
+        const time_t now = time(nullptr);
+        const long minute = now > 1700000000L ? (long)(now / 60) : (long)(millis() / 60000UL);
+        if (minuteOut) *minuteOut = (int)(minute % 100000L);
+        return (int)(minute % 5);
+    }
+
+    bool sendCwFoxMinute(uint8_t fox) {
+        if (!LoRa_Utils::cwAvailable()) { showToast("CW: SX126x only"); return false; }
+        LoRa_Utils::cwSelect(true);
+        CwRun run;
+        snprintf(run.text, sizeof(run.text), "%s", CW_FOX_ID[fox]);
+        run.wpm     = (uint8_t)constrain(Config.cw.wpm, (int)CWMorse::WPM_MIN, (int)CWMorse::WPM_MAX);
+        run.armed   = !cwButtonDown();
+        run.keyDown = false;
+        logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "CW Tx", "---> fox %s, its minute (%u WPM)", run.text, run.wpm);
+        cwDraw(run, 0, "");
+        run.next = millis();
+        CWMorse::Hooks hooks = { cwKeyHook, cwWaitHook, cwProgressHook, &run };
+        const uint32_t started = millis();
+        bool ok = true;
+        while (ok && millis() - started < 50000UL) {                // las letras una y otra vez, unos 50 s
+            ok = CWMorse::send(run.text, run.wpm, hooks);
+            if (ok) ok = cwWaitHook(&run, CWMorse::dotMs(run.wpm) * 4UL);          // con el hueco de letra del final, espacio de palabra
+        }
+        if (ok) {                                                   // y quien es
+            String id = cwExpand("DE {CALL}");
+            snprintf(run.text, sizeof(run.text), "%s", id.c_str());
+            cwDraw(run, 0, "");
+            ok = CWMorse::send(run.text, run.wpm, hooks);
+        }
+        LoRa_Utils::cwEnd();
+        cwAppendString(String(">") + CW_FOX_ID[fox] + " ");
+        showToast(ok ? "Fox sent" : "Fox aborted");
+        return ok;
+    }
+
     // Emite la baliza CW una vez (perfil CW Beacon) y reprograma la siguiente
     void cwBeaconRun(uint32_t minutes) {
-        const bool done = sendCwText(cwExpand(Config.cw.beaconText), true);
+        const int fox = cwFox();
+        const bool done = fox >= 2 ? sendCwFoxMinute((uint8_t)fox)
+                        : fox == 1 ? sendCwText(cwExpand("MO MO MO DE {CALL}"), true)
+                        : sendCwText(cwExpand(Config.cw.beaconText), true);
         if (done) cwBeaconTxCount++;
         snprintf(cwBeaconStatus, sizeof(cwBeaconStatus), done ? "Sent #%u" : "Aborted", (unsigned)cwBeaconTxCount);
         cwBeaconStatusAt = millis() ? millis() : 1;
@@ -4793,8 +4842,18 @@ namespace PAGES_Utils {
     // Baliza CW autonoma: cada beaconMin minutos (10 si se activa a mano sin intervalo) emite beaconText. Solo en modo MORSE
     void cwBeaconPoll() {
         if (Config.operatingMode != MODE_MORSE) return;
-        if (!cwBeaconInit) { cwBeaconInit = true; cwBeaconOn = Config.cw.beaconMin > 0; cwBeaconNext = millis() + 10000UL; }
-        if (!cwBeaconOn || (int32_t)(millis() - cwBeaconNext) < 0) return;
+        if (!cwBeaconInit) { cwBeaconInit = true; cwBeaconOn = Config.cw.beaconMin > 0 || cwFox() >= 2; cwBeaconNext = millis() + 10000UL; }
+        if (!cwBeaconOn) return;
+        if (cwFox() >= 2) {                                         // zorro ARDF: su minuto de cada cinco, una vez
+            int minute = 0;
+            const int slot = cwFoxSlot(&minute);
+            if (slot != cwFox() - 2 || minute == cwFoxLastMin) return;
+            if (submenuOpen || sosState != SOS_IDLE || alarmShown) return;
+            cwFoxLastMin = minute;
+            cwBeaconRun(5);
+            return;
+        }
+        if ((int32_t)(millis() - cwBeaconNext) < 0) return;
         if (submenuOpen || sosState != SOS_IDLE || alarmShown) return;
         const uint32_t minutes = Config.cw.beaconMin > 0 ? (uint32_t)Config.cw.beaconMin : 10UL;
         cwBeaconRun(minutes);
@@ -4813,14 +4872,22 @@ namespace PAGES_Utils {
         const long freq  = Config.cw.beaconFreq > 0 ? Config.cw.beaconFreq : currentLoRaType->frequency;
         const uint32_t minutes = Config.cw.beaconMin > 0 ? (uint32_t)Config.cw.beaconMin : 10UL;
         row(0, "%.9s %uWPM %ddBm", bare.c_str(), (unsigned)wpm, power);
-        row(1, "%.4fMHz Every %um", freq / 1e6, (unsigned)minutes);
-        String message = cwExpand(Config.cw.beaconText);
+        const int fox = cwFox();
+        if (fox >= 2) row(1, "%.4fMHz min %d/5", freq / 1e6, fox - 1);
+        else          row(1, "%.4fMHz Every %um", freq / 1e6, (unsigned)minutes);
+        String message = fox >= 2 ? String("FOX ") + CW_FOX_ID[fox] + " " + CW_FOX_ID[fox] + ".. DE " + bare
+                       : fox == 1 ? cwExpand("MO MO MO DE {CALL}") : cwExpand(Config.cw.beaconText);
         if ((int)message.length() > COLS) message = message.substring(0, COLS - 1) + "~";
         row(2, "%s", message.length() ? message.c_str() : "(empty text)");
         if (cwBeaconStatus[0] && cwBeaconStatusAt && millis() - cwBeaconStatusAt < 8000UL) row(3, "%s", cwBeaconStatus);
         else if (!cwBeaconOn) row(3, "Beacon OFF");
         else {
             int32_t left = (int32_t)(cwBeaconNext - millis()) / 1000;
+            if (fox >= 2) {                                         // segundos hasta su minuto
+                const time_t now = time(nullptr);
+                const long sec = now > 1700000000L ? (long)now : (long)(millis() / 1000UL);
+                left = (int32_t)((((fox - 2) * 60L - sec % 300L) + 300L) % 300L);
+            }
             if (left < 0) left = 0;
             row(3, "Next TX %02d:%02d", (int)(left / 60), (int)(left % 60));
         }

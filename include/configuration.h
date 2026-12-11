@@ -558,6 +558,7 @@ public:
     int     squelchDbm;                         // CW por RF en recepcion: la portadora solo cuenta si supera este nivel (dBm, -130..-40); 0 = sin squelch (solo deteccion automatica)
     int     trainerGapWpm;                      // Farnsworth: velocidad efectiva de los espacios en el trainer (0 = igual que wpm)
     int     beaconMin;                          // baliza CW autonoma: minutos entre emisiones (0 = desactivada)
+    int     fox;                                // zorro ARDF en lugar de la baliza de texto: 0 no; 1 MO (baliza de llegada, cada beaconMin); 2 a 6 = MOE, MOI, MOS, MOH, MO5 en su minuto de cada cinco
     int     beaconDashes;                       // rayas de 1 s a potencia escalonada tras el texto de la baliza (0 = ninguna; 2 a 4: P, P-10, P-20, P-30 dB), como las balizas del IBP
     // Dos perfiles de radio: baliza CW (perfil 1) y telegrafia con manipulador / mensajes / trainer (perfil 2)
     long    beaconFreq;                         // perfil CW Beacon: frecuencia (Hz)

@@ -153,7 +153,7 @@ var CFG = {
   display:{ showSymbol:true, ecoMode:true, timeout:4, turn180:false, theme:0, splash:1, alertPopup:1, alertBuzz:3, rgbLed:1 },
   bluetooth:{ active:true, deviceName:"APRS LoRa+ Tracker", useBLE:true, useKISS:true, sppNmea:false, controlPin:123456 },
   operatingMode:0, radioPpm1000:0,
-  cw:{ wpm:20, keyMode:1, swapPaddles:false, keyTx:true, sidetone:true, squelchDbm:0, beaconMin:0, beaconDashes:0,
+  cw:{ wpm:20, keyMode:1, swapPaddles:false, keyTx:true, sidetone:true, squelchDbm:0, beaconMin:0, fox:0, beaconDashes:0,
        beaconFreq:432400000, beaconPower:10, beaconRegion:1, keyFreq:432050000, keyPower:20, keyRegion:1,
        keypadPin:-1, keypadMv:[0,0,0,0,0], beaconText:"VVV DE {CALL} {LOC}", messages:["CQ CQ DE {CALL} {CALL} K","{CALL} 5NN {CNT}","TU 73","",""], rstSent:"599" },
   gps:{ gnssMask:7, assistNow:true, dynModel:0, rateMs:1000, minElev:5, staticHoldCms:0, staticHoldDistM:0, posHold:true, sbasDiffCorr:true, sbasRanging:false, sbasIntegrity:false,
@@ -601,6 +601,7 @@ function modos(){
     h+=cardOf(["Baliza CW","CW beacon"],[
       ["cw.beaconFreq","n",HZ],["cw.beaconPower","n",PW],["cw.beaconRegion","s",RG,null,IARUREG],
       ["cw.beaconMin","n",["Minutos entre balizas","Minutes between beacons"],["0 = desactivada","0 = off"]],
+      ["cw.fox","s",["Zorro ARDF","ARDF fox"],["En lugar del texto: MOE a MO5 se repiten durante su minuto de cada cinco (reloj UTC) y acaban con «DE indicativo»; MO es la baliza de llegada, cada «minutos entre balizas». Sin rayas de potencia.","Instead of the text: MOE to MO5 repeat for their minute of every five (UTC clock) and end with \"DE callsign\"; MO is the homing beacon, every \"minutes between beacons\". No power dashes."],[[0,["No (baliza de texto)","No (text beacon)"]],[1,["MO · baliza de llegada","MO · homing beacon"]],[2,["MOE · zorro 1 (minuto 1 de 5)","MOE · fox 1 (minute 1 of 5)"]],[3,["MOI · zorro 2 (minuto 2)","MOI · fox 2 (minute 2)"]],[4,["MOS · zorro 3 (minuto 3)","MOS · fox 3 (minute 3)"]],[5,["MOH · zorro 4 (minuto 4)","MOH · fox 4 (minute 4)"]],[6,["MO5 · zorro 5 (minuto 5)","MO5 · fox 5 (minute 5)"]]],1],
       ["cw.beaconDashes","s",["Rayas a potencia escalonada","Stepped-power dashes"],["Rayas de 1 s a P, P−10, P−20… dB, como las balizas del IBP","1 s dashes at P, P−10, P−20… dB, like the IBP beacons"],[[0,["Ninguna","None"]],[2,"2"],[3,"3"],[4,"4"]]],
       ["cw.beaconText","t",["Texto de la baliza","Beacon text"],["Macros: {CALL} {LOC} {VBAT}","Macros: {CALL} {LOC} {VBAT}"],null,1]]);
     h+=cardOf(["Telegrafía (manipulador y mensajes)","Telegraphy (key and messages)"],[
