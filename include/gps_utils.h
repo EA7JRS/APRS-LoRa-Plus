@@ -67,6 +67,7 @@ namespace GPS_Utils {
 
     // Receptor GNSS: 0 sin respuesta o sin configurar, 1 u-blox (responde a UBX), 2 NMEA sin UBX (L76K u otro). Se fija al arrancar
     uint8_t gpsModule();
+    bool    gpsModuleRemembered();              // el tipo es el de un arranque anterior (GPS aun sin arrancar: modo de configuracion)
     bool    utcMsOfDay(uint32_t& ms);           // milisegundos del dia UTC del GPS; con PPS a 1 Hz alineados con su flanco (~1 ms) (EA7JRS)
     bool    ppsLocked();                        // llega el PPS del receptor a 1 Hz (placas con GPS_PPS)
     bool    gpsIsCasic();                       // true si el receptor es CASIC (Quectel L76K y compatibles, ordenes $PCAS)

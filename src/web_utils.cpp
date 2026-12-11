@@ -87,6 +87,7 @@ namespace WEB_Utils {
         json += GPS_Utils::gpsConfigurable() ? "true" : "false";
         json += ",\"module\":";
         json += String((int)module);                                  // 0 sin respuesta o sin configurar, 1 u-blox (UBX), 2 NMEA sin UBX (CASIC: L76K u otro), 3 Unicore UC6580
+        if (GPS_Utils::gpsModuleRemembered()) json += ",\"remembered\":true";      // detectado en un arranque anterior (GPS aun sin arrancar)
         json += ",\"antenna\":";
         json += String((int)GPS_Utils::antennaStatus());              // L76K: 0 desconocido, 1 OK, 2 abierta, 3 cortocircuito
         if (GPS_Utils::hasLastPosition()) {                           // tema automatico de la WebUI (salida y puesta del sol): 2 decimales bastan

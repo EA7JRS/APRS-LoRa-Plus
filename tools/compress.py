@@ -49,7 +49,9 @@ for src in files:
     content = f.read()
     
   if src == 'data_embed/index.html':
-    env_vars = env["BOARD"] + "<br>" + ','.join(env["BUILD_FLAGS"]).replace('-Werror -Wall,', '').replace(',-DELEGANTOTA_USE_ASYNC_WEBSERVER=1', '') + "<br>" + "Version date: " + versionDate
+    # Placa por su nombre en el proyecto (PIOENV), no el de la placa generica de PlatformIO («esp32-s3-devkitc-1»), y sin la
+    # lista de opciones de compilacion: en «Acerca de» no decia nada util y parecia que el equipo no se reconocia (EA7JRS)
+    env_vars = env["PIOENV"] + "<br>" + "Version date: " + versionDate
     current_date = datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S') + " UTC"
     build_info = f'{env_vars}<br>Build date: {current_date}'.encode()
     

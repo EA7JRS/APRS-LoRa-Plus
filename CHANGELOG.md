@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **El receptor GPS detectado se recuerda** (EA7JRS): en el modo de configuración por WiFi el GPS aún no ha arrancado y la WebUI decía «receptor desconocido» en una T-Beam S3 Supreme con u-blox M10. Ahora el tracker guarda el receptor que detecta en un arranque normal (u-blox o L76K) y la WebUI lo muestra como «detectado en un arranque anterior», con sus opciones.
+- **«Acerca de» de la WebUI**: la línea de compilación da el nombre de la placa en el proyecto (antes «esp32-s3-devkitc-1», la placa genérica de PlatformIO) y ya no lista las opciones de compilación.
 - **WebUI: todos los símbolos APRS** (EA7JRS): bajo el selector de símbolo, «Todos los símbolos» abre las tablas primaria «/» y alternativa «\\» completas, con superposición opcional (una cifra o letra sobre el icono, por ejemplo «L#»). Antes solo se ofrecía la lista corta según el SSID, toda de la tabla primaria.
 
 ## 5.5.10 — 2026-12-11

@@ -16,6 +16,7 @@
  * along with LoRa APRS Tracker. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <Preferences.h>
 #include <APRSPacketLib.h>
 #include <TinyGPS++.h>
 #include <SPIFFS.h>
@@ -663,9 +664,32 @@ namespace GPS_Utils {
     }
     #endif
 
+    // El receptor detectado se guarda (EA7JRS): en el modo de configuracion por WiFi el GPS aun no se ha arrancado, y la WebUI
+    // decia «receptor desconocido» y mostraba todas las opciones aunque la placa llevara un u-blox M10 de siempre.
+    #ifdef GPS_CONFIG_CONSTELLATIONS
+    static int8_t rememberedModule = -1;                        // -1 sin leer
+    static uint8_t storedModule() {
+        if (rememberedModule < 0) { Preferences p; p.begin("gps", true); rememberedModule = (int8_t)p.getUChar("mod", 0); p.end(); }
+        return (uint8_t)rememberedModule;
+    }
+    static void rememberModule(uint8_t type) {
+        if (type == 0 || storedModule() == type) return;
+        Preferences p; p.begin("gps", false); p.putUChar("mod", type); p.end();
+        rememberedModule = (int8_t)type;
+    }
+    #endif
+
+    bool gpsModuleRemembered() {                                // true: gpsModule() da el de un arranque anterior, aun no se ha vuelto a detectar
+        #ifdef GPS_CONFIG_CONSTELLATIONS
+            return gpsModuleType == 0 && storedModule() != 0;
+        #else
+            return false;
+        #endif
+    }
+
     uint8_t gpsModule() {
         #ifdef GPS_CONFIG_CONSTELLATIONS
-            return gpsModuleType;
+            return gpsModuleType != 0 ? gpsModuleType : storedModule();
         #elif defined(GNSS_UC6580)
             return 3;                                       // Unicore UC6580 (Heltec Wireless Tracker): CFGSYS al encenderlo
         #else
@@ -778,6 +802,7 @@ namespace GPS_Utils {
                     gpsModuleType = 2;                          // habla NMEA pero no responde a UBX: L76K u otro modulo
                     configureL76K(detectedBaud);
                 }
+                rememberModule(gpsModuleType);
             #endif
         } else {
             logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "GPS", "No NMEA data found, using default baud rate: %u", GPS_BAUD);
