@@ -167,6 +167,10 @@ namespace WX_Utils {
                 wxModuleType = 4;
             #else
                 if (wxModuleAddress != 0x00) {
+                  // Hasta 3 intentos (EA7JRS): en una T-Beam S3 Supreme nueva el sensor contestaba al escaneo pero la primera
+                  // inicializacion fallaba, y dos segundos despues se identificaba bien como BME280.
+                  for (uint8_t attempt = 0; attempt < 3 && !wxModuleFound; attempt++) {
+                    if (attempt) delay(250);
                     #if defined(HELTEC_V3_GPS) || defined(HELTEC_V3_TNC) || defined(HELTEC_V3_2_GPS) || defined(HELTEC_V3_2_TNC)
                         if (bme280.begin(wxModuleAddress, &Wire1)) {
                             logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "BME", " BME280 sensor found");
@@ -194,7 +198,17 @@ namespace WX_Utils {
                             wxModuleFound = true;
                         }
                     }
+                  }
                     if (!wxModuleFound) {
+                        #if !defined(HELTEC_V3_GPS) && !defined(HELTEC_V3_TNC) && !defined(HELTEC_V3_2_GPS) && !defined(HELTEC_V3_2_TNC)
+                        {   // para el registro: que identificador da el chip (0x60 BME280, 0x58 BMP280, 0x61 BME680) o si no contesta
+                            int chipId = -1;
+                            Wire.beginTransmission(wxModuleAddress);
+                            Wire.write(0xD0);
+                            if (Wire.endTransmission(false) == 0 && Wire.requestFrom(wxModuleAddress, (uint8_t)1) == 1) chipId = Wire.read();
+                            logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "BME", " Sensor at 0x%02X did not initialise after 3 tries (chip id 0x%02X%s)", wxModuleAddress, chipId < 0 ? 0 : chipId, chipId < 0 ? ", no answer" : "");
+                        }
+                        #endif
                         if (Config.telemetry.active) {
                             displayShow("ERROR", "BME/BMP sensor active", "but no sensor found...", 2000);
                             logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "BME", " BME/BMP sensor Active in config but not found! Check Wiring");

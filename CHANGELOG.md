@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **Sensor BME280 / BMP280 / BME680: tres intentos al arrancar** (EA7JRS): en una T-Beam S3 Supreme nueva el sensor contestaba al escaneo I2C pero la inicialización fallaba («BME/BMP sensor Active in config but not found») y dos segundos después se identificaba bien como BME280. Ahora se reintenta hasta 3 veces y, si sigue sin arrancar, el registro dice qué identificador da el chip.
+
 ## 5.5.10 — 2026-12-11
 
 WebUI nueva y balizas por perfil. **Sin probar en placa**: compila en la CI para todas las placas.
