@@ -45,6 +45,13 @@ posición del equipo).
   altura, ganancia y directividad de la antena (PHG), la misma con las balizas por hora (PHGR), o la intensidad de señal
   para radiogoniometría (DFS). Con altura 0 se usa la altitud del GPS. Antena omnidireccional de serie.
 
+## Sensor ambiental
+
+- **Tres intentos al arrancar** para el BME280 / BMP280 / BME680. En una T-Beam S3 Supreme de fabricación reciente el
+  sensor contestaba al escaneo I2C pero la primera inicialización fallaba («BME/BMP sensor Active in config but not
+  found») y poco después se identificaba bien. Si tras los tres intentos sigue sin arrancar, el registro indica el
+  identificador que devuelve el chip. Este arreglo se añadió al rehacer los ficheros de la 5.5.10 el 2026-12-11.
+
 ## Cómo actualizar
 
 Por USB con el instalador web (`https://aprsloraplus.com`) o por Bluetooth desde la app. La configuración guardada se
