@@ -55,6 +55,19 @@ posición del equipo).
 - Verificado en PC con el ejemplo 2B de Dire Wolf; sin probar en placa. Se añadió al rehacer los ficheros de la 5.5.10
   el 2026-12-11.
 
+## Zorro ARDF
+
+En el modo MORSE la baliza CW puede hacer de zorro para la radiolocalización (ARDF), como el del firmware WaveX:
+
+- **MOE, MOI, MOS, MOH o MO5** repetidos durante su minuto de cada cinco, por el reloj UTC (el zorro 1 en los minutos
+  0, 5, 10…; el 2 en 1, 6, 11…), y al final «DE indicativo».
+- **MO**, la baliza de llegada: «MO MO MO DE indicativo» cada tantos minutos como la baliza.
+
+Se elige en la WebUI, *Modos y balizas > CW > Zorro ARDF* (`cw.fox`). Usa la frecuencia y la potencia del perfil
+*CW Beacon* y no añade rayas de potencia. La página CW BEACON del equipo muestra el zorro y la cuenta atrás hasta su
+minuto. Sin el reloj en hora (GPS, RTC o NTP) los minutos se cuentan desde el arranque y varios zorros no irán a la par.
+Añadido al rehacer la 5.5.10 el 2026-12-11; **sin probar en placa**.
+
 ## Ajustes de la WebUI al rehacer la versión (2026-12-11)
 
 - **Todos los símbolos APRS**: bajo el selector de símbolo, «Todos los símbolos» abre las tablas primaria «/» y

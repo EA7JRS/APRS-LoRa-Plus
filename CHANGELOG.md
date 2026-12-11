@@ -1,9 +1,5 @@
 # Changelog
 
-## Sin publicar
-
-- **Zorro ARDF** (EA7JRS), como el del firmware WaveX: en el modo MORSE la baliza CW puede emitir, en lugar del texto, **MOE, MOI, MOS, MOH o MO5** repetidos durante su minuto de cada cinco (por el reloj UTC: el zorro 1 en los minutos 0, 5, 10…, el 2 en 1, 6, 11…) y acabados con «DE indicativo», o **MO** como baliza de llegada cada `cw.beaconMin` minutos. Va por el perfil *CW Beacon* (frecuencia y potencia propias), sin rayas de potencia. Ajuste `cw.fox` (0 no, 1 MO, 2 a 6 MOE a MO5) en *Modos y balizas > CW* de la WebUI; la página CW BEACON muestra el zorro y la cuenta atrás hasta su minuto. Sin reloj en hora, los minutos se cuentan desde el arranque (varios zorros no irán a la par). **Sin probar en placa.**
-
 ## 5.5.10 — 2026-12-11
 
 WebUI nueva, balizas por perfil e IL2P con CRC. **Sin probar en placa**: compila en la CI para todas las placas.
@@ -19,6 +15,7 @@ WebUI nueva, balizas por perfil e IL2P con CRC. **Sin probar en placa**: compila
 - **Estado Mic-E por perfil** con los códigos estándar (Off Duty … Emergency).
 - **PHG / PHGR / DFS**: extensión de datos APRS de potencia, altura, ganancia y directividad (o intensidad de señal para radiogoniometría) en las balizas de perfiles con intervalo fijo. Altura 0 = la altitud del GPS; antena omnidireccional de serie.
 - **`/api/config`**: guardado de la configuración entera en JSON por la WebUI.
+- **Zorro ARDF** (EA7JRS), como el del firmware WaveX: en el modo MORSE la baliza CW puede emitir, en lugar del texto, **MOE, MOI, MOS, MOH o MO5** repetidos durante su minuto de cada cinco (por el reloj UTC: el zorro 1 en los minutos 0, 5, 10…, el 2 en 1, 6, 11…) y acabados con «DE indicativo», o **MO** como baliza de llegada cada `cw.beaconMin` minutos. Va por el perfil *CW Beacon* (frecuencia y potencia propias), sin rayas de potencia. Ajuste `cw.fox` (0 no, 1 MO, 2 a 6 MOE a MO5) en *Modos y balizas > CW* de la WebUI; la página CW BEACON muestra el zorro y la cuenta atrás hasta su minuto. Sin reloj en hora, los minutos se cuentan desde el arranque (varios zorros no irán a la par). **Sin probar en placa.** *(añadido al rehacer la 5.5.10 el 2026-12-11)*
 - **El receptor GPS detectado se recuerda** (EA7JRS): en el modo de configuración por WiFi el GPS aún no ha arrancado y la WebUI decía «receptor desconocido» en una T-Beam S3 Supreme con u-blox M10. Ahora el tracker guarda el receptor que detecta en un arranque normal (u-blox o L76K) y la WebUI lo muestra como «detectado en un arranque anterior», con sus opciones. *(añadido al rehacer la 5.5.10 el 2026-12-11)*
 - **«Acerca de» de la WebUI**: la línea de compilación da el nombre de la placa en el proyecto (antes «esp32-s3-devkitc-1», la placa genérica de PlatformIO) y ya no lista las opciones de compilación. *(añadido al rehacer la 5.5.10 el 2026-12-11)*
 - **WebUI: todos los símbolos APRS** (EA7JRS): bajo el selector de símbolo, «Todos los símbolos» abre las tablas primaria «/» y alternativa «\\» completas, con superposición opcional (una cifra o letra sobre el icono, por ejemplo «L#»). Antes solo se ofrecía la lista corta según el SSID, toda de la tabla primaria. *(añadido al rehacer la 5.5.10 el 2026-12-11)*
