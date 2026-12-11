@@ -365,6 +365,17 @@ function symOf(b){ return String(b.overlay||"/").charAt(0)+String(b.symbol||"[")
 function autoSym(){ return autoSymOf(pb()); }
 function curSym(){ return symOf(pb()); }
 function applySym(){ CFG.beacons.forEach(function(b){ if(!b.aisProfile&&b.symbolAuto===true){ var a=autoSymOf(b); b.overlay=a.charAt(0); b.symbol=a.charAt(1); } }); }
+// Todos los símbolos: tabla primaria «/», alternativa «\\» o alternativa con superposición (una cifra o letra sobre el icono)
+function symAll(cs){
+  var open=UI.symOpen, tb=UI.symTable||(cs.charAt(0)==="/"?"/":"\\"), ov=UI.symOv!=null?UI.symOv:(cs.charAt(0)!=="/"&&cs.charAt(0)!=="\\"?cs.charAt(0):"");
+  var h='<div style="margin-top:10px"><button type="button" data-symopen="1" '+BTN+'>'+(open?"▾ ":"▸ ")+T(["Todos los símbolos (tablas / y \\)","All symbols (tables / and \\)"])+'</button></div>';
+  if(!open) return h;
+  var pre=tb==="/"?"/":(ov||"\\"), g="";
+  for(var i=0;i<94;i++){ var k=pre+String.fromCharCode(33+i), nm=SYM[(tb==="/"?"/":"\\")+k.charAt(1)]; g+='<button type="button" class="symchip'+(k===cs?" on":"")+'" data-symk="'+esc(k)+'" title="'+esc(k+(nm?" · "+T(nm):""))+'" style="padding:4px">'+symIcon(k,28)+'</button>'; }
+  return h+'<div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-top:10px"><label class="f" style="margin:0"><span>'+T(["Tabla","Table"])+'</span><select data-symtab="1"><option value="/"'+(tb==="/"?" selected":"")+'>/ · '+T(["primaria","primary"])+'</option><option value="\\"'+(tb!=="/"?" selected":"")+'>\\ · '+T(["alternativa","alternate"])+'</option></select></label>'+
+    (tb!=="/"?'<label class="f" style="margin:0;max-width:210px"><span>'+T(["Superposición (0–9, A–Z; vacío = ninguna)","Overlay (0–9, A–Z; empty = none)"])+'</span><input type="text" maxlength="1" data-symov="1" value="'+esc(ov)+'" autocomplete="off"></label>':"")+
+    '</div><div class="symchips">'+g+'</div><em>'+T(["Pasa el ratón o mantén pulsado un icono para ver su nombre.","Hover or long-press an icon to see its name."])+'</em>';
+}
 function symName(k){ return k+" · "+(SYM[k]?T(SYM[k]):T(["símbolo APRS","APRS symbol"])); }
 function symIcon(k,px){
   px=px||24; var t=k.charAt(0),i=k.charCodeAt(1)-33; if(i<0||i>93) return "";
@@ -443,7 +454,7 @@ function field(d){
   var ps=pinState(k,v); if(ps) help='<em style="color:'+(ps[0]==="e"?"var(--danger,#ff6b6b)":ps[0]==="w"?"var(--warn,#ffb347)":"var(--ok,#3ce68a)")+'">'+esc(T(ps[1]))+'</em>';
   if(ty==="ssid"){ var n=ssidOf(v); return '<label class="f"><span>'+lab+'</span><input type="text" data-k="'+k+'" data-re="1" value="'+esc(v)+'" autocomplete="off"><em>SSID -'+n+': '+esc(T(SSIDUSE[n]||["no válido","not valid"]))+'</em></label>'; }
   if(ty==="sym"){ var b=pb(),cs=symOf(b),au=b.symbolAuto===true,ls=symList(ssidOf(b.callsign)).slice(); if(!au&&ls.indexOf(cs)<0) ls.unshift(cs);
-    return '<div class="f wide"><span>'+lab+'</span><div class="symrow">'+symIcon(cs,48)+'<select data-sym="1"><option value="auto"'+(au?" selected":"")+'>'+esc(T(["Automático","Automatic"])+": "+symName(autoSymOf(b)))+'</option>'+ls.map(function(o){ return '<option value="'+esc(o)+'"'+(!au&&o===cs?" selected":"")+'>'+esc(symName(o))+'</option>'; }).join("")+'</select></div><em>'+esc(T(["Según el SSID y si usas GPS o sensor meteo (tablas de símbolos de APRS)","From the SSID and whether you use GPS or a weather sensor (APRS symbol tables)"]))+'</em><div class="symchips">'+ls.map(function(o){ return '<button type="button" class="symchip'+(o===cs?" on":"")+'" data-symk="'+esc(o)+'">'+symIcon(o,24)+esc(symName(o))+'</button>'; }).join("")+'</div></div>'; }
+    return '<div class="f wide"><span>'+lab+'</span><div class="symrow">'+symIcon(cs,48)+'<select data-sym="1"><option value="auto"'+(au?" selected":"")+'>'+esc(T(["Automático","Automatic"])+": "+symName(autoSymOf(b)))+'</option>'+ls.map(function(o){ return '<option value="'+esc(o)+'"'+(!au&&o===cs?" selected":"")+'>'+esc(symName(o))+'</option>'; }).join("")+'</select></div><em>'+esc(T(["Según el SSID y si usas GPS o sensor meteo (tablas de símbolos de APRS)","From the SSID and whether you use GPS or a weather sensor (APRS symbol tables)"]))+'</em><div class="symchips">'+ls.map(function(o){ return '<button type="button" class="symchip'+(o===cs?" on":"")+'" data-symk="'+esc(o)+'">'+symIcon(o,24)+esc(symName(o))+'</button>'; }).join("")+'</div>'+symAll(cs)+'</div>'; }
   if(ty==="bits") return '<div class="f wide"><span>'+lab+'</span><div class="row" style="display:flex;flex-wrap:wrap;gap:6px 18px">'+d[4].map(function(o){ return '<label class="sw"><input type="checkbox" data-bitk="'+k+'" data-bit="'+o[0]+'"'+((+v&o[0])?" checked":"")+'><b>'+esc(T(o[1]))+'</b></label>'; }).join("")+'</div>'+help+'</div>';
   if(ty==="b") return '<label class="sw'+w+'"><input type="checkbox" data-k="'+k+'"'+(v?" checked":"")+'><b>'+lab+'</b></label>';
   var c;
@@ -1104,6 +1115,8 @@ function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.st
 
 /* ===== eventos ===== */
 document.addEventListener("change",function(e){ var el=e.target,k=el.getAttribute&&el.getAttribute("data-k");
+  if(el.getAttribute&&el.getAttribute("data-symtab")){ UI.symTable=el.value; render(); return; }
+  if(el.getAttribute&&el.getAttribute("data-symov")){ var o=String(el.value||"").toUpperCase(); UI.symOv=/^[0-9A-Z]$/.test(o)?o:""; var pb0=pb(), c0=String(pb0.overlay||"/"); if(c0!=="/"){ pb0.overlay=UI.symOv||"\\"; pb0.symbolAuto=false; } render(); return; }
   if(el.getAttribute&&el.getAttribute("data-sym")){ var b=pb(); if(el.value==="auto") b.symbolAuto=true; else { b.symbolAuto=false; b.overlay=el.value.charAt(0); b.symbol=el.value.charAt(1); } render(); return; }
   if(el.getAttribute&&el.getAttribute("data-fmmem")){ UI.fmMem=+el.value; render(); return; }
   var bk=el.getAttribute&&el.getAttribute("data-bitk"); if(bk){ var bit=+el.getAttribute("data-bit"),m=+get(bk)||0; set(bk,el.checked?(m|bit):(m&~bit)); return; }
@@ -1115,6 +1128,7 @@ document.addEventListener("change",function(e){ var el=e.target,k=el.getAttribut
 document.addEventListener("click",function(e){
   var bt=e.target.closest?e.target.closest("button"):null; if(!bt){ document.getElementById("themeMenu").classList.remove("open"); return; }
   var go=bt.getAttribute("data-go"),act=bt.getAttribute("data-act"),th=bt.getAttribute("data-th"),prof=bt.getAttribute("data-prof"),lprof=bt.getAttribute("data-lprof"),mtab=bt.getAttribute("data-mtab"),stab=bt.getAttribute("data-stab"),gdemo=bt.getAttribute("data-gdemo"),ytab=bt.getAttribute("data-ytab");
+  if(bt.getAttribute("data-symopen")){ UI.symOpen=!UI.symOpen; render(); return; }
   var sk=bt.getAttribute("data-symk"); if(sk){ var b=pb(); b.symbolAuto=(sk===autoSymOf(b)); b.overlay=sk.charAt(0); b.symbol=sk.charAt(1); render(); return; }
   if(prof!=null){ UI.active=+prof; render(); return; }
   if(lprof!=null){ UI.lora=+lprof; render(); return; }

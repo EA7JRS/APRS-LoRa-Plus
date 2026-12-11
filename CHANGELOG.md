@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **WebUI: todos los símbolos APRS** (EA7JRS): bajo el selector de símbolo, «Todos los símbolos» abre las tablas primaria «/» y alternativa «\\» completas, con superposición opcional (una cifra o letra sobre el icono, por ejemplo «L#»). Antes solo se ofrecía la lista corta según el SSID, toda de la tabla primaria.
+
 ## 5.5.10 — 2026-12-11
 
 WebUI nueva, balizas por perfil e IL2P con CRC. **Sin probar en placa**: compila en la CI para todas las placas.
