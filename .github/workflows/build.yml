@@ -1,4 +1,7 @@
 name: Build Release
+# El titulo de una ejecucion manual lleva la etiqueta: pages.yml busca por ella la ultima compilacion de esa release, y sin esto
+# un rehecho a mano (rama main) no se encontraba y el instalador volvia a publicar los ficheros de la compilacion anterior.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Build Release {0} (manual, {1})', inputs.tag, inputs.ref || 'tag') || github.event.release.name || 'Build Release' }}
 
 on:
     release:
