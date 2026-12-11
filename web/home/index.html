@@ -1493,10 +1493,15 @@ document.getElementById("lang").addEventListener("click", () => {
 });
 render();
 
-// Version publicada (la misma que usa el instalador)
-fetch("latest.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
-    if (j && j.version) { document.getElementById("verNum").textContent = j.version; document.getElementById("ver").style.visibility = "visible"; }   // el hueco ya esta reservado: sin salto de diseno
-}).catch(() => {});
+// Version publicada (la misma que usa el instalador). Se pide con la pagina ya cargada: no es parte de lo que hace falta para
+// pintarla, y asi no alarga la cadena de peticiones criticas. Su linea tiene el hueco reservado, sin salto de diseno.
+function loadVersion() {
+    fetch("latest.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+        if (j && j.version) { document.getElementById("verNum").textContent = j.version; document.getElementById("ver").style.visibility = "visible"; }   // el hueco ya esta reservado: sin salto de diseno
+    }).catch(() => {});
+}
+if (document.readyState === "complete") setTimeout(loadVersion, 0);
+else window.addEventListener("load", () => setTimeout(loadVersion, 0));
 
 // Enlaces antiguos al instalador (aprsloraplus.com/#nautica...) siguen llevando al instalador
 (function () {
