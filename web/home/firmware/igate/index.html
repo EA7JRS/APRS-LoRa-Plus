@@ -138,6 +138,10 @@
 
 <section>
     <div class="wrap">
+        <h2 data-i="newT">Novedades de la 5.5.10</h2>
+        <ul data-h="newL"><li><b>Baliza cada 20 minutos como mínimo</b>, por etiqueta del canal.</li><li><b>PHG / PHGR / DFS</b>: potencia, altura, ganancia y directividad de la antena en la baliza, con su tarjeta en la WebUI.</li><li><b>IL2P con CRC</b>, compatible con Dire Wolf 1.8.</li><li><b>Símbolo de fábrica «L&amp;»</b>, el estándar de un iGate LoRa.</li></ul>
+        <p><a href="https://github.com/EA7JRS/APRS-LoRa-Plus-I-Gateway/blob/main/docs/releases/RELEASE_5.5.10.md" data-i="newMore">Notas completas de la versión</a></p>
+
         <h2 data-i="s1T">Qué es</h2>
         <p class="lead" style="max-width:68ch" data-h="s1P">El iGate APRS LoRa+ es una estación fija que escucha el canal APRS LoRa y reenvía lo recibido a la red <b>APRS-IS</b> (solo recepción, cumpliendo las recomendaciones de iGate de aprsc), de modo que las estaciones LoRa aparecen en aprs.fi y demás. En modo <b>digipeater</b> repite las tramas por radio para ampliar la cobertura. Se configura por WebUI y comparte código y manuales con el <a href="/firmware/tracker/">tracker</a>.</p>
 
@@ -196,6 +200,8 @@ const T = {
     h1: "Firmware del iGate y digipeater APRS LoRa+",
     heroLead: 'Firmware para convertir una placa <b>ESP32 / ESP32-S3</b> con módulo LoRa en una estación fija: <b>iGate</b> que recibe APRS por LoRa y lo pasa a internet (APRS-IS), o <b>digipeater</b> que lo repite en RF. Conexión por WiFi o celular. Ampliación propia sobre la base de CA2RXU. Software libre (GPL-3) de Manuel, EA7JRS.',
     ctaInstall: "Instalar por USB", ctaDl: "Descargas y notas de versión", ctaCode: "Código y manuales", ver: "Versión actual: 5.5.10",
+    newT: "Novedades de la 5.5.10", newMore: "Notas completas de la versión",
+    newL: '<li><b>Baliza cada 20 minutos como mínimo</b>, por etiqueta del canal.</li><li><b>PHG / PHGR / DFS</b>: potencia, altura, ganancia y directividad de la antena en la baliza, con su tarjeta en la WebUI.</li><li><b>IL2P con CRC</b>, compatible con Dire Wolf 1.8.</li><li><b>Símbolo de fábrica «L&amp;»</b>, el estándar de un iGate LoRa.</li>',
     s1T: "Qué es",
     s1P: 'El iGate APRS LoRa+ es una estación fija que escucha el canal APRS LoRa y reenvía lo recibido a la red <b>APRS-IS</b> (solo recepción, cumpliendo las recomendaciones de iGate de aprsc), de modo que las estaciones LoRa aparecen en aprs.fi y demás. En modo <b>digipeater</b> repite las tramas por radio para ampliar la cobertura. Se configura por WebUI y comparte código y manuales con el <a href="/firmware/tracker/">tracker</a>.',
     s2T: "Funciones",
@@ -222,6 +228,8 @@ const T = {
     h1: "APRS LoRa+ iGate and digipeater firmware",
     heroLead: 'Firmware that turns an <b>ESP32 / ESP32-S3</b> board with a LoRa radio into a fixed station: an <b>iGate</b> that receives APRS over LoRa and forwards it to the internet (APRS-IS), or a <b>digipeater</b> that repeats it on RF. Internet over WiFi or cellular. An extension of the CA2RXU base. Free software (GPL-3) by Manuel, EA7JRS.',
     ctaInstall: "Install over USB", ctaDl: "Downloads and release notes", ctaCode: "Code and manuals", ver: "Current version: 5.5.10",
+    newT: "New in 5.5.10", newMore: "Full release notes",
+    newL: '<li><b>Beacon every 20 minutes at least</b>, as channel courtesy.</li><li><b>PHG / PHGR / DFS</b>: antenna power, height, gain and directivity in the beacon, with its card in the WebUI.</li><li><b>IL2P with CRC</b>, compatible with Dire Wolf 1.8.</li><li><b>Factory symbol "L&amp;"</b>, the standard for a LoRa iGate.</li>',
     s1T: "What it is",
     s1P: 'The APRS LoRa+ iGate is a fixed station that listens to the APRS LoRa channel and forwards what it receives to the <b>APRS-IS</b> network (receive-only, following aprsc\'s iGate recommendations), so LoRa stations show up on aprs.fi and elsewhere. In <b>digipeater</b> mode it repeats frames on radio to extend coverage. It is configured from the WebUI and shares code and manuals with the <a href="/firmware/tracker/">tracker</a>.',
     s2T: "Functions",
@@ -260,7 +268,11 @@ function render() {
   themeLabel();
 }
 render();
-document.getElementById("lang").addEventListener("click", () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("alp_lang", lang); } catch (e) {} render(); });
+// La version que ofrece el instalador ahora mismo (si es distinta de la escrita en la pagina, manda la del instalador)
+let liveVer = "";
+function showVer() { if (!liveVer) return; document.querySelectorAll('[data-i="ver"]').forEach(el => { el.textContent = el.textContent.replace(/\d+\.\d+\.\d+/, liveVer); }); }
+window.addEventListener("load", () => setTimeout(() => { fetch("/gateway/latest.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.version) { liveVer = String(j.version); showVer(); } }).catch(() => {}); }, 0));
+document.getElementById("lang").addEventListener("click", () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("alp_lang", lang); } catch (e) {} render(); showVer(); });
 document.getElementById("themeBtn").addEventListener("click", () => {
   const cur = document.documentElement.dataset.theme || "auto";
   const next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
