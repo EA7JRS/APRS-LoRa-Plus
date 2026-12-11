@@ -275,7 +275,7 @@ namespace AX25G3 {
         hdlc.reset(); fxHdlc.reset();
         userCb = nullptr; userCtx = nullptr;
         tagReg = 0; fxState = 0; fxTag = 0; fxBitsLeft = 0; fxBitPos = 0; fxDelivered = false; lastFcs = 0; lastLen = 0;
-        ilAcc = 0; ilState = 0; ilInverted = false; ilBc = 0; ilN = 0; ilNeed = 0;
+        ilAcc = 0; ilState = 0; ilInverted = false; ilBc = 0; ilN = 0; ilNeed = 0; ilHdrFixed = 0;
     }
 
     void Decoder::onHdlc(const uint8_t* frame, size_t len, void* self) {
@@ -322,11 +322,21 @@ namespace AX25G3 {
         }
     }
 
-    void Decoder::ilDeliver() {
+    // IL2P+CRC: a frame that needed no correction is delivered as soon as its payload is complete (also from senders without the CRC,
+    // as our firmware up to 5.5.9). One that the Reed-Solomon code corrected waits for the 4 CRC bytes and is only delivered if
+    // they match: a wrong "correction" is what the CRC was added to the protocol for
+    void Decoder::ilDeliver(bool haveCrc) {
         uint8_t frame[IL2P::RX_MAX_PAYLOAD + 40];
-        size_t n = IL2P::decode(ilHdr, ilPay, frame, sizeof(frame));
-        if (n >= 16) { il2pFrames++; if (userCb) userCb(frame, n, userCtx); }
+        int fixed = 0;
+        size_t n = IL2P::decode(ilHdr, ilPay, frame, sizeof(frame), &fixed);
         ilState = 0;
+        if (n < 16) return;
+        if (ilHdrFixed + fixed > 0) {
+            if (!haveCrc) { ilState = 3; ilN = 0; return; }
+            if (IL2P::checkCrc(frame, n, ilCrc) < 0) return;
+        }
+        il2pFrames++;
+        if (userCb) userCb(frame, n, userCtx);
     }
 
     void Decoder::ilBit(uint8_t b) {
@@ -345,14 +355,19 @@ namespace AX25G3 {
             ilRxHdr[ilN++] = by;
             if (ilN < IL2P::HEADER_TOTAL) return;
             size_t plen;
-            if (IL2P::clarifyHeader(ilRxHdr, ilHdr) < 0) { ilState = 0; return; }
+            int hf = IL2P::clarifyHeader(ilRxHdr, ilHdr);
+            if (hf < 0) { ilState = 0; return; }
+            ilHdrFixed = (uint8_t)hf;
             int el = IL2P::encodedPayloadSize(ilHdr, &plen);
             if (el < 0) { ilState = 0; return; }
-            if (el == 0) { ilDeliver(); return; }
+            if (el == 0) { ilDeliver(false); return; }
             ilNeed = (uint16_t)el; ilN = 0; ilState = 2;
-        } else {
+        } else if (ilState == 2) {
             ilPay[ilN++] = by;
-            if (ilN >= ilNeed) ilDeliver();
+            if (ilN >= ilNeed) ilDeliver(false);
+        } else {
+            ilCrc[ilN++] = by;
+            if (ilN >= IL2P::CRC_SIZE) ilDeliver(true);
         }
     }
 

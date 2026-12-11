@@ -2,7 +2,7 @@
 
 ## 5.5.10 — 2026-12-11
 
-WebUI nueva y balizas por perfil. **Sin probar en placa**: compila en la CI para todas las placas.
+WebUI nueva, balizas por perfil e IL2P con CRC. **Sin probar en placa**: compila en la CI para todas las placas.
 
 - **WebUI nueva** (EA7JRS): la página de configuración se ha rehecho con el estilo de la del iGate, en una sola página y sin Bootstrap. Secciones: *Panel*, *Estación* (3 perfiles APRS + 1 AIS), *Radio y formatos*, *Modos y balizas*, *GNSS y sensores*, *Equipo y red*, *Comprobar* y *Acerca de*. Español / inglés, temas claro / oscuro / noche / automático, y aviso antes de guardar si la configuración tiene errores.
   - La página edita el mismo JSON que guarda el tracker y lo devuelve entero (`POST /api/config`): lo que la página no muestra se conserva. Desaparece el guardado por formulario del firmware.
@@ -15,6 +15,7 @@ WebUI nueva y balizas por perfil. **Sin probar en placa**: compila en la CI para
 - **Estado Mic-E por perfil** con los códigos estándar (Off Duty … Emergency).
 - **PHG / PHGR / DFS**: extensión de datos APRS de potencia, altura, ganancia y directividad (o intensidad de señal para radiogoniometría) en las balizas de perfiles con intervalo fijo. Altura 0 = la altitud del GPS; antena omnidireccional de serie.
 - **`/api/config`**: guardado de la configuración entera en JSON por la WebUI.
+- **IL2P con CRC (IL2P+CRC, IL2P 0.6)** (EA7JRS): las tramas IL2P (AFSK 1200 de la T-TWR y FSK 9600) terminan ahora con el CRC que Dire Wolf 1.8 exige por defecto (`IL2PRXCRC 1`): el FCS de AX.25 en 4 bytes Hamming(7,4). Sin él, Dire Wolf descartaba nuestras tramas IL2P. En recepción, una trama que no necesitó corrección Reed-Solomon se acepta como antes (también las de firmwares anteriores, sin CRC); una corregida solo se acepta si su CRC coincide, que es para lo que se añadió al protocolo. Una trama IL2P ocupa 4 bytes más en el aire; si deja de caber, sale como AX.25, igual que antes. Verificado en PC con el ejemplo 2B de Dire Wolf (`tools/il2p`); sin probar en placa.
 - **Sensor BME280 / BMP280 / BME680: tres intentos al arrancar** (EA7JRS): en una T-Beam S3 Supreme nueva el sensor contestaba al escaneo I2C pero la inicialización fallaba («BME/BMP sensor Active in config but not found») y dos segundos después se identificaba bien como BME280. Ahora se reintenta hasta 3 veces y, si sigue sin arrancar, el registro dice qué identificador da el chip. *(añadido al rehacer la 5.5.10 el 2026-12-11)*
 
 ## 5.5.9 — 2026-12-08

@@ -29,7 +29,7 @@ Cada perfil FSK tiene el selector **Packet protocol (TX)**:
 - **IL2P** tiene menos sobrecarga. Se emite **sin el scrambler G3RUH ni NRZI** (lleva su propio aleatorizador), como Dire Wolf y la NinoTNC: así un bit erróneo del canal es un solo byte erróneo y el Reed-Solomon lo corrige siempre. **Hasta la 5.3.5 se aleatorizaba**: solo lo entendían otras placas APRS LoRa+ con ese mismo firmware (no Dire Wolf); las versiones nuevas y las antiguas no se entienden en IL2P (sí en AX.25 y FX.25). Úsalo solo si el otro extremo es IL2P.
 - El chip emite 255 bytes como máximo por transmisión: una trama FX.25 admite unos 120 bytes de AX.25 (200 bytes en IL2P). Si no cabe se emite como AX.25 normal.
 - La recepción de bloques FX.25 e IL2P es la de siempre, por bloques de 255 bytes; una trama partida entre dos bloques se pierde.
-- Verificación en PC (`tools/fx25`, `tools/il2p`): el control Reed-Solomon de los 11 formatos FX.25 coincide con el de Dire Wolf, el decodificador lee los 11 ficheros de prueba de Dire Wolf (con 8 bytes dañados) y el receptor de Dire Wolf lee nuestros bloques; las 12 tramas IL2P de prueba salen idénticas byte a byte. **Probado en radio**: FX.25 e IL2P funcionan en placa.
+- Verificación en PC (`tools/fx25`, `tools/il2p`): el control Reed-Solomon de los 11 formatos FX.25 coincide con el de Dire Wolf, el decodificador lee los 11 ficheros de prueba de Dire Wolf (con 8 bytes dañados) y el receptor de Dire Wolf lee nuestros bloques; las 12 tramas IL2P de prueba salen idénticas byte a byte, y el CRC final (IL2P+CRC) coincide con el del ejemplo 2B de Dire Wolf. **Probado en radio**: FX.25 e IL2P funcionan en placa.
 - Tamaño en flash: unos pocos KB más (se medirá al compilar).
 
 ## Plan de bandas IARU en la WebUI

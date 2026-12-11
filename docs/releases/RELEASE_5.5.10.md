@@ -1,6 +1,6 @@
 # APRS LoRa+ tracker 5.5.10
 
-WebUI nueva, intervalo de baliza por perfil y extensión PHG / DFS.
+WebUI nueva, intervalo de baliza por perfil, extensión PHG / DFS e IL2P con CRC.
 
 > **Estado de pruebas:** compila en la CI para todas las placas y pasa las pruebas del repositorio. La WebUI nueva se
 > ha probado en el navegador con respuestas simuladas del equipo; **no se ha probado en una placa**.
@@ -44,6 +44,16 @@ posición del equipo).
 - **PHG / PHGR / DFS**: los perfiles con intervalo fijo pueden añadir a la baliza la extensión de datos APRS con potencia,
   altura, ganancia y directividad de la antena (PHG), la misma con las balizas por hora (PHGR), o la intensidad de señal
   para radiogoniometría (DFS). Con altura 0 se usa la altitud del GPS. Antena omnidireccional de serie.
+
+## IL2P con CRC
+
+- Las tramas IL2P (AFSK 1200 de la T-TWR y FSK 9600) terminan con el **CRC de IL2P 0.6** (IL2P+CRC), que Dire Wolf 1.8
+  exige por defecto (`IL2PRXCRC 1`). Sin él, Dire Wolf descartaba las tramas IL2P del tracker. Es el mismo cambio que
+  lleva el iGate 5.5.10.
+- En recepción se siguen aceptando las tramas de firmwares anteriores, sin CRC; una trama corregida por Reed-Solomon
+  solo se acepta si su CRC coincide. Una trama IL2P ocupa 4 bytes más; si deja de caber, sale como AX.25.
+- Verificado en PC con el ejemplo 2B de Dire Wolf; sin probar en placa. Se añadió al rehacer los ficheros de la 5.5.10
+  el 2026-12-11.
 
 ## Sensor ambiental
 

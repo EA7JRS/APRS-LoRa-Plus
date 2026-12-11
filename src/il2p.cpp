@@ -120,7 +120,7 @@ namespace IL2P {
         }
 
         // Returns the number of payload bytes recovered (size) or -1
-        int decodePayload(const uint8_t* rec, int size, int maxFec, uint8_t* out) {
+        int decodePayload(const uint8_t* rec, int size, int maxFec, uint8_t* out, int* corrected) {
             Layout p;
             int e = layout(p, size, maxFec);
             if (e <= 0) return -1;
@@ -130,11 +130,22 @@ namespace IL2P {
             for (int b = 0; b < p.blocks; b++) {
                 int sz = b < p.largeCount ? p.largeSize : p.smallSize;
                 memcpy(blk, pin, (size_t)(sz + p.parity));
-                if (FX25::rsDecodeG(0, p.parity, blk, (size_t)(sz + p.parity), nullptr) < 0) return -1;
+                int fixed = FX25::rsDecodeG(0, p.parity, blk, (size_t)(sz + p.parity), nullptr);
+                if (fixed < 0) return -1;
+                if (corrected) *corrected += fixed;
                 descrambleBlock(blk, pout, (size_t)sz);
                 pin += sz + p.parity; pout += sz;
             }
             return size;
+        }
+
+        // ---- CRC trailer ------------------------------------------------------------------------------------------------
+        const uint8_t HAMMING[16] = { 0x00, 0x71, 0x62, 0x13, 0x54, 0x25, 0x36, 0x47, 0x38, 0x49, 0x5A, 0x2B, 0x6C, 0x1D, 0x0E, 0x7F };
+
+        uint16_t fcs16(const uint8_t* p, size_t n) {            // CRC-16/X.25, the AX.25 FCS
+            uint16_t c = 0xFFFF;
+            while (n--) { c ^= *p++; for (int i = 0; i < 8; i++) c = (c & 1) ? (uint16_t)((c >> 1) ^ 0x8408) : (uint16_t)(c >> 1); }
+            return (uint16_t)~c;
         }
 
         // ---- addresses --------------------------------------------------------------------------------------------------
@@ -175,6 +186,26 @@ namespace IL2P {
                 if (descrambleBit((in[b] & m) != 0, &state)) out[b] |= (uint8_t)m;
     }
 
+    void crcBytes(const uint8_t* frame, size_t len, uint8_t out[CRC_SIZE]) {
+        const uint16_t f = fcs16(frame, len);
+        out[0] = HAMMING[(f >> 12) & 15]; out[1] = HAMMING[(f >> 8) & 15]; out[2] = HAMMING[(f >> 4) & 15]; out[3] = HAMMING[f & 15];
+    }
+
+    int checkCrc(const uint8_t* frame, size_t len, const uint8_t crc[CRC_SIZE]) {
+        uint16_t got = 0;
+        int bad = 0;
+        for (size_t j = 0; j < CRC_SIZE; j++) {                 // nearest code word: one wrong bit per byte is corrected
+            int best = 0, err = 8;
+            for (int v = 0; v < 16; v++) {
+                int e = __builtin_popcount((HAMMING[v] ^ crc[j]) & 0x7F);
+                if (e < err) { err = e; best = v; }
+            }
+            bad += err + ((crc[j] & 0x80) ? 1 : 0);
+            got = (uint16_t)((got << 4) | best);
+        }
+        return got == fcs16(frame, len) ? bad : -1;
+    }
+
     size_t encode(const uint8_t* frame, size_t len, uint8_t* out, size_t maxOut) {
         // find the end of the address field
         size_t addrEnd = 0;
@@ -195,7 +226,12 @@ namespace IL2P {
                 if (!sixbitOk(frame[k] >> 1) || !sixbitOk(frame[7 + k] >> 1)) type1 = false;
             }
         }
+        if (len > sizeof(copy)) return 0;
+        memcpy(copy, frame, len);                                   // the frame the receiver rebuilds: the CRC is computed over it
         if (type1) {
+            // a type 1 header only says "command": the receiver rebuilds destination C = 1, source C = 0, reserved bits 11
+            copy[6]  = (uint8_t)(0xE0 | (frame[6] & 0x1E));
+            copy[13] = (uint8_t)(0x60 | (frame[13] & 0x1E) | 0x01);
             for (int k = 0; k < 6; k++) {
                 hdr[k]     = (uint8_t)((frame[k] >> 1) - ' ');
                 hdr[6 + k] = (uint8_t)((frame[7 + k] >> 1) - ' ');
@@ -208,8 +244,6 @@ namespace IL2P {
             payload = frame + addrEnd + 2;
             plen    = len - addrEnd - 2;
         } else {                                                    // type 0: transparent, the whole AX.25 frame is the payload
-            if (len > sizeof(copy)) return 0;
-            memcpy(copy, frame, len);
             copy[6]  |= 0x80;                                       // APRS: both C bits set (as Dire Wolf sends them)
             copy[13] |= 0x80;
             payload = copy;
@@ -223,11 +257,12 @@ namespace IL2P {
         Layout lay;
         int enc = layout(lay, (int)plen, 0);
         if (enc < 0) return 0;
-        const size_t total = HEADER_TOTAL + (size_t)enc;
+        const size_t total = HEADER_TOTAL + (size_t)enc + CRC_SIZE;
         if (total > maxOut) return 0;
         scrambleBlock(hdr, out, HEADER_SIZE);
         FX25::rsEncodeG(0, (int)HEADER_PARITY, out, HEADER_SIZE, out + HEADER_SIZE);
         if (enc > 0 && encodePayload(payload, (int)plen, 0, out + HEADER_TOTAL) != enc) return 0;
+        crcBytes(copy, len, out + HEADER_TOTAL + enc);
         return total;
     }
 
@@ -251,11 +286,12 @@ namespace IL2P {
         return e;
     }
 
-    size_t decode(const uint8_t* hdr, const uint8_t* encodedPayload, uint8_t* frame, size_t maxFrame) {
+    size_t decode(const uint8_t* hdr, const uint8_t* encodedPayload, uint8_t* frame, size_t maxFrame, int* corrected) {
+        if (corrected) *corrected = 0;
         int type = getHdrType(hdr), fec = getFecLevel(hdr), count = getPayloadCount(hdr);
         uint8_t payload[RX_MAX_PAYLOAD + 1];
         if (count > (int)RX_MAX_PAYLOAD) return 0;
-        if (count > 0 && decodePayload(encodedPayload, count, fec, payload) != count) return 0;
+        if (count > 0 && decodePayload(encodedPayload, count, fec, payload, corrected) != count) return 0;
         if (type == 0) {
             if ((size_t)count > maxFrame || count < 16) return 0;
             memcpy(frame, payload, (size_t)count);
