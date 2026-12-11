@@ -55,6 +55,15 @@ posición del equipo).
 - Verificado en PC con el ejemplo 2B de Dire Wolf; sin probar en placa. Se añadió al rehacer los ficheros de la 5.5.10
   el 2026-12-11.
 
+## Ajustes de la WebUI al rehacer la versión (2026-12-11)
+
+- **Todos los símbolos APRS**: bajo el selector de símbolo, «Todos los símbolos» abre las tablas primaria «/» y
+  alternativa «\\» completas, con superposición opcional (una cifra o letra sobre el icono).
+- **El receptor GPS se recuerda**: en el modo de configuración por WiFi el GPS aún no ha arrancado y la página decía
+  «receptor desconocido». El tracker guarda ahora el que detecta en un arranque normal y la página lo muestra con sus
+  opciones. Hace falta un arranque normal con esta versión para que quede guardado.
+- **«Acerca de»** muestra el nombre de la placa en el proyecto y las fechas, sin la lista de opciones de compilación.
+
 ## Sensor ambiental
 
 - **Tres intentos al arrancar** para el BME280 / BMP280 / BME680. En una T-Beam S3 Supreme de fabricación reciente el

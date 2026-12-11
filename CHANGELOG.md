@@ -1,11 +1,5 @@
 # Changelog
 
-## Sin publicar
-
-- **El receptor GPS detectado se recuerda** (EA7JRS): en el modo de configuración por WiFi el GPS aún no ha arrancado y la WebUI decía «receptor desconocido» en una T-Beam S3 Supreme con u-blox M10. Ahora el tracker guarda el receptor que detecta en un arranque normal (u-blox o L76K) y la WebUI lo muestra como «detectado en un arranque anterior», con sus opciones.
-- **«Acerca de» de la WebUI**: la línea de compilación da el nombre de la placa en el proyecto (antes «esp32-s3-devkitc-1», la placa genérica de PlatformIO) y ya no lista las opciones de compilación.
-- **WebUI: todos los símbolos APRS** (EA7JRS): bajo el selector de símbolo, «Todos los símbolos» abre las tablas primaria «/» y alternativa «\\» completas, con superposición opcional (una cifra o letra sobre el icono, por ejemplo «L#»). Antes solo se ofrecía la lista corta según el SSID, toda de la tabla primaria.
-
 ## 5.5.10 — 2026-12-11
 
 WebUI nueva, balizas por perfil e IL2P con CRC. **Sin probar en placa**: compila en la CI para todas las placas.
@@ -21,6 +15,9 @@ WebUI nueva, balizas por perfil e IL2P con CRC. **Sin probar en placa**: compila
 - **Estado Mic-E por perfil** con los códigos estándar (Off Duty … Emergency).
 - **PHG / PHGR / DFS**: extensión de datos APRS de potencia, altura, ganancia y directividad (o intensidad de señal para radiogoniometría) en las balizas de perfiles con intervalo fijo. Altura 0 = la altitud del GPS; antena omnidireccional de serie.
 - **`/api/config`**: guardado de la configuración entera en JSON por la WebUI.
+- **El receptor GPS detectado se recuerda** (EA7JRS): en el modo de configuración por WiFi el GPS aún no ha arrancado y la WebUI decía «receptor desconocido» en una T-Beam S3 Supreme con u-blox M10. Ahora el tracker guarda el receptor que detecta en un arranque normal (u-blox o L76K) y la WebUI lo muestra como «detectado en un arranque anterior», con sus opciones. *(añadido al rehacer la 5.5.10 el 2026-12-11)*
+- **«Acerca de» de la WebUI**: la línea de compilación da el nombre de la placa en el proyecto (antes «esp32-s3-devkitc-1», la placa genérica de PlatformIO) y ya no lista las opciones de compilación. *(añadido al rehacer la 5.5.10 el 2026-12-11)*
+- **WebUI: todos los símbolos APRS** (EA7JRS): bajo el selector de símbolo, «Todos los símbolos» abre las tablas primaria «/» y alternativa «\\» completas, con superposición opcional (una cifra o letra sobre el icono, por ejemplo «L#»). Antes solo se ofrecía la lista corta según el SSID, toda de la tabla primaria. *(añadido al rehacer la 5.5.10 el 2026-12-11)*
 - **IL2P con CRC (IL2P+CRC, IL2P 0.6)** (EA7JRS): las tramas IL2P (AFSK 1200 de la T-TWR y FSK 9600) terminan ahora con el CRC que Dire Wolf 1.8 exige por defecto (`IL2PRXCRC 1`): el FCS de AX.25 en 4 bytes Hamming(7,4). Sin él, Dire Wolf descartaba nuestras tramas IL2P. En recepción, una trama que no necesitó corrección Reed-Solomon se acepta como antes (también las de firmwares anteriores, sin CRC); una corregida solo se acepta si su CRC coincide, que es para lo que se añadió al protocolo. Una trama IL2P ocupa 4 bytes más en el aire; si deja de caber, sale como AX.25, igual que antes. Verificado en PC con el ejemplo 2B de Dire Wolf (`tools/il2p`); sin probar en placa.
 - **Sensor BME280 / BMP280 / BME680: tres intentos al arrancar** (EA7JRS): en una T-Beam S3 Supreme nueva el sensor contestaba al escaneo I2C pero la inicialización fallaba («BME/BMP sensor Active in config but not found») y dos segundos después se identificaba bien como BME280. Ahora se reintenta hasta 3 veces y, si sigue sin arrancar, el registro dice qué identificador da el chip. *(añadido al rehacer la 5.5.10 el 2026-12-11)*
 
