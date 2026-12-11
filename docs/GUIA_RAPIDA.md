@@ -2,6 +2,8 @@
 
 **Placa:** T-Beam S3 Supreme (pantalla OLED 128×64) · **Versión:** 5.5.10 (base 4.0.1 + pantallas APRS + FSK + MORSE + WSPR + FT8 / FT4 / FST4W + SSDV + RTTY + POCSAG + DAPNET + SAT; lo nuevo desde la 5.2.1, en el manual de usuario) · **Autor de las pantallas:** EA7JRS
 
+**APRS LoRa+** es una ampliación y mejora de los firmwares de CA2RXU. Añade diferentes modos de transmisión y mejoras que reúnen lo último de los estándares del protocolo APRS (FX.25, IL2P con CRC, PHG, PHGR, DFS y CAD mejorado), además de cálculos algorítmicos de base científica de Meteorología, Astrofísica, Física, Navegación Marítima y Navegación Astronómica.
+
 ## 0. Al encender: elige modo
 
 Bienvenida → **SELECT MODE**. **1P** = siguiente, **LP** = aceptar; a los 8 s arranca el último modo APRS.
