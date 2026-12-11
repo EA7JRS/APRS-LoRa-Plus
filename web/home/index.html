@@ -158,7 +158,7 @@
     .btn:hover { text-decoration: none; border-color: var(--cyan); }
     .btn.primary { background: var(--green); border-color: var(--green); color: #0F1A14; }
     .btn.primary:hover { filter: brightness(1.08); }
-    .ver { margin-top: 16px; text-align: center; color: var(--muted); font-size: .95rem; }
+    .ver { margin-top: 16px; min-height: 1.5em; text-align: center; color: var(--muted); font-size: .95rem; }
     .ver .mono { color: var(--cyan); }
 
     section { padding: 64px 0; border-top: 1px solid var(--line); }
@@ -304,17 +304,17 @@
         <a class="brand" href="#"><img src="img/icon.png" alt="" width="34" height="34">APRS&nbsp;<b>LoRa+</b></a>
         <nav class="links">
             <a href="#lora">LoRa APRS</a>
-            <a href="#balizas" data-i="nBcn"></a>
+            <a href="#balizas" data-i="nBcn">Balizas</a>
             <a href="#cw">CW</a>
             <a href="#emergencias">SOS</a>
             <a href="#plotter">Plotter</a>
             <a href="#rotorbox">Rotor</a>
             <a href="#pantallas">Display</a>
             <a href="#app">App</a>
-            <a href="#ecosistema" data-i="nEco"></a>
-            <a href="#instalar" data-i="nInstall"></a>
-            <a href="#faq" data-i="nFaq"></a>
-            <a href="#docs" data-i="nDocs"></a>
+            <a href="#ecosistema" data-i="nEco">Ecosistema</a>
+            <a href="#instalar" data-i="nInstall">Instalar</a>
+            <a href="#faq" data-i="nFaq">Preguntas</a>
+            <a href="#docs" data-i="nDocs">Documentación</a>
         </nav>
         <div class="ctl"><a class="plink" href="/firmware/tracker/" data-i="navTk">Tracker</a><a class="plink" href="/firmware/igate/" data-i="navIg">iGate</a><a class="plink" href="/nautica/" data-i="navNa">Náutica</a><button class="lang" id="themeBtn" type="button"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="theme"></span></button><button class="lang" id="lang" type="button">English</button></div>
     </div>
@@ -350,12 +350,12 @@
             <h1 class="vh">APRS LoRa+ — firmware y ecosistema APRS LoRa para ESP32</h1>
             <p data-i="claim">Firmware APRS para tracker, iGate y digipeater en placas ESP32/ESP32-S3 (LoRa o FM), con operación 100 % RF y un ecosistema de equipos que trabajan juntos: app Android, pantallas, rotor, plotter náutico y pasarelas. Para radioaficionados con licencia.</p>
             <div class="cta">
-                <a class="btn primary" href="install/" data-i="ctaInstall"></a>
-                <a class="btn" href="https://github.com/EA7JRS/APRS-LoRa-Plus" data-i="ctaCode"></a>
-                <a class="btn" href="#ecosistema" data-i="ctaEco"></a>
-                <a class="btn yt" href="https://www.youtube.com/@EA7JRS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.4-1.6.5-4.8.5-4.8s0-3.2-.5-4.8zM9.7 15.1V8.9L15.3 12l-5.6 3.1z"/></svg><span data-i="ytHero"></span></a>
+                <a class="btn primary" href="install/" data-i="ctaInstall">Instalar en tu placa</a>
+                <a class="btn" href="https://github.com/EA7JRS/APRS-LoRa-Plus" data-i="ctaCode">Código en GitHub</a>
+                <a class="btn" href="#ecosistema" data-i="ctaEco">Ver el ecosistema</a>
+                <a class="btn yt" href="https://www.youtube.com/@EA7JRS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.4-1.6.5-4.8.5-4.8s0-3.2-.5-4.8zM9.7 15.1V8.9L15.3 12l-5.6 3.1z"/></svg><span data-i="ytHero">Vídeos</span></a>
             </div>
-            <div class="ver" id="ver" hidden><span data-i="verLabel"></span> <span class="mono" id="verNum"></span></div>
+            <div class="ver" id="ver" style="visibility:hidden"><span data-i="verLabel">Última versión:</span> <span class="mono" id="verNum">0.0.0</span></div>
         </div>
     </div>
 </div>
@@ -1495,7 +1495,7 @@ render();
 
 // Version publicada (la misma que usa el instalador)
 fetch("latest.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
-    if (j && j.version) { document.getElementById("verNum").textContent = j.version; document.getElementById("ver").hidden = false; }
+    if (j && j.version) { document.getElementById("verNum").textContent = j.version; document.getElementById("ver").style.visibility = "visible"; }   // el hueco ya esta reservado: sin salto de diseno
 }).catch(() => {});
 
 // Enlaces antiguos al instalador (aprsloraplus.com/#nautica...) siguen llevando al instalador
