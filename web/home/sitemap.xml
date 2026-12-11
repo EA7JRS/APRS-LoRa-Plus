@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://aprsloraplus.com/</loc></url>
-  <url><loc>https://aprsloraplus.com/install/</loc></url>
-  <url><loc>https://aprsloraplus.com/firmware/tracker/</loc></url>
-  <url><loc>https://aprsloraplus.com/firmware/igate/</loc></url>
-  <url><loc>https://aprsloraplus.com/nautica/</loc></url>
-  <url><loc>https://aprsloraplus.com/comparativa/</loc></url>
-  <url><loc>https://aprsloraplus.com/privacy.html</loc></url>
+  <url><loc>https://aprsloraplus.com/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aprsloraplus.com/install/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://aprsloraplus.com/firmware/tracker/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aprsloraplus.com/firmware/igate/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aprsloraplus.com/nautica/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://aprsloraplus.com/comparativa/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://aprsloraplus.com/privacy.html</loc><lastmod>2026-12-07</lastmod></url>
 </urlset>
