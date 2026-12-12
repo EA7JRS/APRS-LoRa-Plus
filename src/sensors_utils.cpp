@@ -63,11 +63,22 @@ namespace {
         return "desconocido";
     }
 
+    // Una lectura fallida deja el controlador I2C del ESP32 con datos de recepcion pendientes: el siguiente sondeo de
+    // direccion (sin datos) acababa en "Guru Meditation ... StoreProhibited" dentro de su interrupcion, y el equipo se
+    // reiniciaba en bucle. Se vuelve a montar el bus para dejarlo limpio.
+    void recoverBus(TwoWire& bus) {
+        if (&bus != &Wire) return;
+        bus.end();
+        delay(5);
+        bus.begin(OLED_SDA, OLED_SCL);
+        logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "Sensors", "I2C0: lectura fallida, bus reiniciado");
+    }
+
     bool readRegister(TwoWire& bus, uint8_t address, uint8_t reg, uint8_t& value) {
         bus.beginTransmission(address);
         bus.write(reg);
-        if (bus.endTransmission(false) != 0) return false;
-        if (bus.requestFrom(address, (uint8_t)1) != 1) return false;
+        if (bus.endTransmission(false) != 0)               { recoverBus(bus); return false; }
+        if (bus.requestFrom(address, (uint8_t)1) != 1)     { recoverBus(bus); return false; }
         value = bus.read();
         return true;
     }
@@ -127,6 +138,8 @@ namespace SENSORS_Utils {
             uint8_t chipId = 0;
             if (readRegister(Wire, bmeAddress, 0xD0, chipId)) {
                 logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Sensors", "Ambiental 0x%02X: %s (id 0x%02X)", bmeAddress, bmeChipName(chipId), chipId);
+            } else {
+                logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "Sensors", "Ambiental 0x%02X: no contesta a la lectura del identificador", bmeAddress);
             }
         } else {
             logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "Sensors", "BME280 no encontrado (0x77): revisar ALDO1");
@@ -136,9 +149,12 @@ namespace SENSORS_Utils {
         uint8_t magAddr = found0[0x1C] ? 0x1C : (found0[0x7C] ? 0x7C : 0);
         if (magAddr != 0) {
             uint8_t magId = 0;
-            readRegister(Wire, magAddr, 0x00, magId);
-            logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Sensors", "Magnetometro: %s (0x%02X, id 0x%02X)",
-                       magAddr == 0x1C ? "QMC6310" : "QMC6309", magAddr, magId);
+            if (readRegister(Wire, magAddr, 0x00, magId)) {
+                logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "Sensors", "Magnetometro: %s (0x%02X, id 0x%02X)",
+                           magAddr == 0x1C ? "QMC6310" : "QMC6309", magAddr, magId);
+            } else {
+                logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "Sensors", "Magnetometro 0x%02X: no contesta a la lectura del identificador", magAddr);
+            }
         } else {
             logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "Sensors", "Magnetometro no encontrado en 0x1C/0x7C");
         }

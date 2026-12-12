@@ -275,6 +275,20 @@ void displaySetup() {
             digitalWrite(OLED_RST, HIGH);
         #endif
 
+        // Un reinicio a mitad de una lectura puede dejar a un sensor sujetando SDA (los sensores siguen alimentados):
+        // hasta nueve pulsos de reloj y una condicion de parada lo sueltan antes de montar el bus.
+        pinMode(OLED_SDA, INPUT_PULLUP);
+        if (digitalRead(OLED_SDA) == LOW) {
+            pinMode(OLED_SCL, OUTPUT_OPEN_DRAIN);
+            for (int i = 0; i < 9 && digitalRead(OLED_SDA) == LOW; i++) {
+                digitalWrite(OLED_SCL, LOW);  delayMicroseconds(10);
+                digitalWrite(OLED_SCL, HIGH); delayMicroseconds(10);
+            }
+            pinMode(OLED_SDA, OUTPUT_OPEN_DRAIN);
+            digitalWrite(OLED_SDA, LOW);  delayMicroseconds(10);
+            digitalWrite(OLED_SCL, HIGH); delayMicroseconds(10);
+            digitalWrite(OLED_SDA, HIGH); delayMicroseconds(10);
+        }
         Wire.begin(OLED_SDA, OLED_SCL);     // also used by I2C peripherals scanner
         #ifndef HELTEC_WSL_V3_TNC
             #ifdef ssd1306

@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **T-Beam S3 Supreme: reinicio en bucle al arrancar** («Guru Meditation … StoreProhibited» tras la línea de la PMU). Si una lectura de los sensores por I2C fallaba durante el inventario del arranque, el siguiente sondeo del magnetómetro hacía caer el controlador I2C del ESP32. Ahora el bus se reinicia tras una lectura fallida (con aviso en el registro) y, al arrancar, se libera un sensor que hubiera quedado sujetando la línea de datos. Traza decodificada con el ELF de la compilación del usuario; **sin probar en la placa afectada**.
+
 ## 5.5.10 — 2026-12-11
 
 WebUI nueva, balizas por perfil e IL2P con CRC. **Sin probar en placa**: compila en la CI para todas las placas.
