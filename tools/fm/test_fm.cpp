@@ -65,6 +65,8 @@ int main() {
     CHECK(q(nullptr, "145.600MHz 1750 -060", o) && o.toneMode == TONE_1750);
     CHECK(q(nullptr, "145.600mhz T088 -000", o) && o.hasOffset && o.offsetHz == 0 && o.tone == 885);
     CHECK(q("146.94-R", "T100 -060 R25k club", o) && o.hz == 146940000L && o.tone == 1000 && o.offsetHz == -600000L && o.rangeKm == 25);
+    // un objeto con nombre de frecuencia que la repite en el comentario: el tono y lo demas se siguen leyendo
+    CHECK(q("443.225NY", "443.225MHz C141 +500 R40m", o) && o.hz == 443225000L && o.toneMode == TONE_TSQL && o.tone == 1413 && o.offsetHz == 5000000L && o.rangeKm == 64);
     CHECK(!q(nullptr, "Hola desde EA7JRS", o) && !q(nullptr, "145.6 MHz", o) && !q(nullptr, "", o) && !q(nullptr, nullptr, o));
     CHECK(q(nullptr, "145.600MHz T999", o) && o.toneMode == TONE_OFF);                 // tono que no existe: se ignora el campo
     CHECK(q(nullptr, "145.600MHz D029", o) && o.toneMode == TONE_OFF);                 // DCS no valido
