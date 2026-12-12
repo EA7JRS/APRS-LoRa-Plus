@@ -1414,8 +1414,8 @@ void Configuration::setSsdvDefaults() {
     ssdv.bwIdx         = -1;                    // -1 = usar el perfil LoRa activo
     ssdv.sf            = 9;
     ssdv.cr            = 7;                      // 4/7
-    ssdv.brHz          = 2000;                  // FSK de globo tipico: 2000 Bd
-    ssdv.devHz         = 2000;
+    ssdv.brHz          = 4800;                  // FSK: perfil comun con la app y el DM-32 (WaveX): 4800 Bd +-1,2 kHz
+    ssdv.devHz         = 1200;                  // (el modem de D-STAR; cabe en un canal de FM de 12,5 kHz). Tambien 2400 Bd
     ssdv.powerDbm      = 10;
     ssdv.quality       = 4;                     // calidad SSDV media
     ssdv.intervalMin   = 0;                     // solo a peticion
