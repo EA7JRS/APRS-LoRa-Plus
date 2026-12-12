@@ -504,7 +504,7 @@ public:
     int     bwIdx;                              // LoRa: indice de ancho de banda del perfil (como loraTypes); se usa el perfil LoRa activo si vale -1
     int     sf;                                 // LoRa: factor de ensanchado (solo si useLora)
     int     cr;                                 // LoRa: 4/N (5..8)
-    int     brHz;                               // FSK: velocidad en baudios (p.ej. 2000, 300, 115200); SSDV de globo tipico 2000 Bd
+    int     brHz;                               // FSK: velocidad en baudios; 4800 (o 2400) con +-1200 Hz = perfil comun con la app y el DM-32
     int     devHz;                              // FSK: desviacion de frecuencia (Hz)
     int     powerDbm;                           // potencia de salida (dBm)
     int     quality;                            // calidad SSDV 0..7 (JPEG 13..100)
