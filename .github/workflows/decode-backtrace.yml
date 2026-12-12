@@ -1,0 +1,43 @@
+# Copyright (C) 2026 Manuel - EA7JRS
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Decodifica la traza de un fallo (Backtrace del ESP32) con el ELF que guardo una compilacion.
+# Solo lee: no compila, no publica ni toca ninguna release.
+name: Decode backtrace
+run-name: Decode backtrace (${{ inputs.board }}, run ${{ inputs.run_id }})
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Ejecucion de Build Release / Commit Test Build que compilo el firmware"
+        required: true
+      board:
+        description: "Entorno de PlatformIO (p. ej. ttgo_t_beam_s3_SUPREME_v3)"
+        required: true
+      addrs:
+        description: "Direcciones de la traza, separadas por espacios (0x4037f3f8 0x40376bd5 ...)"
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.board }}-elf
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: elf
+      - name: addr2line
+        env:
+          ADDRS: ${{ inputs.addrs }}
+        run: |
+          sudo apt-get install -y -qq binutils-multiarch >/dev/null 2>&1 || true
+          f=$(find elf -name '*.elf' | head -1)
+          ls -la elf; echo "ELF: $f"; sha256sum "$f"
+          for a in $ADDRS; do
+            case "$a" in 0x[0-9a-fA-F]*) ;; *) continue ;; esac
+            echo "== ${a%%:*}"; addr2line -pfiaC -e "$f" "${a%%:*}" || true
+          done
