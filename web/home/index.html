@@ -789,7 +789,7 @@ const ECO = [
     ["ht", "Baofeng DM-32UV con WaveX", "Baofeng DM-32UV with WaveX",
      "Portátil DMR con el firmware WaveX (wavexradio.com) y las mejoras APRS+ de EA7JRS: APRS en FM a 1200 baudios con FX.25 e IL2P+CRC, mensajes, emergencias, el mismo zorro ARDF y baliza CW del tracker, y CAT para la caja del rotor.",
      "DMR handheld with the WaveX firmware (wavexradio.com) and EA7JRS's APRS+ additions: 1200 baud FM APRS with FX.25 and IL2P+CRC, messages, emergencies, the tracker's ARDF fox and CW beacon, and CAT for the rotor box.",
-     "dev", GH + "wavex-dm32"],
+     "dev", "https://wavexradio.com/"],
     ["alert", "SAT-APRS+", "SAT-APRS+",
      "Estación de alertas de emergencia por APRS en un PC Debian: fuentes oficiales y de radio, consola web y salida NMEA 2000.",
      "Emergency alert station over APRS on a Debian PC: official and radio sources, web console and NMEA 2000 output.",
@@ -1463,7 +1463,7 @@ function render() {
         <div class="card">
             <div style="display:flex;align-items:center;gap:12px"><div class="ico">${ICON[ico]}</div><h3>${es ? te : tn}</h3></div>
             <p>${es ? pe : pn}</p>
-            <div class="foot"><span class="pill ${st}">${t["st_" + st]}</span>${url ? `<a href="${url}">${t.code} →</a>` : ""}</div>
+            <div class="foot"><span class="pill ${st}">${t["st_" + st]}</span>${url ? `<a href="${url}">${url.startsWith(GH) ? t.code : "wavexradio.com"} →</a>` : ""}</div>
         </div>`).join("");
     document.getElementById("feat").innerHTML = FEAT.map(([te, tn, pe, pn]) => `<div><h3>${es ? te : tn}</h3><p>${es ? pe : pn}</p></div>`).join("");
     document.getElementById("boards").innerHTML = BOARDS.map(b => `<span>${b}</span>`).join("");
