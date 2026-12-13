@@ -736,6 +736,7 @@
 // Textos en español e inglés; el idioma sale del navegador y se puede cambiar con el boton (se recuerda en este navegador).
 const GH = "https://github.com/EA7JRS/";
 const ICON = {
+    ht: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V2"/><rect x="7" y="7" width="10" height="15" rx="2"/><rect x="10" y="10" width="4" height="3"/><path d="M10 17h4"/></svg>',
     tracker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
     app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2" stroke-linecap="round"/></svg>',
     display: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6M12 17v4" stroke-linecap="round"/></svg>',
@@ -785,6 +786,10 @@ const ECO = [
      "iGate y digipeater APRS LoRa+ para estaciones fijas: recibe en LoRa y lo reenvía a APRS-IS, y repite las tramas.",
      "APRS LoRa+ iGate and digipeater for fixed stations: receives on LoRa, forwards to APRS-IS and repeats frames.",
      "ok", null],
+    ["ht", "Baofeng DM-32UV con WaveX", "Baofeng DM-32UV with WaveX",
+     "Portátil DMR con el firmware WaveX (wavexradio.com) y las mejoras APRS+ de EA7JRS: APRS en FM a 1200 baudios con FX.25 e IL2P+CRC, mensajes, emergencias, el mismo zorro ARDF y baliza CW del tracker, y CAT para la caja del rotor.",
+     "DMR handheld with the WaveX firmware (wavexradio.com) and EA7JRS's APRS+ additions: 1200 baud FM APRS with FX.25 and IL2P+CRC, messages, emergencies, the tracker's ARDF fox and CW beacon, and CAT for the rotor box.",
+     "dev", GH + "wavex-dm32"],
     ["alert", "SAT-APRS+", "SAT-APRS+",
      "Estación de alertas de emergencia por APRS en un PC Debian: fuentes oficiales y de radio, consola web y salida NMEA 2000.",
      "Emergency alert station over APRS on a Debian PC: official and radio sources, web console and NMEA 2000 output.",
