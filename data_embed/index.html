@@ -164,7 +164,7 @@ var CFG = {
   sat:{ noradId:0, category:0, aprsPath:"ARISS", posSource:0, minEl:5, txEnabled:false, txMinEl:10, txPower:20, txMinIntervalS:30, txText:"", favorites:"", groups:"as", lnaPin:-1, paPin:-1, pttPin:-1, lnaRev:false, paRev:false, pttRev:false, seqLeadMs:0, seqPreMs:0, seqPostMs:0, seqTailMs:0 },
   ft:{ ft8FreqHz:432174000, ft8Region:1, ft4FreqHz:0, ft4Region:1, fstFreqHz:0, fstRegion:1, fstSeconds:120, fstEvery:5, corrHz:0, powerDbm:20, everyCycles:8, locator:"", text:"", screenOff:true },
   lrfhss:{ enabled:false, freqHz:434000000, bwIdx:0, crIdx:3, narrowGrid:true, powerDbm:10, intervalMin:10, locator:"", locatorLen:6, hdrCount:3, hopSeq:-1, powerSteps:1 },
-  ssdv:{ enabled:false, source:0, useLora:false, freqHz:434500000, sf:9, cr:5, brHz:2000, devHz:1000, powerDbm:17, quality:4, intervalMin:0, rxSave:true, url:"" },
+  ssdv:{ enabled:false, source:0, useLora:true, freqHz:434000000, sf:9, cr:7, brHz:4800, devHz:1200, powerDbm:17, quality:4, intervalMin:0, rxSave:true, url:"" },
   rtty:{ enabled:false, freqHz:434250000, shiftHz:425, baud:50, enc:0, stopBits:2, powerDbm:10, intervalMin:0, telemetry:true, text:"" },
   pocsag:{ freqHz:439987500, bps:1200, shiftHz:4500, invert:false, powerDbm:17, address:0, numeric:false },
   lora:[
@@ -659,7 +659,7 @@ function modos(){
       ["ssdv.intervalMin","n",["Reemisión cada (min)","Resend every (min)"],["0 = solo a petición","0 = on request only"]],
       ["ssdv.rxSave","b",["Guardar las imágenes recibidas","Save received images"]],["ssdv.url","t",["URL del JPEG","JPEG URL"],null,null,1]]);
     h+=lo?cardOf(["LoRa","LoRa"],[["ssdv.sf","s",["SF","SF"],null,SFS],["ssdv.cr","s",["CR","CR"],null,CRS]])
-         :cardOf(["FSK","FSK"],[["ssdv.brHz","n",["Velocidad (Bd)","Baud rate (Bd)"]],["ssdv.devHz","n",["Desviación (Hz)","Deviation (Hz)"]]]);
+         :cardOf(["FSK","FSK"],[["ssdv.brHz","n",["Velocidad (Bd)","Baud rate (Bd)"],["4800 o 2400 con 1200 Hz: lo recibe la app con un RTL-SDR (FM) y un DM-32 con WaveX","4800 or 2400 with 1200 Hz: received by the app with an RTL-SDR (FM) and by a DM-32 with WaveX"]],["ssdv.devHz","n",["Desviación (Hz)","Deviation (Hz)"]]]);
   } else if(t==="rtty"){
     h+=cardOf(["Baliza RTTY","RTTY beacon"],[
       ["rtty.enabled","b",["Activar RTTY","Enable RTTY"]],["rtty.freqHz","n",["Frecuencia de la marca (Hz)","Mark frequency (Hz)"]],["rtty.powerDbm","n",PW],

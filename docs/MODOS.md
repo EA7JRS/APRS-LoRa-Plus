@@ -32,7 +32,7 @@ El **SX1262/SX1268** (RadioLib 8.0.x) solo tiene dos demoduladores por hardware:
 | APRS FSK (G3RUH 9600, Bell 1200) | TX + RX | FSK cruda + G3RUH/NRZI/HDLC/CRC AX.25 por software (FX.25, IL2P) | SX126x, SX127x (no LLCC68); SA868 (AFSK 1200) |
 | CW / Morse | TX + RX | FSK de banda estrecha + envolvente RSSI + decodificador propio (evento `cwrx`: letra, dBm, SNR, wpm) | SX1262/68; SA868 |
 | DAPNET (POCSAG) | **solo RX** | FSK cruda + sincronismo POCSAG por software (439,9875 MHz, 1200 bd) | SX1262/68; SA868 |
-| SSDV (imágenes) | TX + RX | paquetes SSDV sobre LoRa (sin RS) o FSK (con RS); reconstruye el JPEG | SX1262/68 |
+| SSDV (imágenes) | TX + RX | paquetes SSDV sobre LoRa (sin RS) o FSK (con RS; de serie 4800 Bd ±1,2 kHz, también 2400 Bd: lo reciben la app con un RTL-SDR y un DM-32 con WaveX); reconstruye el JPEG | SX1262/68 |
 | M17 | TX + RX | demodulador M17 (`M17M::Rx`) | SA868 (T-TWR) |
 | AIS | **solo RX** | demodulador AIS GMSK 9600 (`AisCore::Demod`), VHF marina | SA868 (T-TWR) o módulo externo |
 | FM voz | TX + RX | recepción analógica (no es decodificar un modo de datos) | SA868 (T-TWR) |
