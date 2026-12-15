@@ -169,16 +169,16 @@ namespace FmCore {
         memset(&q, 0, sizeof(q));
         const char* p = comment ? comment : "";
         if (name && readFreq(name, q.hz) == 0) q.hz = 0;
-        if (q.hz == 0) {                                    // frecuencia en los 10 primeros bytes del comentario
-            while (*p == ' ') p++;
+        {                                                   // frecuencia en los 10 primeros bytes del comentario
+            while (*p == ' ') p++;                          // (un objeto con nombre de frecuencia puede repetirla: se salta)
             long hz = 0;
             const int n = readFreq(p, hz);
-            if (n == 0) return false;
             const char* m = p + n;
             if (n == 6 && *m == ' ') m++;                   // "146.52 MHz"
-            if (!(tolower((unsigned char)m[0]) == 'm' && tolower((unsigned char)m[1]) == 'h' && tolower((unsigned char)m[2]) == 'z')) return false;
-            q.hz = hz;
-            p = m + 3;
+            if (n && tolower((unsigned char)m[0]) == 'm' && tolower((unsigned char)m[1]) == 'h' && tolower((unsigned char)m[2]) == 'z') {
+                if (q.hz == 0) q.hz = hz;
+                p = m + 3;
+            } else if (q.hz == 0) return false;
         }
         if (q.hz < 28000000L || q.hz > 1300000000L) { q.hz = 0; return false; }
         // campos opcionales separados por espacios: tono, desplazamiento, alcance
