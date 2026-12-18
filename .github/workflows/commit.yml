@@ -98,6 +98,8 @@ jobs:
               run: |
                   g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_baro.cpp src/baro_utils.cpp -o /tmp/test_baro
                   /tmp/test_baro
+                  g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_aprs_rules.cpp src/aprs_rules.cpp -o /tmp/test_aprs_rules
+                  /tmp/test_aprs_rules
 
             - name: AIS (demodulador GMSK, mensajes, NMEA, CPA)
               run: |

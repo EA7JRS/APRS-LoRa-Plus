@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **Auditoría APRS** (`docs/APRS_AUDIT.md`): revisión del código del tracker frente a la especificación APRS; 14 puntos cumplen, 3 corregidos, 6 anotados sin tocar y 5 sin comprobar. No es una prueba en el aire.
+- **PHG / PHGR / DFS**: se enviaba detrás de una posición comprimida, donde no es una extensión de datos sino texto del comentario, y los mapas no dibujaban el alcance. Con PHG / DFS activo la baliza va ahora **sin comprimir**, con la altitud como `/A=`. Sin PHG nada cambia.
+- **Digipeater**: solo repite cuando `WIDE1-1` es el primer salto sin usar de la ruta (antes también detrás de un salto pendiente, como `EA7XXX,WIDE1-1`), y la ventana de duplicados pasa de 15 a 30 s.
 - **WebUI, Panel**: el nombre de la placa ya no se sale de su casilla (en la T-Beam S3 Supreme quedaba cortado).
 - **Manuales**: capturas de la WebUI nueva en el apartado 52 (español e inglés) y PDF de los manuales y las guías rápidas rehechos desde sus `.md` (seguían en la 5.5.3).
 - **Presión disparada sin GPS** (visto en una T-Beam S3 Supreme: 1967 hPa en la pantalla y por NMEA con 1020 hPa medidos). Sin GPS, QNH manual ni de internet, la presión se reduce al nivel del mar con la última altitud guardada, y esa era errónea (unos 6000 m). Ahora no se acepta como altitud guardada una fuera de −500 a 9000 m, ni al guardarla ni al leerla, y si la presión reducida sale fuera de 900–1090 hPa (el mismo margen que se exige al QNH aprendido del GPS) se da la presión medida sin reducir. Con GPS no cambia nada. Probado en el PC (`tools/test_baro.cpp`, 23 comprobaciones); **sin probar en placa**. No se sabe cómo llegó a guardarse aquella altitud.

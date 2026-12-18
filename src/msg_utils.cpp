@@ -26,6 +26,7 @@
 #include "board_pinout.h"
 #include "lora_utils.h"
 #include "ble_utils.h"
+#include "aprs_rules.h"
 #include "msg_utils.h"
 #include "gps_utils.h"
 #include "nmea_link.h"
@@ -434,7 +435,7 @@ namespace MSG_Utils {
     }
 
     void clean15SegBuffer() {
-        if (!packet15SegBuffer.empty() && (millis() - packet15SegBuffer[0].receivedTime) > 15 * 1000) {
+        if (!packet15SegBuffer.empty() && (millis() - packet15SegBuffer[0].receivedTime) > 30 * 1000) {     // 30 s: la ventana de duplicados habitual en APRS (era 15)
             packet15SegBuffer.erase(packet15SegBuffer.begin());
         }
     }
@@ -478,7 +479,15 @@ namespace MSG_Utils {
                     String heardVia = "," + packet.text.substring(packet.text.indexOf('>') + 1, packet.text.indexOf(':')) + ",";
                     heardVia.replace("*", "");
                     const bool alreadyHere = heardVia.indexOf("," + currentBeacon->callsign + ",") >= 0;
-                    if (digipeaterActive && !alreadyHere && Config.operatingMode != MODE_FM && Config.operatingMode != MODE_SAT && lastReceivedPacket.addressee != currentBeacon->callsign) {      // FM y SAT (T-TWR): sin digipeater
+                    // Solo actua el primer salto sin usar: con "EA7XXX,WIDE1-1" o "WIDE2-2,WIDE1-1" no nos toca todavia
+                    bool ourTurn = false;
+                    {
+                        String rawPath = packet.text.substring(packet.text.indexOf('>') + 1, packet.text.indexOf(':'));
+                        int comma = rawPath.indexOf(',');
+                        char hop[12];
+                        ourTurn = comma > 0 && APRS_Rules::firstUnusedHop(rawPath.c_str() + comma + 1, hop, sizeof(hop)) && strcmp(hop, "WIDE1-1") == 0;
+                    }
+                    if (digipeaterActive && !alreadyHere && ourTurn && Config.operatingMode != MODE_FM && Config.operatingMode != MODE_SAT && lastReceivedPacket.addressee != currentBeacon->callsign) {      // FM y SAT (T-TWR): sin digipeater
                         String digipeatedPacket = APRSPacketLib::checkForStartingBytes(APRSPacketLib::generateDigipeatedPacket(packet.text, currentBeacon->callsign, "WIDE1-1"));    // tracker digi = WIDE1-1 fill-in only (not the beacon path)
                         if (digipeatedPacket == "X") {
                             logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "Main", "%s", "Packet won't be Repeated (Missing WIDEn-N)");

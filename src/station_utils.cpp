@@ -20,6 +20,7 @@
 #include <TinyGPS++.h>
 #include <SPIFFS.h>
 #include "telemetry_utils.h"
+#include "aprs_rules.h"
 #include "station_utils.h"
 #include "gps_utils.h"
 #include "battery_utils.h"
@@ -223,13 +224,23 @@ namespace STATION_Utils {
         String path = Config.path;
         if (GPS_Utils::getSpeedKmph() > 200 || GPS_Utils::getAltitudeMeters() > 9000) path = ""; // avoid plane speed and altitude
         String packet;
+        bool   phgPlain = false;
         if (miceActive) {
             packet = APRSPacketLib::generateMiceGPSBeaconPacket(currentBeacon->micE, currentBeacon->callsign, currentBeacon->symbol, currentBeacon->overlay, path, GPS_Utils::getBeaconLat(), GPS_Utils::getBeaconLng(), GPS_Utils::getCourseDeg(), GPS_Utils::getSpeedKnots(), GPS_Utils::getAltitudeMeters());
         } else {
             packet = APRSPacketLib::generateBase91GPSBeaconPacket(currentBeacon->callsign, APRS_TOCALL, path, currentBeacon->overlay, APRSPacketLib::encodeGPSIntoBase91(GPS_Utils::getBeaconLat(), GPS_Utils::getBeaconLng(), GPS_Utils::getCourseDeg(), GPS_Utils::getSpeedKnots(), currentBeacon->symbol, Config.sendAltitude, GPS_Utils::getAltitudeFeet(), sendStandingUpdate));
         }
         // Extension de datos APRS PHG / PHGR / DFS: solo en perfiles fijos (SmartBeacon desactivado), tras la posicion y antes del comentario; no con Mic-E. (EA7JRS)
+        // APRS101 (cap. 7 y 9): las extensiones de datos solo existen tras una posicion SIN comprimir; detras de una comprimida
+        // (lo que se enviaba) son texto del comentario y aprs.fi y los demas no las leen. Con PHG / DFS la baliza va sin comprimir.
         if (!miceActive && Config.phgMode > 0 && !smartBeaconActive && !currentBeacon->aisProfile) {
+            char plain[24];
+            const char table  = currentBeacon->overlay.length() ? currentBeacon->overlay[0] : '/';
+            const char symbol = currentBeacon->symbol.length()  ? currentBeacon->symbol[0]  : '-';
+            if (APRS_Rules::uncompressedPosition(GPS_Utils::getBeaconLat(), GPS_Utils::getBeaconLng(), table, symbol, plain, sizeof(plain)) > 0) {
+                packet = APRSPacketLib::generateBasePacket(currentBeacon->callsign, APRS_TOCALL, path) + ":=" + plain;
+                phgPlain = true;
+            }
             auto cd = [](int v){ return v < 0 ? 0 : (v > 9 ? 9 : v); };
             int p = cd((int)lround(sqrt((double)(Config.phgPowerW > 0 ? Config.phgPowerW : 0))));
             int htFt = Config.phgHeightFt > 0 ? Config.phgHeightFt : (int)lround(GPS_Utils::getAltitudeFeet());   // 0 = altura del GPS (EA7JRS)
@@ -247,7 +258,11 @@ namespace STATION_Utils {
                     ext[n + 1] = '\0';
                 }
             }
-            packet += ext;
+            if (phgPlain) {                                  // solo con la posicion sin comprimir: tras una comprimida no seria una extension
+                packet += ext;
+                char alt[12];
+                if (Config.sendAltitude && APRS_Rules::altitudeComment(lround(GPS_Utils::getAltitudeFeet()), alt, sizeof(alt)) > 0) packet += alt;
+            }
         }
 
         String batteryVoltage = BATTERY_Utils::getBatteryInfoVoltage();
