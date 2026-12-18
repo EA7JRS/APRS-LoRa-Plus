@@ -169,8 +169,10 @@ namespace WX_Utils {
                 if (wxModuleAddress != 0x00) {
                   // Hasta 3 intentos (EA7JRS): en una T-Beam S3 Supreme nueva el sensor contestaba al escaneo pero la primera
                   // inicializacion fallaba, y dos segundos despues se identificaba bien como BME280.
+                  uint8_t initTries = 0;
                   for (uint8_t attempt = 0; attempt < 3 && !wxModuleFound; attempt++) {
                     if (attempt) delay(250);
+                    initTries = attempt + 1;
                     #if defined(HELTEC_V3_GPS) || defined(HELTEC_V3_TNC) || defined(HELTEC_V3_2_GPS) || defined(HELTEC_V3_2_TNC)
                         if (bme280.begin(wxModuleAddress, &Wire1)) {
                             logger.log(logging::LoggerLevel::LOGGER_LEVEL_INFO, "BME", " BME280 sensor found");
@@ -199,6 +201,8 @@ namespace WX_Utils {
                         }
                     }
                   }
+                    // Para saber en placa si los reintentos hacen falta: solo se avisa si no fue a la primera
+                    if (wxModuleFound && initTries > 1) logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "BME", " Sensor started at try %u of 3", initTries);
                     if (!wxModuleFound) {
                         #if !defined(HELTEC_V3_GPS) && !defined(HELTEC_V3_TNC) && !defined(HELTEC_V3_2_GPS) && !defined(HELTEC_V3_2_TNC)
                         {   // para el registro: que identificador da el chip (0x60 BME280, 0x58 BMP280, 0x61 BME680) o si no contesta

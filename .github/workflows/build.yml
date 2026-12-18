@@ -324,6 +324,40 @@ jobs:
                   done
                   echo "::warning::$ASSET could not be attached to release $RELEASE_TAG (available as a workflow artifact)"
 
+    # Los ELF con simbolos de todas las placas, juntos en la release (tracker-elf.zip). Sin el ELF exacto de una compilacion no se puede
+    # traducir la traza de un fallo ("Backtrace: 0x4037f3f8 ...") a funciones y lineas, y los artefactos de la ejecucion caducan a los
+    # 90 dias. Si se rehace una release, el zip se sustituye junto con los binarios. Lo usa .github/workflows/decode-backtrace.yml.
+    elf-release:
+        if: always() && (github.event_name == 'release' || inputs.tag != '')
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@v8
+              with:
+                  pattern: "*-elf"
+                  path: elf
+            - name: Juntar y adjuntar a la release
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+              run: |
+                  mkdir out
+                  for d in elf/*-elf; do
+                      [ -f "$d/firmware.elf" ] || continue
+                      b=$(basename "$d"); mv "$d/firmware.elf" "out/${b%-elf}.elf"
+                  done
+                  n=$(ls out | wc -l)
+                  [ "$n" -gt 0 ] || { echo "::warning::no hay ningun ELF que adjuntar"; exit 0; }
+                  (cd out && sha256sum *.elf > SHA256SUMS.txt && zip -q -9 ../tracker-elf.zip *.elf SHA256SUMS.txt)
+                  ls -la tracker-elf.zip; echo "$n placas"
+                  for attempt in 1 2 3 4; do
+                      if gh release upload "$RELEASE_TAG" tracker-elf.zip --clobber --repo "$GITHUB_REPOSITORY"; then exit 0; fi
+                      sleep $(( attempt * 15 ))
+                  done
+                  echo "::warning::tracker-elf.zip no se pudo adjuntar a $RELEASE_TAG (los ELF siguen como artefactos de la ejecucion)"
+
     # Web installer + update information (GitHub Pages): .github/workflows/pages.yml. Only for a published (non pre-release) release:
     # the trackers that read this site must never get a test build. The github-pages environment only accepts main, so a release
     # (whose ref is the tag) asks pages.yml to run on main with this run's web-* artifacts; a manual run on main calls it directly.

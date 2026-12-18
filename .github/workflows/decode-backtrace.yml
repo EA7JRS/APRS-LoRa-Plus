@@ -3,20 +3,33 @@
 #
 # Decodifica la traza de un fallo (Backtrace del ESP32) con el ELF que guardo una compilacion.
 # Solo lee: no compila, no publica ni toca ninguna release.
+#
+# El ELF sale de la release (tracker-elf.zip, que adjunta build.yml) si se da su etiqueta, o de los artefactos de una
+# ejecucion si se da su numero. Tiene que ser el de la compilacion que lleva el equipo: la linea "ELF file SHA256: 59f58abd3"
+# del fallo son las primeras cifras de su SHA-256, y este flujo avisa si no coinciden.
 name: Decode backtrace
-run-name: Decode backtrace (${{ inputs.board }}, run ${{ inputs.run_id }})
+run-name: Decode backtrace (${{ inputs.board }}, ${{ inputs.tag || inputs.run_id }})
 on:
   workflow_dispatch:
     inputs:
-      run_id:
-        description: "Ejecucion de Build Release / Commit Test Build que compilo el firmware"
-        required: true
       board:
         description: "Entorno de PlatformIO (p. ej. ttgo_t_beam_s3_SUPREME_v3)"
         required: true
       addrs:
         description: "Direcciones de la traza, separadas por espacios (0x4037f3f8 0x40376bd5 ...)"
         required: true
+      tag:
+        description: "Etiqueta de la release con tracker-elf.zip (p. ej. v5.5.11). Vacio: usar run_id"
+        required: false
+        default: ""
+      run_id:
+        description: "O la ejecucion de Build Release / Commit Test Build que compilo el firmware"
+        required: false
+        default: ""
+      elf_sha:
+        description: "Opcional: las cifras de 'ELF file SHA256' del fallo, para comprobar que es la misma compilacion"
+        required: false
+        default: ""
 permissions:
   contents: read
   actions: read
@@ -24,7 +37,18 @@ jobs:
   decode:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v8
+      - name: ELF de la release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          BOARD: ${{ inputs.board }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern tracker-elf.zip
+          mkdir elf && unzip -q -j tracker-elf.zip "$BOARD.elf" -d elf
+      - name: ELF de los artefactos de una ejecucion
+        if: inputs.tag == ''
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.board }}-elf
           run-id: ${{ inputs.run_id }}
@@ -33,10 +57,16 @@ jobs:
       - name: addr2line
         env:
           ADDRS: ${{ inputs.addrs }}
+          WANT: ${{ inputs.elf_sha }}
         run: |
           sudo apt-get install -y -qq binutils-multiarch >/dev/null 2>&1 || true
           f=$(find elf -name '*.elf' | head -1)
-          ls -la elf; echo "ELF: $f"; sha256sum "$f"
+          [ -n "$f" ] || { echo "::error::no hay ELF de esa placa"; exit 1; }
+          sha=$(sha256sum "$f" | cut -d' ' -f1); echo "ELF: $f  SHA-256: $sha"
+          if [ -n "$WANT" ]; then
+            case "$sha" in "$WANT"*) echo "Coincide con el ELF del equipo ($WANT)";;
+              *) echo "::warning::El ELF no es el del equipo (se esperaba $WANT...): las funciones de la aplicacion pueden salir mal";; esac
+          fi
           for a in $ADDRS; do
             case "$a" in 0x[0-9a-fA-F]*) ;; *) continue ;; esac
             echo "== ${a%%:*}"; addr2line -pfiaC -e "$f" "${a%%:*}" || true

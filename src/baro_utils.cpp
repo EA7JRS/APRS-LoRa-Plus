@@ -25,6 +25,7 @@
 
 #include "baro_utils.h"
 #include <math.h>
+#include <cmath>
 
 namespace {
 
@@ -35,6 +36,8 @@ namespace {
     constexpr uint32_t  QNH_MAX_AGE_MS      = 1200000UL;
     constexpr float     MIN_QNH             = 900.0f;
     constexpr float     MAX_QNH             = 1090.0f;
+    constexpr float     MIN_FALLBACK_ALT_M  = -500.0f;      // por debajo del mar Muerto
+    constexpr float     MAX_FALLBACK_ALT_M  = 9000.0f;
 
     bool        manualQnh       = false;
     bool        haveQnh         = false;
@@ -123,14 +126,26 @@ namespace BARO_Utils {
         }
     }
 
+    bool plausibleAltitude(float altitudeM) {
+        return std::isfinite(altitudeM) && altitudeM >= MIN_FALLBACK_ALT_M && altitudeM <= MAX_FALLBACK_ALT_M;
+    }
+
+    // La altitud de reserva es la ultima guardada con el GPS. Una mala (visto en placa: unos 6000 m guardados, y la
+    // presion reducida salia en 1967 hPa mientras no habia GPS) no se acepta.
     void setFallbackAltitude(float altitudeM) {
+        if (!plausibleAltitude(altitudeM)) return;
         haveFallback = true;
         fallbackAlt  = altitudeM;
     }
 
     float reducedPressure(float stationHpa, float tempC) {
         if (haveQnh && haveFeed && !usingNet && (manualQnh || (lastFeed - qnhTime) <= QNH_MAX_AGE_MS)) return qnh;
-        if (haveFallback) return seaLevelPressure(stationHpa, fallbackAlt, tempC);
+        if (haveFallback) {
+            // Lo mismo que se exige al QNH aprendido del GPS: una presion al nivel del mar fuera de 900-1090 hPa no existe,
+            // asi que esa altitud no es la de este sitio y se da la presion de la estacion sin reducir.
+            const float reduced = seaLevelPressure(stationHpa, fallbackAlt, tempC);
+            if (std::isfinite(reduced) && reduced > MIN_QNH && reduced < MAX_QNH) return reduced;
+        }
         return stationHpa;
     }
 

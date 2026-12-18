@@ -30,6 +30,7 @@ namespace BARO_Utils {
 
     // Fusion barometro + GPS
     void    feed(float stationHpa, float tempC, bool gpsGood, float gpsAltitudeM, uint32_t nowMs);
+    bool    plausibleAltitude(float altitudeM);                 // -500 a 9000 m: lo que se acepta como altitud guardada
     void    setFallbackAltitude(float altitudeM);
     float   reducedPressure(float stationHpa, float tempC);     // presion a nivel del mar con la mejor altitud disponible
     bool    altitudeValid();

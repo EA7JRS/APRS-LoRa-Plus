@@ -66,6 +66,34 @@ int main() {
     feed(st2, t, false, 0, now += 1000);
     CHECK(!isNetQnh());
 
+    // Altitud de reserva (la ultima guardada con el GPS) cuando no hay GPS, QNH manual ni de internet
+    reset();
+    feed(st, t, false, 0, now += 1000);
+    setFallbackAltitude(alt);
+    NEAR(reducedPressure(st, t), slp, 0.05);                // buena: presion reducida correcta
+    // Caso visto en placa: 1020 hPa medidos y unos 6000 m guardados daban 1967 hPa. Ahora, la presion de la estacion
+    reset();
+    feed(1020.0f, 20.0f, false, 0, now += 1000);
+    setFallbackAltitude(6000.0f);
+    NEAR(reducedPressure(1020.0f, 20.0f), 1020.0f, 0.01);
+    CHECK(seaLevelPressure(1020.0f, 6000.0f, 20.0f) > 1900.0f);     // lo que salia antes
+    // Altitudes imposibles: no se aceptan como reserva
+    reset();
+    feed(st, t, false, 0, now += 1000);
+    setFallbackAltitude(25000.0f);
+    setFallbackAltitude(-2000.0f);
+    setFallbackAltitude(NAN);
+    NEAR(reducedPressure(st, t), st, 0.01);
+    CHECK(plausibleAltitude(0) && plausibleAltitude(-400) && plausibleAltitude(8848) && !plausibleAltitude(9500) && !plausibleAltitude(-600) && !plausibleAltitude(INFINITY));
+    // Una estacion alta de verdad (2500 m) con su altitud bien guardada sigue reduciendose
+    {
+        const float hi = 1015.0f / powf(1.0f - (0.0065f * 2500.0f) / (5.0f + 0.0065f * 2500.0f + 273.15f), -5.257f);
+        reset();
+        feed(hi, 5.0f, false, 0, now += 1000);
+        setFallbackAltitude(2500.0f);
+        NEAR(reducedPressure(hi, 5.0f), 1015.0f, 0.1);
+    }
+
     printf("%d comprobaciones del barometro, %d fallos\n", checks, fails);
     return fails ? 1 : 0;
 }

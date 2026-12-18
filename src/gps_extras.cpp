@@ -185,7 +185,7 @@ namespace GPS_Utils {
         lastLat  = data.lat;
         lastLng  = data.lng;
         lastAlt  = data.alt;
-        altKnown = data.altKnown != 0;
+        altKnown = data.altKnown != 0 && BARO_Utils::plausibleAltitude(data.alt);   // una altitud guardada absurda no vale
     }
 
     // Llamar solo cuando hay actualizacion de posicion (lat()/lng() borran el indicador "updated" de TinyGPS)
@@ -196,6 +196,7 @@ namespace GPS_Utils {
         if (!validCoordinates(lat, lng)) return;
         bool  known = gps.altitude.isValid() || BARO_Utils::altitudeValid();
         float alt   = known ? getAltitudeMeters() : 0.0f;
+        if (known && !BARO_Utils::plausibleAltitude(alt)) { known = false; alt = 0.0f; }
         if (!haveLast) {
             save(lat, lng, alt, known);
             return;
