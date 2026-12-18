@@ -16,6 +16,7 @@
 - [Rotor](https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor): Hamlib-compatible rotator controller (ESP32, Pico 2, Raspberry Pi, Waveshare screens).
 - [Marine plotter](https://github.com/EA7JRS/APRS-LoRa-Plus-Plotter): chart, AIS radar, routes, anchor watch, wind and autopilot data.
 - [NMEA 2000 gateway](https://github.com/EA7JRS/APRS-LoRa-Plus-NMEA2000): XIAO ESP32-S3 with CAN; APRS stations show up as AIS targets.
+- [WAVE-X+](https://aprsloraplus.com/wavex/): firmware for the Baofeng DM-32UV handheld, derived from WaveX, with FM APRS (FX.25, IL2P), APRS FSK 4800 with the trackers, ARDF fox and CW beacon. Code: https://github.com/EA7JRS/wavexplus
 - [SAT-APRS+](https://github.com/EA7JRS/sat-aprs): emergency alert station over APRS on a Debian PC.
 
 ## Documentation
