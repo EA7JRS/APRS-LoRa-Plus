@@ -50,4 +50,47 @@ namespace APRS_Rules {
         return true;
     }
 
+    bool isGroupAddressee(const char* addressee) {
+        if (!addressee) return false;
+        char a[10];
+        size_t n = 0;
+        while (*addressee == ' ') addressee++;
+        for (; addressee[n] && n < sizeof(a) - 1; n++) a[n] = (addressee[n] >= 'a' && addressee[n] <= 'z') ? addressee[n] - 32 : addressee[n];
+        if (addressee[n]) return false;                             // mas de 9 caracteres: no es un destinatario APRS
+        while (n > 0 && a[n - 1] == ' ') n--;
+        a[n] = 0;
+        if (n == 0) return false;
+        if (!strncmp(a, "BLN", 3) && n >= 4) return true;           // BLN1, BLNA, BLN3WX...
+        if (!strncmp(a, "NWS", 3) || !strncmp(a, "SKY", 3)) return true;
+        return !strcmp(a, "ALL") || !strcmp(a, "QST") || !strcmp(a, "CQ");
+    }
+
+    size_t messageBodyLength(const char* text) {
+        if (!text) return 0;
+        size_t n = strlen(text);
+        if (n <= MESSAGE_MAX) return n;
+        n = MESSAGE_MAX;
+        while (n > 0 && ((unsigned char)text[n] & 0xC0) == 0x80) n--;      // no cortar dentro de una secuencia UTF-8
+        return n;
+    }
+
+    bool BulletinSeen::fresh(const char* sender, const char* addressee, const char* text, unsigned long nowMs) {
+        unsigned long h = 2166136261UL;                             // FNV-1a de "remitente|destinatario|texto"
+        const char* parts[3] = { sender ? sender : "", addressee ? addressee : "", text ? text : "" };
+        for (int p = 0; p < 3; p++) {
+            for (const char* c = parts[p]; *c; c++) { h ^= (unsigned char)*c; h = (h * 16777619UL) & 0xFFFFFFFFUL; }
+            h ^= '|'; h = (h * 16777619UL) & 0xFFFFFFFFUL;
+        }
+        for (int i = 0; i < SLOTS; i++) {
+            if (used[i] && hash[i] == h) {
+                if (nowMs - seen[i] < WINDOW_MS) return false;
+                seen[i] = nowMs;
+                return true;
+            }
+        }
+        hash[next] = h; seen[next] = nowMs; used[next] = true;
+        next = (next + 1) % SLOTS;
+        return true;
+    }
+
 }

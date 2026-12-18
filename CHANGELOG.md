@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **Altura del PHG**: ya no se toma la altitud del GPS cuando la altura está a 0 (el PHG pide la altura de la antena sobre el terreno medio, y con la altitud sobre el mar el alcance salía exagerado). Con 0 se anuncian 10 pies: **quien use PHG con la altura a 0 debe escribir la suya**.
+- **«ping» / «pong»**: la respuesta automática a un mensaje «ping» pasa a ser una opción de la WebUI (*Equipo*), **apagada de serie**; APRS desaconseja las respuestas automáticas por radio.
+- **Boletines y mensajes de grupo** (`BLNn`, `ALL`, `QST`, `CQ`, `NWS…`, `SKY…`): el tracker los muestra y los guarda con el grupo delante, sin acuse; el mismo boletín, una vez cada 30 min.
+- **Mensajes**: el cuerpo se recorta a los 67 caracteres de la especificación APRS.
 - **Auditoría APRS** (`docs/APRS_AUDIT.md`): revisión del código del tracker frente a la especificación APRS; 14 puntos cumplen, 3 corregidos, 6 anotados sin tocar y 5 sin comprobar. No es una prueba en el aire.
 - **PHG / PHGR / DFS**: se enviaba detrás de una posición comprimida, donde no es una extensión de datos sino texto del comentario, y los mapas no dibujaban el alcance. Con PHG / DFS activo la baliza va ahora **sin comprimir**, con la altitud como `/A=`. Sin PHG nada cambia.
 - **Digipeater**: solo repite cuando `WIDE1-1` es el primer salto sin usar de la ruta (antes también detrás de un salto pendiente, como `EA7XXX,WIDE1-1`), y la ventana de duplicados pasa de 15 a 30 s.

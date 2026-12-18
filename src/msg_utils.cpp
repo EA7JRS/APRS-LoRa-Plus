@@ -310,7 +310,11 @@ namespace MSG_Utils {
         return String(ackRequestNumber);
     }
 
-    int addToOutputBuffer(uint8_t typeOfMessage, const String& station, const String& textMessage) {
+    int addToOutputBuffer(uint8_t typeOfMessage, const String& station, const String& fullMessage) {
+        // APRS101 (cap. 14): el cuerpo de un mensaje no pasa de 67 caracteres. Lo que sobra no se envia (y se avisa en el registro)
+        const size_t bodyLength = APRS_Rules::messageBodyLength(fullMessage.c_str());
+        if (bodyLength < fullMessage.length()) logger.log(logging::LoggerLevel::LOGGER_LEVEL_WARN, "Msg", "Message cut to %u characters (APRS limit 67)", (unsigned)bodyLength);
+        const String textMessage = fullMessage.substring(0, bodyLength);
         bool alreadyInBuffer;
         int ackIdUsed = 0;
         if (typeOfMessage == 1) {
@@ -536,7 +540,8 @@ namespace MSG_Utils {
                             else NOTIFICATION_Utils::messageBeep();
                         }
 
-                        if (lastReceivedPacket.payload.indexOf("ping") == 0 || lastReceivedPacket.payload.indexOf("Ping") == 0 || lastReceivedPacket.payload.indexOf("PING") == 0) {
+                        // Respuesta automatica a "ping": APRS desaconseja contestar solo por radio, asi que va apagada de serie (WebUI > Estacion)
+                        if (Config.pingReply && (lastReceivedPacket.payload.indexOf("ping") == 0 || lastReceivedPacket.payload.indexOf("Ping") == 0 || lastReceivedPacket.payload.indexOf("PING") == 0)) {
                             lastMsgRxTime = millis();
                             MSG_Utils::addToOutputBuffer(0, lastReceivedPacket.sender, "pong, 73!");
                         }
@@ -637,6 +642,25 @@ namespace MSG_Utils {
                         #endif
                         if ((lastReceivedPacket.type == 0 || lastReceivedPacket.type == 4) && !Config.simplifiedTrackerMode) {
                             GPS_Utils::calculateDistanceCourse(lastReceivedPacket.sender, lastReceivedPacket.latitude, lastReceivedPacket.longitude);
+                        }
+                        // Boletines y mensajes de grupo (BLNn, ALL, QST, CQ, NWS, SKY): se muestran y se guardan, sin acuse nunca.
+                        // El mismo boletin se repite cada pocos minutos: solo una vez cada 30.
+                        if (lastReceivedPacket.type == 1 && !Config.simplifiedTrackerMode && APRS_Rules::isGroupAddressee(lastReceivedPacket.addressee.c_str())) {
+                            static APRS_Rules::BulletinSeen bulletinsSeen;
+                            String group = lastReceivedPacket.addressee;
+                            group.trim();
+                            String body = lastReceivedPacket.payload;
+                            int idAt = body.lastIndexOf('{');
+                            if (idAt >= 0) body = body.substring(0, idAt);           // un identificador en un boletin no se confirma
+                            body.trim();
+                            if (body.length() > 0 && bulletinsSeen.fresh(lastReceivedPacket.sender.c_str(), group.c_str(), body.c_str(), millis())) {
+                                #ifdef HAS_TFT
+                                    displayShow("< " + group + " >", "From --> " + lastReceivedPacket.sender, body, 3000);
+                                #else
+                                    displayShow("< " + group + " >", "From --> " + lastReceivedPacket.sender, body, "", "", "", 3000);
+                                #endif
+                                saveNewMessage(0, lastReceivedPacket.sender, "[" + group + "] " + body);
+                            }
                         }
                         if (Config.notification.buzzerActive && Config.notification.stationBeep && !digipeaterActive) {
                             if (Config.notification.bellRings && lastReceivedPacket.type == 1) {                      // mensaje para otra estacion o boletin

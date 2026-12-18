@@ -24,6 +24,29 @@ namespace APRS_Rules {
     // que aun no se ha usado: el siguiente al ultimo marcado con '*'. Devuelve false si no queda ninguno.
     bool firstUnusedHop(const char* path, char* out, size_t size);
 
+    // Destinatarios que no son una estacion sino un grupo o un boletin (APRS101 cap. 14 y las convenciones de aprs.org):
+    // BLN0-BLN9, BLNA-BLNZ, BLNnGRUPO, NWS..., SKY..., ALL, QST, CQ. Se muestran a todos y nunca se confirman.
+    bool isGroupAddressee(const char* addressee);
+
+    // Cuerpo de un mensaje APRS: 67 caracteres como mucho (APRS101 cap. 14). Devuelve cuantos bytes de text caben sin
+    // partir un caracter UTF-8 por la mitad.
+    constexpr size_t MESSAGE_MAX = 67;
+    size_t messageBodyLength(const char* text);
+
+    // Los boletines se repiten cada pocos minutos: el mismo (remitente, destinatario y texto) solo se muestra una vez
+    // cada 30 minutos. Guarda los 12 ultimos.
+    class BulletinSeen {
+    public:
+        bool fresh(const char* sender, const char* addressee, const char* text, unsigned long nowMs);
+    private:
+        static constexpr int           SLOTS     = 12;
+        static constexpr unsigned long WINDOW_MS = 30UL * 60UL * 1000UL;
+        unsigned long hash[SLOTS] = {};
+        unsigned long seen[SLOTS] = {};
+        bool          used[SLOTS] = {};
+        int           next        = 0;
+    };
+
 }
 
 #endif

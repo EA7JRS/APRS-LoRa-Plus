@@ -185,7 +185,7 @@ var CFG = {
                  buzzerActive:false, bootUpBeep:false, txBeep:false, messageRxBeep:true, stationBeep:false, lowBatteryBeep:true, shutDownBeep:false, bellRings:true,
                  ledTxPin:-1, ledMessagePin:-1, ledFlashlightPin:-1, buzzerPinTone:-1, buzzerPinVcc:-1 },
   pttTrigger:{ active:false, io_pin:-1, preDelay:0, postDelay:0, reverse:false },
-  other:{ simplifiedTrackerMode:false, sendCommentAfterXBeacons:10, path:"WIDE1-1", nonSmartBeaconRate:20, phgMode:0, phgPowerW:0, phgHeightFt:0, phgGainDbi:0, phgDir:0, dfsStrength:0,
+  other:{ simplifiedTrackerMode:false, sendCommentAfterXBeacons:10, path:"WIDE1-1", nonSmartBeaconRate:20, pingReply:false, phgMode:0, phgPowerW:0, phgHeightFt:0, phgGainDbi:0, phgDir:0, dfsStrength:0,
           rememberStationTime:30, standingUpdateTime:15, minBeaconIntervalSec:30, sendAltitude:true, disableGPS:false, cadActive:true, cadWaitSec:10, cadFskRssi:-95, email:"" }
 };
 // Lo que se envía al equipo: el documento sin las marcas internas de la interfaz
@@ -528,7 +528,7 @@ function estacion(){
     ["other.phgMode","s",["Extensión","Extension"],["PHG = potencia, altura, ganancia y directividad; PHGR añade el ritmo; DFS = radiogoniometría.","PHG = power, height, gain and directivity; PHGR adds the rate; DFS = direction finding."],PHGMODE],
     ["other.phgPowerW","n",["Potencia (W) · PHG/PHGR","Power (W) · PHG/PHGR"],["Al código: 1, 4, 9, 16, 25, 36, 49, 64, 81 W","To the code: 1, 4, 9, 16, 25, 36, 49, 64, 81 W"]],
     ["other.dfsStrength","s",["Fuerza de señal · DFS","Signal strength · DFS"],null,S09],
-    ["other.phgHeightFt","n",["Altura de antena (pies)","Antenna height (ft)"],["0 = altura del GPS. Sobre el terreno medio: 10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120 ft","0 = from GPS altitude. Above average terrain: 10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120 ft"]],
+    ["other.phgHeightFt","n",["Altura de antena (pies)","Antenna height (ft)"],["Altura de la antena sobre el terreno medio (no la altitud sobre el mar): 10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120 ft. Con 0 se anuncian 10 ft.","Antenna height above average terrain (not the altitude above sea level): 10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120 ft. With 0, 10 ft is announced."]],
     ["other.phgGainDbi","s",["Ganancia (dBi)","Gain (dBi)"],null,G09],
     ["other.phgDir","s",["Directividad","Directivity"],null,PHGDIR]
   ]);
@@ -891,6 +891,7 @@ function equipo(){
     h+=cardOf(["Arranque","Startup"],[
       ["operatingMode","s",["Modo APRS que arranca solo","APRS mode that starts by itself"],["Los demás modos se eligen a mano al arrancar","The other modes are chosen by hand at startup"],[[0,"APRS LoRa"],[1,"APRS FSK 9600"]]],
       ["other.simplifiedTrackerMode","b",["Modo tracker simplificado","Simplified tracker mode"]],
+      ["other.pingReply","b",["Contestar «pong» a un «ping»","Answer “pong” to a “ping”"],["Respuesta automática por radio a un mensaje que empiece por «ping». APRS las desaconseja: apagada de serie.","An automatic reply on the air to a message starting with “ping”. APRS advises against them: off by default."]],
       ["other.rememberStationTime","n",["Recordar estaciones oídas (min)","Remember heard stations (min)"]],
       ["other.standingUpdateTime","n",["Baliza parado: cada (min)","Standing beacon: every (min)"]],
       ["other.email","t",["Correo para mensajes APRS","E-mail for APRS messages"]],["winlink.password","p",["Contraseña de Winlink","Winlink password"]]]);

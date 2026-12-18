@@ -727,6 +727,7 @@ bool Configuration::writeFile() {
         writeFields(data["pttTrigger"].to<JsonObject>(),   &ptt,          kPttFields,          NFIELDS(kPttFields));
 
         data["other"]["simplifiedTrackerMode"]      = simplifiedTrackerMode;
+        data["other"]["pingReply"]                  = pingReply;
         data["other"]["sendCommentAfterXBeacons"]   = sendCommentAfterXBeacons;
         data["other"]["path"]                       = path;
         data["other"]["nonSmartBeaconRate"]         = nonSmartBeaconRate;
@@ -1065,6 +1066,7 @@ bool Configuration::readFile() {
             data["other"]["cadActive"].isNull() ||
             data["other"]["email"].isNull()) needsRewrite = true;
         simplifiedTrackerMode           = data["other"]["simplifiedTrackerMode"] | false;
+        pingReply                       = data["other"]["pingReply"] | false;
         sendCommentAfterXBeacons        = data["other"]["sendCommentAfterXBeacons"] | 10;
         path                            = data["other"]["path"] | "WIDE1-1";
         nonSmartBeaconRate              = data["other"]["nonSmartBeaconRate"] | 20;
@@ -1722,6 +1724,7 @@ void Configuration::setDefaultValues() {
     ptt.io_pin                      = 4;
 
     simplifiedTrackerMode           = false;
+    pingReply                       = false;
     sendCommentAfterXBeacons        = 10;
     path                            = "WIDE1-1";
     nonSmartBeaconRate              = 20;       // minimo 20 min para los perfiles APRS (EA7JRS)

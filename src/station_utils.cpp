@@ -243,7 +243,9 @@ namespace STATION_Utils {
             }
             auto cd = [](int v){ return v < 0 ? 0 : (v > 9 ? 9 : v); };
             int p = cd((int)lround(sqrt((double)(Config.phgPowerW > 0 ? Config.phgPowerW : 0))));
-            int htFt = Config.phgHeightFt > 0 ? Config.phgHeightFt : (int)lround(GPS_Utils::getAltitudeFeet());   // 0 = altura del GPS (EA7JRS)
+            // Altura de la antena SOBRE EL TERRENO MEDIO (HAAT), no la altitud: antes, con 0, se tomaba la altitud del GPS y en una
+            // estacion a 600 m sobre el mar el alcance salia muy exagerado. Sin altura puesta va el digito 0 (10 pies).
+            int htFt = Config.phgHeightFt > 0 ? Config.phgHeightFt : 0;
             int h = htFt > 10 ? cd((int)lround(log((double)htFt / 10.0) / log(2.0))) : 0;
             int g = cd(Config.phgGainDbi);
             int d = Config.phgDir < 0 ? 0 : (Config.phgDir > 8 ? 8 : Config.phgDir);

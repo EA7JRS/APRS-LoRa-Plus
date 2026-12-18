@@ -15,8 +15,8 @@ Alcance: baliza de posición, estado, mensajes, telemetría y digipeater del tra
 | | Cuántos |
 |---|---|
 | Cumple | 14 |
-| Corregido en esta revisión | 3 |
-| Se aparta de la norma o es mejorable (sin tocar) | 6 |
+| Corregido en esta revisión | 7 |
+| Se aparta de la norma o es mejorable (sin tocar) | 2 |
 | Sin comprobar | 5 |
 
 ## 1. Cumple
@@ -46,18 +46,19 @@ Alcance: baliza de posición, estado, mensajes, telemetría y digipeater del tra
 | **Digipeater: primer salto** | Sustituía `WIDE1-1` estuviera donde estuviera en la ruta, también detrás de un salto aún sin usar (`EA7XXX,WIDE1-1`). | Solo actúa si `WIDE1-1` es el **primer salto sin usar**, como manda el algoritmo New-N. |
 | **Ventana de duplicados** | 15 s. | 30 s, la habitual en los digipeaters APRS. |
 
-Probado en el PC (`tools/test_aprs_rules.cpp`, 25 comprobaciones). Sin probar en placa ni en el aire.
+| **Altura del PHG** | Con la altura a 0 se tomaba la altitud del GPS. El PHG pide la altura de la antena **sobre el terreno medio**, no sobre el mar: en una estación a 600 m de altitud el alcance salía muy exagerado. | Solo cuenta la altura escrita; con 0 se anuncian 10 pies. La WebUI lo explica. **Quien tuviera 0 debe escribir su altura real.** |
+| **Respuesta automática `ping`** | Un mensaje que empezara por «ping» se contestaba solo con «pong, 73!». APRS desaconseja las respuestas automáticas por radio. | Es una opción (*Equipo > Contestar «pong» a un «ping»*), **apagada de serie**. |
+| **Boletines y grupos** | Solo se mostraban los mensajes dirigidos al indicativo propio. | `BLNn`, `ALL`, `QST`, `CQ`, `NWS…` y `SKY…` se muestran en pantalla y se guardan con el grupo delante (`[BLN1] texto`), sin acuse nunca; el mismo boletín, una vez cada 30 min. No en el modo tracker simplificado. |
+| **Longitud del mensaje** | No había tope. | El cuerpo se recorta a los 67 caracteres de la especificación, sin partir una letra acentuada, y el registro avisa. |
+
+Probado en el PC (`tools/test_aprs_rules.cpp`, 58 comprobaciones). Sin probar en placa ni en el aire.
 
 ## 3. Se aparta de la norma o es mejorable (sin tocar)
 
 | Punto | Detalle | Propuesta |
 |---|---|---|
-| Altura del PHG | Con la altura a 0 se usa la altitud del GPS. El PHG pide la altura de la antena **sobre el terreno medio**, no sobre el mar: en una estación a 600 m de altitud el alcance sale muy exagerado. | Pedir siempre la altura sobre el terreno, o avisar en la WebUI. |
 | PHGR | El carácter de ritmo se añade tras `PHGphgd`. aprs.org lo describe como `PHGphgdr/`, con una barra final que aquí no se pone. | Confirmar con la referencia y con aprs.fi antes de tocarlo. |
-| Respuesta automática `ping` | Un mensaje que empieza por «ping» se contesta solo con «pong, 73!». APRS desaconseja las respuestas automáticas por radio; la consulta estándar es `?PING?`. | Dejarlo como opción, apagada de serie. |
 | Consultas APRS | No contesta a `?APRSP`, `?APRSS`, `?APRST` ni `?PING?`. No es obligatorio. | Opcional. |
-| Boletines y grupos | Solo se muestran los mensajes dirigidos al indicativo propio; `BLNn`, `ALL`, `QST`, `NWS` no. La app sí los muestra. | Mostrarlos sin acuse, como la app. |
-| Longitud del mensaje | El firmware no recorta a los 67 caracteres del cuerpo de un mensaje APRS. | Recortar o avisar al escribir. |
 
 ## 4. Sin comprobar
 

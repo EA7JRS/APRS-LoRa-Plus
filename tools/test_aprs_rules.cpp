@@ -57,6 +57,33 @@ int main() {
     CHECK(hop(" WIDE1-1 ,WIDE2-1", "WIDE1-1"));
     CHECK(hop("UNSALTODEMASIADOLARGO,WIDE1-1", nullptr));
 
+    // Grupos y boletines
+    CHECK(isGroupAddressee("BLN1") && isGroupAddressee("BLNA") && isGroupAddressee("BLN3WX") && isGroupAddressee("bln2    "));
+    CHECK(isGroupAddressee("ALL") && isGroupAddressee("QST") && isGroupAddressee("CQ") && isGroupAddressee("NWS-WARN") && isGroupAddressee("SKYWARN"));
+    CHECK(!isGroupAddressee("EA7JRS-7") && !isGroupAddressee("BLN") && !isGroupAddressee("") && !isGroupAddressee("ALLEN") && !isGroupAddressee("CQ1"));
+    CHECK(!isGroupAddressee("BLN1234567890") && !isGroupAddressee(nullptr));
+
+    // Tope de 67 caracteres del cuerpo de un mensaje
+    CHECK(messageBodyLength("hola") == 4);
+    {
+        char m[100]; memset(m, 'a', 99); m[99] = 0;
+        CHECK(messageBodyLength(m) == 67);
+        m[67] = 0; CHECK(messageBodyLength(m) == 67);
+        memset(m, 'a', 99); m[66] = (char)0xC3; m[67] = (char)0xB1;      // una 'ñ' justo en el corte: no se parte
+        CHECK(messageBodyLength(m) == 66);
+    }
+
+    // Boletines repetidos
+    {
+        BulletinSeen seen;
+        CHECK(seen.fresh("EA7URE", "BLN1", "Reunion el sabado", 1000));
+        CHECK(!seen.fresh("EA7URE", "BLN1", "Reunion el sabado", 1000 + 10UL * 60 * 1000));       // a los 10 min: repetido
+        CHECK(seen.fresh("EA7URE", "BLN2", "Reunion el sabado", 2000));                              // otro boletin
+        CHECK(seen.fresh("EA7XXX", "BLN1", "Reunion el sabado", 3000));                              // otra estacion
+        CHECK(seen.fresh("EA7URE", "BLN1", "Reunion el sabado", 1000 + 31UL * 60 * 1000));        // pasados 30 min vuelve a salir
+        for (int i = 0; i < 20; i++) { char t[8]; snprintf(t, sizeof(t), "t%d", i); CHECK(seen.fresh("A", "ALL", t, 5000 + i)); }
+    }
+
     printf("%d comprobaciones de las reglas APRS, %d fallos\n", checks, fails);
     return fails ? 1 : 0;
 }

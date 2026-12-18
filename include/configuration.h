@@ -626,6 +626,7 @@ public:
     int                     savedMode;          // ultimo modo APRS elegido (LoRa o FSK): es el que arranca solo si no se pulsa nada; MORSE nunca se guarda
 
     bool    simplifiedTrackerMode;
+    bool    pingReply;                  // contestar "pong" a un mensaje "ping" (apagado de serie: APRS desaconseja las respuestas automaticas por radio)
     int     sendCommentAfterXBeacons;
     String  path;
     String  email;
