@@ -521,6 +521,7 @@ function estacion(){
     ["other.sendAltitude","b",["Enviar la altitud","Send altitude"]],
     ["other.sendCommentAfterXBeacons","n",["Comentario cada N balizas","Comment every N beacons"]],
     ["other.minBeaconIntervalSec","n",["Suelo entre balizas automáticas (s)","Floor between automatic beacons (s)"],["Nunca dos balizas más juntas que esto; 0 = sin suelo. Una baliza SOS no se retiene.","Never two beacons closer than this; 0 = no floor. An SOS beacon is not held back."]]
+    ["other.pingReply","b",["Contestar «pong» a un «ping»","Answer “pong” to a “ping”"],["Respuesta automática por radio a un mensaje que empiece por «ping». APRS las desaconseja: apagada de serie.","An automatic reply on the air to a message starting with “ping”. APRS advises against them: off by default."]],
   ]);
   h+='<div class="note">'+T(["La posición sale del GPS de la placa (se apaga en GNSS y sensores). El perfil guarda también una etiqueta.","The position comes from the board GPS (turned off in GNSS & sensors). The profile also keeps a label."])+'</div>';
   h+='<div class="note">'+T(["PHG / DFS solo se emite en perfiles fijos (SmartBeacon desactivado) y no con Mic-E; se antepone a la baliza para que aprs.fi dibuje el alcance.","PHG / DFS is only sent on fixed profiles (SmartBeacon off) and not with Mic-E; it is prepended to the beacon so aprs.fi draws the range."])+'</div>';
@@ -891,7 +892,6 @@ function equipo(){
     h+=cardOf(["Arranque","Startup"],[
       ["operatingMode","s",["Modo APRS que arranca solo","APRS mode that starts by itself"],["Los demás modos se eligen a mano al arrancar","The other modes are chosen by hand at startup"],[[0,"APRS LoRa"],[1,"APRS FSK 9600"]]],
       ["other.simplifiedTrackerMode","b",["Modo tracker simplificado","Simplified tracker mode"]],
-      ["other.pingReply","b",["Contestar «pong» a un «ping»","Answer “pong” to a “ping”"],["Respuesta automática por radio a un mensaje que empiece por «ping». APRS las desaconseja: apagada de serie.","An automatic reply on the air to a message starting with “ping”. APRS advises against them: off by default."]],
       ["other.rememberStationTime","n",["Recordar estaciones oídas (min)","Remember heard stations (min)"]],
       ["other.standingUpdateTime","n",["Baliza parado: cada (min)","Standing beacon: every (min)"]],
       ["other.email","t",["Correo para mensajes APRS","E-mail for APRS messages"]],["winlink.password","p",["Contraseña de Winlink","Winlink password"]]]);

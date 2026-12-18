@@ -47,7 +47,7 @@ Alcance: baliza de posición, estado, mensajes, telemetría y digipeater del tra
 | **Ventana de duplicados** | 15 s. | 30 s, la habitual en los digipeaters APRS. |
 
 | **Altura del PHG** | Con la altura a 0 se tomaba la altitud del GPS. El PHG pide la altura de la antena **sobre el terreno medio**, no sobre el mar: en una estación a 600 m de altitud el alcance salía muy exagerado. | Solo cuenta la altura escrita; con 0 se anuncian 10 pies. La WebUI lo explica. **Quien tuviera 0 debe escribir su altura real.** |
-| **Respuesta automática `ping`** | Un mensaje que empezara por «ping» se contestaba solo con «pong, 73!». APRS desaconseja las respuestas automáticas por radio. | Es una opción (*Equipo > Contestar «pong» a un «ping»*), **apagada de serie**. |
+| **Respuesta automática `ping`** | Un mensaje que empezara por «ping» se contestaba solo con «pong, 73!». APRS desaconseja las respuestas automáticas por radio. | Es una opción (*Estación > Baliza (común) > Contestar «pong» a un «ping»*), **apagada de serie**. |
 | **Boletines y grupos** | Solo se mostraban los mensajes dirigidos al indicativo propio. | `BLNn`, `ALL`, `QST`, `CQ`, `NWS…` y `SKY…` se muestran en pantalla y se guardan con el grupo delante (`[BLN1] texto`), sin acuse nunca; el mismo boletín, una vez cada 30 min. No en el modo tracker simplificado. |
 | **Longitud del mensaje** | No había tope. | El cuerpo se recorta a los 67 caracteres de la especificación, sin partir una letra acentuada, y el registro avisa. |
 
