@@ -979,6 +979,14 @@ Corrección de la 5.5.6. Detalles en `releases/RELEASE_5.5.7.md`.
 
 **WebUI nueva.** La página de configuración se ha rehecho; sustituye a la descrita en los apartados 23, 27 y 37. Se abre igual (punto de acceso del tracker o su dirección en la red local).
 
+![WebUI: Panel](img/webui_panel.png)
+
+![WebUI: Estación: perfiles y símbolo](img/webui_estacion.png)
+
+![WebUI: Radio y formatos](img/webui_radio.png)
+
+![WebUI: Comprobar](img/webui_comprobar.png)
+
 - **Cabecera**: idioma (ES / EN), tema (automático, del sistema, claro, oscuro, noche) y **Guardar**. Al guardar, el equipo se reinicia.
 - **Panel**: indicativo, firmware y placa, LoRa en uso, ruta, KISS y memoria libre; botón para enviar una baliza.
 - **Estación**: los 3 perfiles APRS y el perfil náutico AIS. Cada perfil APRS tiene su indicativo-SSID, símbolo (automático según el SSID o elegido, con iconos a color), estado Mic-E, comentario, y SmartBeacon o **intervalo fijo propio (mínimo 20 minutos)**. Comunes: ruta, altitud, y **PHG / PHGR / DFS** (potencia, altura, ganancia y directividad de la antena, o intensidad de señal; solo sale en perfiles con intervalo fijo; altura 0 = la del GPS).

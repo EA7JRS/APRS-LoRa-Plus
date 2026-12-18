@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **WebUI, Panel**: el nombre de la placa ya no se sale de su casilla (en la T-Beam S3 Supreme quedaba cortado).
+- **Manuales**: capturas de la WebUI nueva en el apartado 52 (español e inglés) y PDF de los manuales y las guías rápidas rehechos desde sus `.md` (seguían en la 5.5.3).
 - **Presión disparada sin GPS** (visto en una T-Beam S3 Supreme: 1967 hPa en la pantalla y por NMEA con 1020 hPa medidos). Sin GPS, QNH manual ni de internet, la presión se reduce al nivel del mar con la última altitud guardada, y esa era errónea (unos 6000 m). Ahora no se acepta como altitud guardada una fuera de −500 a 9000 m, ni al guardarla ni al leerla, y si la presión reducida sale fuera de 900–1090 hPa (el mismo margen que se exige al QNH aprendido del GPS) se da la presión medida sin reducir. Con GPS no cambia nada. Probado en el PC (`tools/test_baro.cpp`, 23 comprobaciones); **sin probar en placa**. No se sabe cómo llegó a guardarse aquella altitud.
 - **Sensor ambiental**: si el BME280 / BMP280 / BME680 arranca al segundo o tercer intento, el registro lo dice («Sensor started at try 2 of 3»).
 - **ELF de todas las placas en la release** (`tracker-elf.zip`, con sus SHA-256) y flujo manual *Decode backtrace* para traducir la traza de un fallo a funciones y líneas. El ELF tiene que ser el de la compilación que lleva el equipo (línea «ELF file SHA256» del fallo); hasta ahora solo quedaba 90 días como artefacto de la ejecución.

@@ -67,7 +67,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);box
 .sw b{font-weight:500;font-size:.9rem}
 .tw{overflow-x:auto}.tw table{border-collapse:collapse;width:100%;font-size:.86rem}.tw td,.tw th{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}.tw th{color:var(--dim);font-weight:600;font-size:.74rem;text-transform:uppercase}.tw td.wrap{white-space:normal;min-width:180px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
-.tile{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0}
 .tile span{display:block;font-size:.72rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
 .tile b{font-size:1.45rem;font-variant-numeric:tabular-nums}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:.88rem}
@@ -467,7 +467,7 @@ function cardOf(h,fields,ais){ fields=fields.filter(function(d){ return hasKey(d
 
 /* ===== Panel: lo que cuenta /api/status ===== */
 function panel(){
-  var st=STATUS||{}, k=st.kiss||{}, tl=function(a,b,c){ return '<div class="tile"><span>'+esc(a)+'</span><b style="font-size:1.1rem">'+esc(b)+'</b>'+(c?'<i style="font-style:normal;font-size:.74rem;color:var(--dim);display:block">'+esc(c)+'</i>':'')+'</div>'; };
+  var st=STATUS||{}, k=st.kiss||{}, tl=function(a,b,c){ return '<div class="tile"><span>'+esc(a)+'</span><b style="font-size:1.1rem">'+esc(b)+'</b>'+(c?'<i style="font-style:normal;font-size:.74rem;color:var(--dim);display:block;overflow-wrap:anywhere">'+esc(c)+'</i>':'')+'</div>'; };
   var h='<div class="tiles">'+tl(T(["Indicativo","Callsign"]),st.call||pb().callsign,T(["perfil en uso","profile in use"]))+tl("Firmware",st.ver||VERSION,st.board||"")+
     (st.sf?tl("LoRa","SF"+st.sf+" · 4/"+st.cr,(st.bw/1000)+" kHz · "+st.pwr+" dBm"):"")+tl(T(["Ruta","Path"]),st.path||CFG.other.path||"—","")+
     tl("KISS",(k.ble?"BLE ":"")+(k.tcp?"TCP "+k.port:"")||T(["apagado","off"]),k.tcp?(k.clients+" "+T(["clientes","clients"])):"")+

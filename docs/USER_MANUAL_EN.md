@@ -985,6 +985,14 @@ Fix for 5.5.6. Details in `releases/RELEASE_5.5.7.md`.
 
 **New WebUI.** The configuration page has been rewritten; it replaces the one described in sections 23, 27 and 37. It opens the same way (the tracker access point or its address on the local network).
 
+![WebUI: Dashboard](img/webui_panel_en.png)
+
+![WebUI: Station: profiles and symbol](img/webui_estacion_en.png)
+
+![WebUI: Radio & formats](img/webui_radio_en.png)
+
+![WebUI: Config check](img/webui_comprobar_en.png)
+
 - **Header**: language (ES / EN), theme (automatic, system, light, dark, night) and **Save**. Saving reboots the device.
 - **Dashboard**: callsign, firmware and board, LoRa in use, path, KISS and free memory; a button to send a beacon.
 - **Station**: the 3 APRS profiles and the AIS marine profile. Each APRS profile has its callsign-SSID, symbol (automatic from the SSID or chosen, with colour icons), Mic-E status, comment, and SmartBeacon or **its own fixed interval (minimum 20 minutes)**. Shared: path, altitude, and **PHG / PHGR / DFS** (antenna power, height, gain and directivity, or signal strength; only sent by profiles with a fixed interval; height 0 = GPS altitude).
