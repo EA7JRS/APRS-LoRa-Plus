@@ -520,8 +520,8 @@ function estacion(){
     ["other.path","t",["Ruta","Path"],["Móvil: WIDE1-1. Fija: WIDE2-1 o vacía.","Mobile: WIDE1-1. Fixed: WIDE2-1 or empty."]],
     ["other.sendAltitude","b",["Enviar la altitud","Send altitude"]],
     ["other.sendCommentAfterXBeacons","n",["Comentario cada N balizas","Comment every N beacons"]],
-    ["other.minBeaconIntervalSec","n",["Suelo entre balizas automáticas (s)","Floor between automatic beacons (s)"],["Nunca dos balizas más juntas que esto; 0 = sin suelo. Una baliza SOS no se retiene.","Never two beacons closer than this; 0 = no floor. An SOS beacon is not held back."]]
-    ["other.pingReply","b",["Contestar «pong» a un «ping»","Answer “pong” to a “ping”"],["Respuesta automática por radio a un mensaje que empiece por «ping». APRS las desaconseja: apagada de serie.","An automatic reply on the air to a message starting with “ping”. APRS advises against them: off by default."]],
+    ["other.minBeaconIntervalSec","n",["Suelo entre balizas automáticas (s)","Floor between automatic beacons (s)"],["Nunca dos balizas más juntas que esto; 0 = sin suelo. Una baliza SOS no se retiene.","Never two beacons closer than this; 0 = no floor. An SOS beacon is not held back."]],
+    ["other.pingReply","b",["Contestar «pong» a un «ping»","Answer “pong” to a “ping”"],["Respuesta automática por radio a un mensaje que empiece por «ping». APRS las desaconseja: apagada de serie.","An automatic reply on the air to a message starting with “ping”. APRS advises against them: off by default."]]
   ]);
   h+='<div class="note">'+T(["La posición sale del GPS de la placa (se apaga en GNSS y sensores). El perfil guarda también una etiqueta.","The position comes from the board GPS (turned off in GNSS & sensors). The profile also keeps a label."])+'</div>';
   h+='<div class="note">'+T(["PHG / DFS solo se emite en perfiles fijos (SmartBeacon desactivado) y no con Mic-E; se antepone a la baliza para que aprs.fi dibuje el alcance.","PHG / DFS is only sent on fixed profiles (SmartBeacon off) and not with Mic-E; it is prepended to the beacon so aprs.fi draws the range."])+'</div>';
