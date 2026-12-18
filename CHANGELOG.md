@@ -1,6 +1,6 @@
 # Changelog
 
-## Sin publicar
+## 5.5.11 — 2026-12-18
 
 - **Altura del PHG**: ya no se toma la altitud del GPS cuando la altura está a 0 (el PHG pide la altura de la antena sobre el terreno medio, y con la altitud sobre el mar el alcance salía exagerado). Con 0 se anuncian 10 pies: **quien use PHG con la altura a 0 debe escribir la suya**.
 - **«ping» / «pong»**: la respuesta automática a un mensaje «ping» pasa a ser una opción de la WebUI (*Estación > Baliza (común)*), **apagada de serie**; APRS desaconseja las respuestas automáticas por radio.

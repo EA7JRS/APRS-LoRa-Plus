@@ -31,6 +31,7 @@ El transponder AIS **MAPRS** (LilyGO T3, 433 MHz) es una variante del propio tra
 
 | Área | Qué aporta |
 |---|---|
+| **Auditoría APRS y arreglos** *(5.5.11)* | Revisión del tracker frente a la especificación APRS (`docs/APRS_AUDIT.md`) y siete correcciones: PHG tras una posición sin comprimir y con la altura sobre el terreno, digipeater solo en el primer salto sin usar, duplicados a 30 s, boletines y grupos en pantalla, mensajes de 67 caracteres y «pong» opcional. Además: presión sin GPS, arranque de la T-Beam S3 Supreme y ELF en las releases. |
 | **WebUI nueva** *(5.5.10)* | Página de configuración rehecha con el estilo de la del iGate: una sola página, español / inglés, temas, secciones por tarea, guía de pines, iconos APRS a color y *Comprobar* antes de guardar. Unos 85 kB menos de flash en la Supreme. Intervalo de baliza fija por perfil (mínimo 20 min), estado Mic-E por perfil y extensión PHG / PHGR / DFS. Sin probar en placa. |
 | **Bluetooth arreglado (de nuevo)** *(5.5.9)* | Vuelta de NimBLE-Arduino a la 2.5.2: la 2.6.0 (desde la 5.5.5) dejaba el tracker sin anunciarse por Bluetooth, no aparecía en el móvil ni en la app. Flashear por USB. |
 | **Versión en el estado APRS** *(5.5.8)* | El tracker anuncia «APRS LoRa+ \<versión\>» en el estado (con el campo Status vacío), re-anunciado cada 6 h, para ver en aprs.fi el firmware instalado. |

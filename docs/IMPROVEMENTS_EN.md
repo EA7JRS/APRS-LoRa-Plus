@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 **APRS LoRa+** is an extension and improvement of Ricardo Guzman's (**CA2RXU**) [LoRa APRS Tracker](https://github.com/richonguzman/LoRa_APRS_Tracker) and [iGate](https://github.com/richonguzman/LoRa_APRS_iGate) firmware, under GPL-3.0. It adds several transmission modes and improvements that bring together the latest of the APRS protocol standards (FX.25, IL2P with CRC, PHG, PHGR, DFS and an improved CAD), plus science-based algorithms from Meteorology, Astrophysics, Physics, Marine Navigation and Celestial Navigation. This document summarises what APRS LoRa+ **adds or improves** over that base. Files derived from CA2RXU keep their original copyright.
 
-Comparison baseline: base tracker **v4.0.2** → APRS LoRa+ **v5.5.10**.
+Comparison baseline: base tracker **v4.0.2** → APRS LoRa+ **v5.5.11**.
 
 | | CA2RXU base | APRS LoRa+ |
 |---|---|---|
