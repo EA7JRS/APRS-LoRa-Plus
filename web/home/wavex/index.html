@@ -33,7 +33,7 @@
       "description": "WAVE-X+: firmware para la Baofeng DM-32UV basado en WaveX 1.6, con APRS completo (FX.25, IL2P), APRS FSK 4800 con los trackers APRS LoRa+, GPS y brújula, satélites, zorro ARDF y voz digital. De EA7JRS, GPL-3.",
       "applicationCategory": "Amateur radio handheld firmware",
       "operatingSystem": "Baofeng DM-32UV",
-      "softwareVersion": "2.0.4",
+      "softwareVersion": "2.1.1",
       "downloadUrl": "https://github.com/EA7JRS/wavexplus/releases",
       "codeRepository": "https://github.com/EA7JRS/wavexplus",
       "license": "https://www.gnu.org/licenses/gpl-3.0.html",
@@ -139,14 +139,14 @@
     <div class="wrap">
         <img class="banner" src="/img/wavex/banner.jpg" srcset="/img/wavex/banner-660.jpg 660w, /img/wavex/banner.jpg 1200w" sizes="(min-width:940px) 900px, calc(100vw - 40px)" width="1200" height="485" alt="WAVE-X+ · Radio · APRS+ · Data network" fetchpriority="high">
         <h1 data-i="h1">WAVE-X+ para la Baofeng DM-32UV</h1>
-        <p class="lead" data-h="heroLead">Firmware para el portátil DMR <b>Baofeng DM-32UV</b>: <a href="https://wavexradio.com/">WaveX</a> 1.6 más lo que Manuel, EA7JRS, ha añadido desde el proyecto APRS LoRa+. APRS completo en FM, APRS FSK 4800 con los trackers, navegación, satélites, voz digital mejorada y emisión ajustada al plan de bandas de tu región. Software libre (GPL-3).</p>
+        <p class="lead" data-h="heroLead">Firmware para el portátil DMR <b>Baofeng DM-32UV</b>, pensado para el radioaficionado con licencia: el firmware base <a href="https://wavexradio.com/">WaveX</a> más lo que Manuel, EA7JRS, ha añadido desde el ecosistema APRS LoRa+. APRS completo en FM y en FSK 4800 con los trackers, navegación con brújula y GPS, satélites con Doppler, más sensibilidad en voz digital y emisión ajustada al plan de bandas de tu región. Software libre (GPL-3).</p>
         <div class="cta">
             <a class="btn primary" href="https://ea7jrs.github.io/wavexplus/" data-i="ctaInst">Instalador web</a>
             <a class="btn" href="https://github.com/EA7JRS/wavexplus/releases/latest" data-i="ctaDl">Descargas</a>
             <a class="btn cyan" href="https://github.com/EA7JRS/wavexplus/blob/main/docs/aprsplus/README.md" data-i="ctaDocs">Manuales (ES / EN)</a>
             <a class="btn" href="https://github.com/EA7JRS/wavexplus" data-i="ctaCode">Código</a>
         </div>
-        <span class="ver" data-i="ver">Versión actual: 2.0.4 · sobre WaveX 1.6</span>
+        <span class="ver" data-i="ver">Versión actual: 2.1.1</span>
     </div>
 </section>
 
@@ -155,7 +155,7 @@
         <p class="note" data-h="noteH"><b>Estado.</b> Todo está compilado y comprobado en el PC (pruebas y simulador). <b>La mayor parte aún no se ha probado en una radio ni en el aire.</b> Lo instalas bajo tu responsabilidad, y para emitir hace falta licencia de radioaficionado.</p>
 
         <h2 data-i="s1T">Qué es</h2>
-        <p class="lead" style="max-width:72ch" data-h="s1P">WaveX es un firmware alternativo para la DM-32UV, de <a href="https://github.com/uv32-wavex/wavex-dm32">uv32-wavex</a>, con apps al estilo de un teléfono y DMR, P25, NXDN, YSF, M17, D-STAR, APRS y satélites. WAVE-X+ es la versión de EA7JRS: parte de la versión 1.6 y le suma las funciones del ecosistema APRS LoRa+. Mucho de lo que empezó aquí ya está en WaveX (desde la versión 1.3); esta página resume lo que lleva WAVE-X+.</p>
+        <p class="lead" style="max-width:72ch" data-h="s1P">WaveX es un firmware alternativo para la Baofeng DM-32UV, de <a href="https://github.com/uv32-wavex/wavex-dm32">uv32-wavex</a>, con una interfaz de apps al estilo de un teléfono y todos los modos digitales de aficionado: DMR, P25, NXDN, YSF, M17 y D-STAR, además de APRS y satélites. WAVE-X+ es la versión de EA7JRS, pensada para el radioaficionado con licencia: parte de la versión base de WaveX y le suma las funciones del ecosistema APRS LoRa+ —APRS completo, navegación con brújula y GPS, satélites con Doppler, mejor recepción de voz digital y emisión dentro del plan de bandas de cada región—. Mucho de lo que empezó aquí ya forma parte de WaveX (desde la versión 1.3); esta página resume lo que añade WAVE-X+.</p>
 
         <h2 data-i="s2T">Qué añade</h2>
         <div class="grid">
@@ -165,10 +165,15 @@
             <div class="card"><h3 data-i="c4T">GPS, brújula y GO TO</h3><p data-i="c4P">Brújula con la esfera de APRS LoRa+, norte verdadero o magnético (WMM2025), GO TO a una estación o waypoint, rumbo estable andando, posición promediada y salida NMEA a un plotter.</p></div>
             <div class="card"><h3 data-i="c5T">Satélites y CAT</h3><p data-i="c5P">Lista por el próximo paso, paso al segundo, cielo y puntería, Doppler en los dos enlaces. CAT compatible con la caja del APRS LoRa+ Rotor (split, tonos y modo).</p></div>
             <div class="card"><h3 data-i="c6T">Baliza CW y zorro ARDF</h3><p data-i="c6P">Baliza CW con indicativo y locator, la misma que leen el tracker y el rotor, y zorro ARDF (MOE a MO5 y MO) igual que el del tracker, para usarlos juntos.</p></div>
-            <div class="card"><h3 data-i="c7T">Voz digital</h3><p data-i="c7P">Decisión blanda en P25, NXDN, YSF y M17; D-STAR que no pierde el enganche. Reflectores DMR como los toma DMRGateway (XLX, BrandMeister, DMR+), DG-ID por canal en YSF y listas de reflectores D-STAR.</p></div>
+            <div class="card"><h3 data-i="c7T">Voz digital</h3><p data-i="c7P">Filtro adaptado en recepción para más sensibilidad con señal débil: integrate-and-dump en C4FM (YSF, P25), RRC en M17 y filtro GMSK en los bits de voz de D-STAR, que además no pierde el enganche. Decisión blanda en P25, NXDN, YSF y M17. Reflectores DMR como los toma DMRGateway (XLX, BrandMeister, DMR+), DG-ID por canal en YSF y listas de reflectores D-STAR.</p></div>
             <div class="card"><h3 data-i="c8T">Emisión dentro de la norma</h3><p data-i="c8P">De serie emite solo en las bandas de aficionado de tu región IARU y según su plan de bandas; el ajuste TX range > Wide abre 137–174 y 420–470 MHz para quien tenga licencia. Potencia limitada por servicio y nunca en 406 MHz, banda aérea ni los canales de LSD y AIS.</p></div>
             <div class="card"><h3 data-i="c9T">Imágenes, escucha y seguridad</h3><p data-i="c9P">SSTV y recepción de SSDV, alineado con el tracker y la app. Solo escucha: banda aérea con paso de 8,33 kHz, radiobalizas de 406 MHz y llamada selectiva digital marina (LSD). Tarjeta ICE de emergencia con QR e interfaz en 7 idiomas.</p></div>
         </div>
+
+        <h2 data-i="cmpT">Sensibilidad: comparativa</h2>
+        <p data-h="cmpP" style="max-width:74ch;color:var(--sub)">Tramas de voz decodificadas en pruebas de relación señal/ruido (C/N) en el PC, con un canal simulado realista y el mismo banco para las dos columnas. «Otros» es el enfoque convencional (una muestra por símbolo, decisión dura, sin FEC ni filtro adaptado), del que parte WAVE-X+.</p>
+        <div class="tbl"><table data-h="cmpH"><tr><th>Modo</th><th>Señal</th><th>Otros</th><th>WAVE-X+</th></tr><tr><td>DMR</td><td>—</td><td>igual (chip HR_C7000)</td><td>igual</td></tr><tr><td>D-STAR</td><td>C/N 5 dB</td><td>80 %</td><td>83 %</td></tr><tr><td>YSF (C4FM)</td><td>C/N 3 dB</td><td>27 %</td><td>42 %</td></tr><tr><td>P25</td><td>C/N 6 dB</td><td>44 %</td><td>74 %</td></tr><tr><td>NXDN</td><td>C/N 5 dB</td><td>61 %</td><td>61 %</td></tr><tr><td>M17</td><td>C/N 3 dB</td><td>75 %</td><td>81 %</td></tr><tr><td>APRS (AFSK 1200)</td><td>ruido alto</td><td>AX.25: 7 de 40</td><td>FX.25 / IL2P: 40 de 40</td></tr><tr><td>FM · AM · SSB</td><td>—</td><td>audio directo</td><td>DSP: filtros y reducción de ruido</td></tr></table></div>
+        <p class="note" data-h="cmpN"><b>Método.</b> Porcentaje de tramas de voz correctas a esa C/N, en el mismo banco del PC. DMR lo decodifica el chip por hardware, igual en ambos. NXDN ya llevaba decisión blanda, sin cambio medible. FM, AM y SSB son recepción analógica, sin una cifra de C/N: WAVE-X+ añade filtrado y reducción de ruido por DSP. Medido en el PC; aún sin probar en el aire.</p>
 
         <h2 data-i="ecoT">Con el ecosistema APRS LoRa+</h2>
         <div class="tbl"><table data-h="ecoH"><tr><th>Con</th><th>Cómo se entienden</th></tr><tr><td>Tracker e iGate</td><td>Por radio en APRS FSK 4800 (70 cm), con la misma frecuencia y el perfil de 4,8 kbps, 1,2 kHz, BT 0,5 en los dos lados. Con los equipos LoRa, a través de la red APRS.</td></tr><tr><td>Tracker T-TWR Plus</td><td>Por radio en APRS AFSK 1200 (2 m), con AX.25, FX.25 o IL2P; también FM de voz y M17.</td></tr><tr><td>Imágenes SSDV</td><td>El tracker las emite en FSK a 4800 o 2400 baudios y la radio las recibe. SSDV sobre LoRa no.</td></tr><tr><td>Zorro ARDF y baliza CW</td><td>Mismos identificadores y mismos minutos que el tracker: se pueden mezclar zorros de los dos tipos.</td></tr><tr><td>Caja del rotor</td><td>La caja maneja la radio por CAT para seguir satélites con Doppler.</td></tr><tr><td>Plotter y navegadores</td><td>Salida NMEA 0183 por el cable de programación.</td></tr></table></div>
@@ -224,15 +229,15 @@ const T = {
     thDark: "Oscuro",
     thTip: "Tema: automático (el del sistema), claro u oscuro",
     h1: "WAVE-X+ para la Baofeng DM-32UV",
-    heroLead: "Firmware para el portátil DMR <b>Baofeng DM-32UV</b>: <a href=\"https://wavexradio.com/\">WaveX</a> 1.6 más lo que Manuel, EA7JRS, ha añadido desde el proyecto APRS LoRa+. APRS completo en FM, APRS FSK 4800 con los trackers, navegación, satélites, voz digital mejorada y emisión ajustada al plan de bandas de tu región. Software libre (GPL-3).",
+    heroLead: "Firmware para el portátil DMR <b>Baofeng DM-32UV</b>, pensado para el radioaficionado con licencia: el firmware base <a href=\"https://wavexradio.com/\">WaveX</a> más lo que Manuel, EA7JRS, ha añadido desde el ecosistema APRS LoRa+. APRS completo en FM y en FSK 4800 con los trackers, navegación con brújula y GPS, satélites con Doppler, más sensibilidad en voz digital y emisión ajustada al plan de bandas de tu región. Software libre (GPL-3).",
     ctaInst: "Instalador web",
     ctaDl: "Descargas",
     ctaCode: "Código",
     ctaDocs: "Manuales (ES / EN)",
-    ver: "Versión actual: 2.0.4 · sobre WaveX 1.6",
+    ver: "Versión actual: 2.1.1",
     noteH: "<b>Estado.</b> Todo está compilado y comprobado en el PC (pruebas y simulador). <b>La mayor parte aún no se ha probado en una radio ni en el aire.</b> Lo instalas bajo tu responsabilidad, y para emitir hace falta licencia de radioaficionado.",
     s1T: "Qué es",
-    s1P: "WaveX es un firmware alternativo para la DM-32UV, de <a href=\"https://github.com/uv32-wavex/wavex-dm32\">uv32-wavex</a>, con apps al estilo de un teléfono y DMR, P25, NXDN, YSF, M17, D-STAR, APRS y satélites. WAVE-X+ es la versión de EA7JRS: parte de la versión 1.6 y le suma las funciones del ecosistema APRS LoRa+. Mucho de lo que empezó aquí ya está en WaveX (desde la versión 1.3); esta página resume lo que lleva WAVE-X+.",
+    s1P: "WaveX es un firmware alternativo para la Baofeng DM-32UV, de <a href=\"https://github.com/uv32-wavex/wavex-dm32\">uv32-wavex</a>, con una interfaz de apps al estilo de un teléfono y todos los modos digitales de aficionado: DMR, P25, NXDN, YSF, M17 y D-STAR, además de APRS y satélites. WAVE-X+ es la versión de EA7JRS, pensada para el radioaficionado con licencia: parte de la versión base de WaveX y le suma las funciones del ecosistema APRS LoRa+ —APRS completo, navegación con brújula y GPS, satélites con Doppler, mejor recepción de voz digital y emisión dentro del plan de bandas de cada región—. Mucho de lo que empezó aquí ya forma parte de WaveX (desde la versión 1.3); esta página resume lo que añade WAVE-X+.",
     s2T: "Qué añade",
     c1T: "APRS en FM, completo",
     c1P: "AFSK 1200 con FX.25 e IL2P+CRC, tres decisores y corrección de bits. Lee todos los formatos: Mic-E, objetos, meteorología, telemetría y terceros. Símbolos APRS estándar, ficha de estación y último paquete explicado.",
@@ -247,11 +252,15 @@ const T = {
     c6T: "Baliza CW y zorro ARDF",
     c6P: "Baliza CW con indicativo y locator, la misma que leen el tracker y el rotor, y zorro ARDF (MOE a MO5 y MO) igual que el del tracker, para usarlos juntos.",
     c7T: "Voz digital",
-    c7P: "Decisión blanda en P25, NXDN, YSF y M17; D-STAR que no pierde el enganche. Reflectores DMR como los toma DMRGateway (XLX, BrandMeister, DMR+), DG-ID por canal en YSF y listas de reflectores D-STAR.",
+    c7P: "Filtro adaptado en recepción para más sensibilidad con señal débil: integrate-and-dump en C4FM (YSF, P25), RRC en M17 y filtro GMSK en los bits de voz de D-STAR, que además no pierde el enganche. Decisión blanda en P25, NXDN, YSF y M17. Reflectores DMR como los toma DMRGateway (XLX, BrandMeister, DMR+), DG-ID por canal en YSF y listas de reflectores D-STAR.",
     c8T: "Emisión dentro de la norma",
     c8P: "De serie emite solo en las bandas de aficionado de tu región IARU y según su plan de bandas; el ajuste TX range > Wide abre 137–174 y 420–470 MHz para quien tenga licencia. Potencia limitada por servicio y nunca en 406 MHz, banda aérea ni los canales de LSD y AIS.",
     c9T: "Imágenes, escucha y seguridad",
     c9P: "SSTV y recepción de SSDV, alineado con el tracker y la app. Solo escucha: banda aérea con paso de 8,33 kHz, radiobalizas de 406 MHz y llamada selectiva digital marina (LSD). Tarjeta ICE de emergencia con QR e interfaz en 7 idiomas.",
+    cmpT: "Sensibilidad: comparativa",
+    cmpP: "Tramas de voz decodificadas en pruebas de relación señal/ruido (C/N) en el PC, con un canal simulado realista y el mismo banco para las dos columnas. «Otros» es el enfoque convencional (una muestra por símbolo, decisión dura, sin FEC ni filtro adaptado), del que parte WAVE-X+.",
+    cmpH: "<tr><th>Modo</th><th>Señal</th><th>Otros</th><th>WAVE-X+</th></tr><tr><td>DMR</td><td>—</td><td>igual (chip HR_C7000)</td><td>igual</td></tr><tr><td>D-STAR</td><td>C/N 5 dB</td><td>80 %</td><td>83 %</td></tr><tr><td>YSF (C4FM)</td><td>C/N 3 dB</td><td>27 %</td><td>42 %</td></tr><tr><td>P25</td><td>C/N 6 dB</td><td>44 %</td><td>74 %</td></tr><tr><td>NXDN</td><td>C/N 5 dB</td><td>61 %</td><td>61 %</td></tr><tr><td>M17</td><td>C/N 3 dB</td><td>75 %</td><td>81 %</td></tr><tr><td>APRS (AFSK 1200)</td><td>ruido alto</td><td>AX.25: 7 de 40</td><td>FX.25 / IL2P: 40 de 40</td></tr><tr><td>FM · AM · SSB</td><td>—</td><td>audio directo</td><td>DSP: filtros y reducción de ruido</td></tr>",
+    cmpN: "<b>Método.</b> Porcentaje de tramas de voz correctas a esa C/N, en el mismo banco del PC. DMR lo decodifica el chip por hardware, igual en ambos. NXDN ya llevaba decisión blanda, sin cambio medible. FM, AM y SSB son recepción analógica, sin una cifra de C/N: WAVE-X+ añade filtrado y reducción de ruido por DSP. Medido en el PC; aún sin probar en el aire.",
     ecoT: "Con el ecosistema APRS LoRa+",
     ecoH: "<tr><th>Con</th><th>Cómo se entienden</th></tr><tr><td>Tracker e iGate</td><td>Por radio en APRS FSK 4800 (70 cm), con la misma frecuencia y el perfil de 4,8 kbps, 1,2 kHz, BT 0,5 en los dos lados. Con los equipos LoRa, a través de la red APRS.</td></tr><tr><td>Tracker T-TWR Plus</td><td>Por radio en APRS AFSK 1200 (2 m), con AX.25, FX.25 o IL2P; también FM de voz y M17.</td></tr><tr><td>Imágenes SSDV</td><td>El tracker las emite en FSK a 4800 o 2400 baudios y la radio las recibe. SSDV sobre LoRa no.</td></tr><tr><td>Zorro ARDF y baliza CW</td><td>Mismos identificadores y mismos minutos que el tracker: se pueden mezclar zorros de los dos tipos.</td></tr><tr><td>Caja del rotor</td><td>La caja maneja la radio por CAT para seguir satélites con Doppler.</td></tr><tr><td>Plotter y navegadores</td><td>Salida NMEA 0183 por el cable de programación.</td></tr>",
     shT: "Pantallas",
@@ -285,15 +294,15 @@ const T = {
     thDark: "Dark",
     thTip: "Theme: automatic (the system’s), light or dark",
     h1: "WAVE-X+ for the Baofeng DM-32UV",
-    heroLead: "Firmware for the <b>Baofeng DM-32UV</b> DMR handheld: <a href=\"https://wavexradio.com/\">WaveX</a> 1.6 plus what Manuel, EA7JRS, has added from the APRS LoRa+ project. Full APRS on FM, APRS FSK 4800 with the trackers, navigation, satellites, better digital voice and transmission kept to your region’s band plan. Free software (GPL-3).",
+    heroLead: "Firmware for the <b>Baofeng DM-32UV</b> DMR handheld, built for the licensed amateur: the <a href=\"https://wavexradio.com/\">WaveX</a> base plus what Manuel, EA7JRS, has added from the APRS LoRa+ ecosystem. Full APRS on FM and on FSK 4800 with the trackers, compass and GPS navigation, satellites with Doppler, more weak-signal digital voice and transmission kept to your region’s band plan. Free software (GPL-3).",
     ctaInst: "Web installer",
     ctaDl: "Downloads",
     ctaCode: "Code",
     ctaDocs: "Manuals (ES / EN)",
-    ver: "Current version: 2.0.4 · on WaveX 1.6",
+    ver: "Current version: 2.1.1",
     noteH: "<b>Status.</b> Everything is built and checked on the PC (tests and simulator). <b>Most of it has not yet been tried on a radio or on the air.</b> You install it at your own risk, and transmitting needs an amateur licence.",
     s1T: "What it is",
-    s1P: "WaveX is an alternative firmware for the DM-32UV, by <a href=\"https://github.com/uv32-wavex/wavex-dm32\">uv32-wavex</a>, with phone-style apps and DMR, P25, NXDN, YSF, M17, D-STAR, APRS and satellites. WAVE-X+ is EA7JRS’s version: it starts from version 1.6 and adds the functions of the APRS LoRa+ ecosystem. Much of what began here is now in WaveX itself (since version 1.3); this page sums up what WAVE-X+ carries.",
+    s1P: "WaveX is an alternative firmware for the Baofeng DM-32UV, by <a href=\"https://github.com/uv32-wavex/wavex-dm32\">uv32-wavex</a>, with a phone-style app interface and every amateur digital mode: DMR, P25, NXDN, YSF, M17 and D-STAR, plus APRS and satellites. WAVE-X+ is EA7JRS’s version, built for the licensed amateur: it starts from the WaveX base and adds the functions of the APRS LoRa+ ecosystem — full APRS, compass and GPS navigation, satellites with Doppler, better digital-voice reception and transmission within each region’s band plan. Much of what began here is now part of WaveX itself (since version 1.3); this page sums up what WAVE-X+ adds.",
     s2T: "What it adds",
     c1T: "Full APRS on FM",
     c1P: "AFSK 1200 with FX.25 and IL2P+CRC, three slicers and bit correction. It reads every format: Mic-E, objects, weather, telemetry and third-party. Standard APRS symbols, a card per station and its last packet explained.",
@@ -308,11 +317,15 @@ const T = {
     c6T: "CW beacon and ARDF fox",
     c6P: "A CW beacon with callsign and locator, the one the tracker and the rotor read, and an ARDF fox (MOE to MO5 and MO) the same as the tracker’s, to use them together.",
     c7T: "Digital voice",
-    c7P: "Soft decision in P25, NXDN, YSF and M17; D-STAR that keeps its lock. DMR reflectors as DMRGateway takes them (XLX, BrandMeister, DMR+), a DG-ID per YSF channel and D-STAR reflector lists.",
+    c7P: "A matched filter on receive for more weak-signal sensitivity: integrate-and-dump on C4FM (YSF, P25), RRC on M17 and a GMSK filter on D-STAR's voice bits, which also keeps its lock. Soft decision in P25, NXDN, YSF and M17. DMR reflectors as DMRGateway takes them (XLX, BrandMeister, DMR+), a DG-ID per YSF channel and D-STAR reflector lists.",
     c8T: "Transmitting within the rules",
     c8P: "By default it transmits only on the amateur bands of your IARU region and by its band plan; the TX range > Wide setting opens 137–174 and 420–470 MHz for those licensed to use them. Power is capped by service, and it never transmits on 406 MHz, the air band or the DSC and AIS channels.",
     c9T: "Pictures, listening and safety",
     c9P: "SSTV and SSDV receive, in line with the tracker and the app. Receive only: the air band with the 8.33 kHz step, 406 MHz beacons and marine digital selective calling (DSC). An ICE emergency card with a QR code, and the interface in 7 languages.",
+    cmpT: "Sensitivity: a comparison",
+    cmpP: "Voice frames decoded in carrier-to-noise (C/N) tests on the PC, with a realistic simulated channel and the same bench for both columns. “Others” is the conventional approach (one sample per symbol, hard decision, no FEC or matched filter) that WAVE-X+ starts from.",
+    cmpH: "<tr><th>Mode</th><th>Signal</th><th>Others</th><th>WAVE-X+</th></tr><tr><td>DMR</td><td>—</td><td>same (HR_C7000 chip)</td><td>same</td></tr><tr><td>D-STAR</td><td>C/N 5 dB</td><td>80 %</td><td>83 %</td></tr><tr><td>YSF (C4FM)</td><td>C/N 3 dB</td><td>27 %</td><td>42 %</td></tr><tr><td>P25</td><td>C/N 6 dB</td><td>44 %</td><td>74 %</td></tr><tr><td>NXDN</td><td>C/N 5 dB</td><td>61 %</td><td>61 %</td></tr><tr><td>M17</td><td>C/N 3 dB</td><td>75 %</td><td>81 %</td></tr><tr><td>APRS (AFSK 1200)</td><td>heavy noise</td><td>AX.25: 7 of 40</td><td>FX.25 / IL2P: 40 of 40</td></tr><tr><td>FM · AM · SSB</td><td>—</td><td>plain audio</td><td>DSP: filters and noise reduction</td></tr>",
+    cmpN: "<b>Method.</b> Percentage of correct voice frames at that C/N, on the same PC bench. DMR is decoded by the chip in hardware, the same in both. NXDN already used soft decision, with no measurable change. FM, AM and SSB are analogue receive, without a C/N figure: WAVE-X+ adds filtering and noise reduction by DSP. Measured on the PC; not yet tried on the air.",
     ecoT: "With the APRS LoRa+ ecosystem",
     ecoH: "<tr><th>With</th><th>How they talk</th></tr><tr><td>Tracker and iGate</td><td>On the air in APRS FSK 4800 (70 cm), with the same frequency and the 4.8 kbps, 1.2 kHz, BT 0.5 profile on both sides. With LoRa equipment, through the APRS network.</td></tr><tr><td>T-TWR Plus tracker</td><td>On the air in APRS AFSK 1200 (2 m), with AX.25, FX.25 or IL2P; FM voice and M17 too.</td></tr><tr><td>SSDV pictures</td><td>The tracker sends them in FSK at 4800 or 2400 baud and the radio receives them. Not SSDV over LoRa.</td></tr><tr><td>ARDF fox and CW beacon</td><td>The same identifiers and minutes as the tracker: foxes of both kinds can be mixed.</td></tr><tr><td>Rotor box</td><td>The box drives the radio over CAT to follow satellites with Doppler.</td></tr><tr><td>Plotter and navigators</td><td>NMEA 0183 output on the programming cable.</td></tr>",
     shT: "Screens",
