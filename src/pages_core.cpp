@@ -772,7 +772,7 @@ namespace PAGES_Core {
 
     const char* miceStatusName(const char* bits) {
         if (bits == nullptr) return "";
-        static const char* const names[8] = { "Emergency!", "Priority", "Special", "Committed", "Returning", "In Service", "En Route", "Off Duty" };
+        static const char* const names[8] = { "Emergency", "Priority", "Special", "Committed", "Returning", "In Service", "En Route", "Off Duty" };
         if (strlen(bits) != 3) return "";
         int index = 0;
         for (int i = 0; i < 3; i++) {
@@ -806,7 +806,7 @@ namespace PAGES_Core {
         int kind = 0;
         const int bits = miceBits(tocall, &kind);
         if (bits < 0) return "";
-        if (bits == 0) return "Emergency!";
+        if (bits == 0) return "Emergency";
         if (kind == 3) return "Unknown";
         if (kind == 2) return custom[bits];
         char three[4] = { (char)('0' + ((bits >> 2) & 1)), (char)('0' + ((bits >> 1) & 1)), (char)('0' + (bits & 1)), 0 };
