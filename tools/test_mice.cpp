@@ -28,9 +28,9 @@ int main() {
     eq(miceStatusOf("PP5U6T"), "En Route",   "110 standard");
     eq(miceStatusOf("P2PU6T"), "In Service", "101 standard");
     eq(miceStatusOf("33PU6T"), "Priority",   "001 standard");
-    eq(miceStatusOf("332U6T"), "Emergency!", "000");
-    eq(miceStatusOf("3L2U6T"), "Emergency!", "000 with an ambiguity space (L is bit 0)");
-    eq(miceStatusOf("LLLLLL"), "Emergency!", "000 with every digit unknown");
+    eq(miceStatusOf("332U6T"), "Emergency", "000");
+    eq(miceStatusOf("3L2U6T"), "Emergency", "000 with an ambiguity space (L is bit 0)");
+    eq(miceStatusOf("LLLLLL"), "Emergency", "000 with every digit unknown");
     eq(miceStatusOf("PLZU6T"), "In Service", "L between two standard ones");
     eq(miceStatusOf("ABCU6T"), "Custom-0",   "111 custom");
     eq(miceStatusOf("AB2U6T"), "Custom-1",   "110 custom");

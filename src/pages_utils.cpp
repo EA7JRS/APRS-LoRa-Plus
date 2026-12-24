@@ -3959,7 +3959,7 @@ namespace PAGES_Utils {
             const char* body = (packet.type == 1 || packet.type == 0 || packet.type == 2 || packet.type == 4 || packet.type == 5) ? packet.payload.c_str() : "";
             AlarmKind kind = alarmFromText(body);
             const char* detail = body;
-            if (kind == ALARM_NONE && packet.type == 4 && miceEmergency(packet.tocall.c_str())) { kind = ALARM_EMERGENCY; detail = "Mic-E: Emergency!"; }
+            if (kind == ALARM_NONE && packet.type == 4 && miceEmergency(packet.tocall.c_str())) { kind = ALARM_EMERGENCY; detail = "Mic-E: Emergency"; }
             if (kind != ALARM_NONE) triggerAlarm(packet.sender.c_str(), kind, detail, nowMs, packet.type == 1);
         }
         snprintf(lastRxCall, sizeof(lastRxCall), "%s", packet.sender.c_str());
