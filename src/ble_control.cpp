@@ -249,7 +249,7 @@ namespace {
     uint8_t listModes(ModeOption* out) {
         uint8_t n = 0;
         out[n++] = ModeOption{ MODE_APRS_LORA, APRS_MAIN_MODE_NAME };
-        if (LoRa_Utils::fskAvailable()) out[n++] = ModeOption{ MODE_APRS_FSK, "APRS FSK 9600" };
+        if (LoRa_Utils::fskAvailable()) out[n++] = ModeOption{ MODE_APRS_FSK, "APRS FSK" };
         if (LoRa_Utils::m17Available()) out[n++] = ModeOption{ MODE_M17, "M17" };
         #ifdef HAS_APRS_PAGES
             if (LoRa_Utils::cwAvailable()) out[n++] = ModeOption{ MODE_MORSE,  "MORSE / CW" };
