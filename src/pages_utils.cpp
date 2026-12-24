@@ -6360,7 +6360,7 @@ namespace PAGES_Utils {
             Option options[16];
             uint8_t n = 0;
             options[n++] = Option{ MODE_APRS_LORA, APRS_MAIN_MODE_NAME };
-            if (LoRa_Utils::fskAvailable()) options[n++] = Option{ MODE_APRS_FSK, "APRS FSK 9600" };
+            if (LoRa_Utils::fskAvailable()) options[n++] = Option{ MODE_APRS_FSK, "APRS FSK" };
             if (LoRa_Utils::m17Available()) options[n++] = Option{ MODE_M17, "M17" };
             if (LoRa_Utils::fmAvailable())  options[n++] = Option{ MODE_FM, "FM voice" };
             if (LoRa_Utils::cwAvailable())  options[n++] = Option{ MODE_MORSE, "MORSE / CW" };
