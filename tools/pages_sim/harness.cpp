@@ -7,6 +7,7 @@
 #include "Adafruit_GFX.h"
 #include <TimeLib.h>
 #include <vector>
+#include "locator.h"
 #include "pages_core.h"
 #include "astro.h"
 #include "celnav.h"
@@ -106,7 +107,7 @@ enum { MODE_APRS_LORA = 0, MODE_APRS_FSK = 1, MODE_MORSE = 2, MODE_WSPR = 3 };
 struct ConfigS { int operatingMode = 0; struct { int wpm = 18, keyPin = 4, squelchDbm = -110, dahPin = -1; } cw; struct { int powerDbm = 20; long freqHz = 432300000; int intervalMin = 10; } wspr; struct { bool enabled = true; int source = 0; } rotor; int nonSmartBeaconRate = 15; LoraTypeS loraTypes[4]; BeaconS beacons[3]; String path = "WIDE1-1"; } Config;
 BeaconS* currentBeacon = &Config.beacons[0]; LoraTypeS* currentLoRaType = &Config.loraTypes[0];
 int loraIndex = 0; bool smartBeaconActive = true, sendUpdate = false, beaconManualMode = false; uint32_t txInterval = 180000, lastTxTime = 0;
-namespace Utils { const char* getMaidenheadLocator(double lat, double lon, int n) { static char b[12]; double lo = lon + 180, la = lat + 90; b[0] = 'A' + (int)(lo / 20); b[1] = 'A' + (int)(la / 10); b[2] = '0' + (int)fmod(lo / 2, 10); b[3] = '0' + (int)fmod(la, 10); b[4] = 'a' + (int)(fmod(lo, 2) * 12); b[5] = 'a' + (int)(fmod(la, 1) * 24); b[6] = 0; return b; } }
+namespace Utils { const char* getMaidenheadLocator(double lat, double lon, int n) { static char b[11]; Locator::format(lat, lon, n, b, 'A'); return b; } }
 namespace MSG_Utils { int getNumWLNKMails() { return 0; } int getNumAPRSMessages() { return 2; } }
 namespace LoRa_Utils { long liveFreqHz() { return 433775000L; } bool isAisActive() { return false; } int getPower() { return 20; } bool fskAvailable() { return true; } }
 namespace MAG_Utils { float heading() { return 118; } bool isHeadingValid() { return true; } bool isReady() { return true; } float getHeading() { return 118; } bool calibrated() { return true; } }

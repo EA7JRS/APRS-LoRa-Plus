@@ -121,6 +121,11 @@ jobs:
                   g++ -std=c++17 -O2 -Wall -Wextra -Iinclude -Ilib/aprs_formulas/src tools/test_mice.cpp src/pages_core.cpp lib/aprs_formulas/src/[a-z]*.cpp -o /tmp/test_mice
                   /tmp/test_mice
 
+            - name: Localizador IARU (casos obligatorios, vectores de aprs-core)
+              run: |
+                  g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_locator.cpp -o /tmp/test_locator
+                  /tmp/test_locator tools/locator.csv
+
             - name: Comprobacion de la configuracion de la WebUI (Config check)
               run: node tools/test_cfg_check.js
 
