@@ -25,7 +25,8 @@ namespace G3RUH {
 
     class BaseTx {
     public:
-        void   start(const uint8_t* bytes, size_t nbytes, uint32_t sampleRate, float amplitude);
+        // baud: 9600 (G3RUH APRS FSK por defecto) o 4800 (el mismo formato a media velocidad, compatible con la DM-32)
+        void   start(const uint8_t* bytes, size_t nbytes, uint32_t sampleRate, float amplitude, int baud = BAUD);
         size_t fill(int16_t* out, size_t maxSamples);       // muestras escritas; 0 al terminar
         bool   done() const { return n >= total; }
     private:
@@ -34,13 +35,14 @@ namespace G3RUH {
         const uint8_t* data = nullptr;
         size_t   nbits = 0, n = 0, total = 0;
         uint32_t fs = 0;
+        int      baud = BAUD;
         float    amp = 0;
         float    level(long k) const;                       // +-1 del bit k (0 fuera de la trama)
     };
 
     class BaseRx {
     public:
-        bool  begin(uint32_t sampleRate);                   // 19200..96000 (en la placa 48000: 5 muestras por bit)
+        bool  begin(uint32_t sampleRate, int baud = BAUD);  // 19200..96000 (en la placa 48000: 5 muestras/bit a 9600, 10 a 4800)
         void  reset();
         void  feed(float x, AX25G3::FrameCallback cb, void* ctx);
         void  feed(const int16_t* x, size_t n, AX25G3::FrameCallback cb, void* ctx);
@@ -50,6 +52,7 @@ namespace G3RUH {
     private:
         static constexpr int MAX_TAPS = 48;
         uint32_t fs = 0;
+        int      baud = BAUD;
         float    lp[MAX_TAPS]; int lpLen = 0;
         float    hist[MAX_TAPS * 2]; int hpos = 0;
         float    dcAvg = 0, peak = 0, valley = 0, agcFast = 0.3f, agcSlow = 0;

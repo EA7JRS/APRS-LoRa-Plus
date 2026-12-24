@@ -22,7 +22,7 @@ static void onFrame(const uint8_t* f, size_t len, void* ctx) {
     ((Rx*)ctx)->got.push_back(AX25G3::frameToTnc2(f, len, t, sizeof(t)) ? t : "<no UI>");
 }
 
-static std::vector<float> modulate(const std::string& tnc2, uint32_t fs, float amp, double clockErr = 0, size_t lead = 40, int fec = 0) {
+static std::vector<float> modulate(const std::string& tnc2, uint32_t fs, float amp, double clockErr = 0, size_t lead = 40, int fec = 0, int baud = 9600) {
     uint8_t frame[AX25G3::MAX_FRAME], air[600];
     size_t fl = AX25G3::tnc2ToFrame(tnc2.c_str(), frame, sizeof(frame));
     CHECK(fl > 0);
@@ -32,7 +32,7 @@ static std::vector<float> modulate(const std::string& tnc2, uint32_t fs, float a
     if (nb == 0)              nb = AX25G3::g3ruhEncode(frame, fl, air, sizeof(air), lead);
     CHECK(nb > 0);
     G3RUH::BaseTx tx;
-    tx.start(air, nb, (uint32_t)lrint(fs * (1.0 + clockErr)), amp);
+    tx.start(air, nb, (uint32_t)lrint(fs * (1.0 + clockErr)), amp, baud);
     std::vector<int16_t> buf(200000);
     size_t n = tx.fill(buf.data(), buf.size());
     CHECK(tx.done());
@@ -42,8 +42,8 @@ static std::vector<float> modulate(const std::string& tnc2, uint32_t fs, float a
     return out;
 }
 
-static size_t decode(const std::vector<float>& x, uint32_t fs, Rx& rx) {
-    G3RUH::BaseRx d; CHECK(d.begin(fs));
+static size_t decode(const std::vector<float>& x, uint32_t fs, Rx& rx, int baud = 9600) {
+    G3RUH::BaseRx d; CHECK(d.begin(fs, baud));
     for (float v : x) d.feed(v, onFrame, &rx);
     return rx.got.size();
 }
@@ -118,6 +118,17 @@ int main(int argc, char** argv) {
     { auto x = modulate(MSGS[2], 48000, 0.6f); radioPath(x, 48000, 20.0f, 7000.0f); Rx rx; decode(x, 48000, rx); CHECK(rx.got.size() == 1); }
     for (double e : { -0.01, 0.01 }) { Rx rx; decode(modulate(MSGS[0], 48000, 0.6f, e), 48000, rx); CHECK(rx.got.size() == 1); }
     for (int fec = 1; fec <= 4; fec++) for (const char* m : MSGS) { Rx rx; decode(modulate(m, 48000, 0.6f, 0, 40, fec), 48000, rx); CHECK(rx.got.size() == 1); }
+    // APRS FSK 4800 (el mismo G3RUH a media velocidad, compatible con la DM-32 y el perfil FSK 4800 de los trackers):
+    // ida y vuelta limpia a varias tasas, polaridad invertida, FX.25 / IL2P, camino de radio y error de reloj
+    for (uint32_t fs : { 48000u, 24000u, 96000u }) for (const char* m : MSGS) {
+        Rx rx; decode(modulate(m, fs, 0.6f, 0, 40, 0, 4800), fs, rx, 4800);
+        CHECK(rx.got.size() == 1);
+        if (rx.got.size() == 1) CHECK(rx.got[0] == m);
+    }
+    { auto x = modulate(MSGS[0], 48000, 0.6f, 0, 40, 0, 4800); for (auto& v : x) v = -v; Rx rx; decode(x, 48000, rx, 4800); CHECK(rx.got.size() == 1); }
+    for (int fec = 1; fec <= 4; fec++) { Rx rx; decode(modulate(MSGS[1], 48000, 0.6f, 0, 40, fec, 4800), 48000, rx, 4800); CHECK(rx.got.size() == 1); }
+    { auto x = modulate(MSGS[2], 48000, 0.6f, 0, 40, 0, 4800); radioPath(x, 48000, 20.0f, 7000.0f); Rx rx; decode(x, 48000, rx, 4800); CHECK(rx.got.size() == 1); }
+    for (double e : { -0.01, 0.01 }) { Rx rx; decode(modulate(MSGS[0], 48000, 0.6f, e, 40, 0, 4800), 48000, rx, 4800); CHECK(rx.got.size() == 1); }
     // ruido
     std::mt19937 rng(77);
     std::normal_distribution<float> g(0.0f, 1.0f);
