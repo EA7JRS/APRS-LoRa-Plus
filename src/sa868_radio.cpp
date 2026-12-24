@@ -71,6 +71,8 @@ namespace SA868 {
         #define SA868_SPK_PIN 45                            // Rev2.1: ESP32 -> amplificador del altavoz (ESP32_PWM_TONE de LilyGO), con ALDO3
     #endif
 
+    int fskBaud();                                          // EA7JRS: APRS FSK 9600/4800; definida mas abajo, se usa antes (begin, modemName)
+
     struct RxItem { char text[AX25G3::MAX_FRAME + 120]; };
 
     static Firmware             fw          = Firmware::NONE;
