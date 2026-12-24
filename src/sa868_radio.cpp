@@ -132,7 +132,9 @@ namespace SA868 {
     static bool                 cwMode      = false;
     static volatile bool        cwRx        = false;
     static FmDsp::QuietingDetector cwDet;
+    static FmDsp::CwFilter      cwBp;                        // EA7JRS: band-pass de CW + ZIN (lee el tono para sintonizar); no toca la deteccion por silenciamiento
     static volatile float       cwLevel     = 0;
+    static volatile int         cwTone      = 0;
     static volatile bool        cwSidetone  = false;        // tono local mientras se manipula (Rev2.1)
     static bool                 cwKeyed     = false, cwSession = false;
     static volatile bool        mcwTone     = false, mcwRun = false;
@@ -624,6 +626,7 @@ namespace SA868 {
                     const adc_digi_output_data_t* p = (const adc_digi_output_data_t*)&buf[i];
                     const float x = (float)((int)p->type2.data - 2048) / 2048.0f;
                     if (cwRx && cwDet.feed(x)) cwLevel = cwDet.levelDb();
+                    if (cwRx) { cwBp.process(x); cwTone = cwBp.toneHz(); }   // ZIN: tono recibido (Hz) para sintonizar sobre el pitch
                     if (espAudio) spkPush(tone(cwRx && cwDet.on()));
                 }
                 continue;
@@ -1076,12 +1079,14 @@ namespace SA868 {
         if (!ok) return false;
         cwChannel(cwFreqHz(false), Config.cw.keyPower > 31, 0);
         cwDet.begin((float)RX_FS);
-        cwLevel = 0;
+        cwBp.begin((float)RX_FS, 700.0f, 225.0f);           // band-pass centrado en el tono del altavoz (700 Hz) para el ZIN
+        cwLevel = 0; cwTone = 0;
         cwRx = true;
         return true;
     }
 
     float cwRxLevel() { return -120.0f + cwLevel; }         // dB por encima del "suelo" (soplido): el decodificador solo mira diferencias
+    int   cwRxTone()  { return cwTone; }                    // EA7JRS: ZIN, el tono de CW recibido (Hz), 0 si demasiado debil
 
     void cwRxEnd() {
         cwRx = false;

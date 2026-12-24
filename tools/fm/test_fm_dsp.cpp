@@ -59,6 +59,17 @@ static float voiceGain(float hz) {
     return peak / 0.5f;
 }
 
+// ganancia en regimen permanente de CwFilter a una frecuencia, para una tasa / tono / ancho dados
+static float cwGain(float fs, float pitch, float bw, float hz) {
+    CwFilter f; f.begin(fs, pitch, bw);
+    float peak = 0;
+    for (int i = 0; i < (int)fs; i++) {
+        const float y = f.process(0.5f * sinf(2.0f * (float)M_PI * hz * i / fs));
+        if (i > (int)fs / 2) peak = std::max(peak, fabsf(y));
+    }
+    return peak / 0.5f;
+}
+
 int main() {
     // banda de voz del altavoz: 1 kHz pasa, 60 Hz (zumbido), 100 Hz (CTCSS) y 5 kHz (soplido) se atenuan; limitador acotado
     {
@@ -225,6 +236,18 @@ int main() {
         CHECK(edges == expectEdges);
         CHECK(wrongMs < (int)keyed.size() / 30);                      // ~3 ms de error por flanco
     }
+    // Filtro de CW (band-pass + ZIN) a 8 / 13,2 / 48 kHz: pasa la nota, rechaza fuera de banda, el ZIN lee el tono
+    for (float fs : { 8000.0f, 13200.0f, 48000.0f }) {
+        CHECK(cwGain(fs, 700, 225, 700) > 0.8f);                      // en el tono: pasa casi entero (pico 0 dB)
+        CHECK(cwGain(fs, 700, 225, 1500) < 0.2f);                     // 1500 Hz: muy atenuado
+        CHECK(cwGain(fs, 700, 225, 300) < 0.35f);                     // 300 Hz: atenuado
+        CwFilter f; f.begin(fs, 700, 225); int last = 0;
+        for (int i = 0; i < (int)(fs * 0.3f); i++) { f.process(0.5f * sinf(2.0f * (float)M_PI * 700.0f * i / fs)); if (f.toneHz()) last = f.toneHz(); }
+        CHECK(last > 660 && last < 740);                              // ZIN ~700 Hz
+    }
+    { CwFilter f; f.begin(13200.0f, 600, 100); int last = 0;         // otro pitch (600 Hz, mas estrecho)
+      for (int i = 0; i < 5000; i++) { f.process(0.5f * sinf(2.0f * (float)M_PI * 600.0f * i / 13200.0f)); if (f.toneHz()) last = f.toneHz(); }
+      CHECK(last > 560 && last < 640); }
     printf(fails ? "%d FALLOS de %d\n" : "OK (%d comprobaciones)\n", fails ? fails : checks, checks);
     return fails ? 1 : 0;
 }

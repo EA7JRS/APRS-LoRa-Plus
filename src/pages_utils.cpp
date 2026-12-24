@@ -4542,6 +4542,7 @@ namespace PAGES_Utils {
     float           cwRxDbm             = -150.0f;
     float           cwRxSnr             = 0.0f;
     uint8_t         cwRxWpm             = 0;
+    int             cwRxToneHz          = 0;        // EA7JRS: ZIN -- tono de CW recibido (Hz), para sintonizar sobre el pitch (solo T-TWR)
 
     void cwAppend(char c) {
         if (c == ' ' && (cwText.length() == 0 || cwText[cwText.length() - 1] == ' ')) return;
@@ -4599,7 +4600,8 @@ namespace PAGES_Utils {
             char sm[8], snr[6];
             cwSMeter(cwRxDbm, sm, sizeof(sm));
             if (cwRxSnr >= CWMorse::Envelope::MIN_SNR_DB) snprintf(snr, sizeof(snr), "%.0f", cwRxSnr); else snprintf(snr, sizeof(snr), "--");
-            row(0, "%s %.0fdBm SNR %s", sm, cwRxDbm, snr);
+            char zin[12]; if (cwRxToneHz > 0) snprintf(zin, sizeof(zin), " %dHz", cwRxToneHz); else zin[0] = '\0';   // ZIN: tono recibido (EA7JRS)
+            row(0, "%s %.0fdBm SNR %s%s", sm, cwRxDbm, snr, zin);
             const size_t len = cwText.length();
             const size_t first = len > 3 * (size_t)COLS ? len - 3 * COLS : 0;      // las 3 lineas mas recientes
             for (uint8_t r = 0; r < 3; r++) {
@@ -6062,6 +6064,7 @@ namespace PAGES_Utils {
                 cwRxDbm = env.level();
                 cwRxSnr = env.valid() ? env.peak() - env.noise() : 0.0f;
                 cwRxWpm = decoder.wpm();
+                cwRxToneHz = LoRa_Utils::cwRxTone();                              // ZIN: tono recibido (0 salvo en la T-TWR)
                 cwDrawPage();
                 BLE_Control::cwRxEvent(true, 0, cwRxDbm, cwRxSnr, cwRxWpm);       // nivel para la app, una vez por segundo
                 lastDraw = millis();

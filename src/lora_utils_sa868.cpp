@@ -82,6 +82,7 @@ namespace LoRa_Utils {
     int  lrfhssSend(const uint8_t*, size_t, int, uint8_t, uint16_t) { return -1; }
     bool cwRxBegin()                { return SA868::cwRxBegin(); }
     float cwRxLevel()               { return SA868::cwRxLevel(); }
+    int   cwRxTone()                { return SA868::cwRxTone(); }   // ZIN para sintonizar sobre el pitch (solo T-TWR)
     void cwRxEnd()                  { SA868::cwRxEnd(); }
     bool satRxAvailable()           { return false; }
     bool satRxBegin(const SatRxParams&) { return false; }

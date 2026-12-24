@@ -885,6 +885,8 @@ namespace LoRa_Utils {
         #endif
     }
 
+    int cwRxTone() { return 0; }                // ZIN solo en placas con audio FM (SA868); los chips LoRa reciben CW por nivel, sin audio
+
     void cwRxEnd() {
         #if defined(HAS_SX1262) || defined(HAS_SX1268)
             fskMode = !profileIsFsk();              // fuerza la reconfiguracion completa del modem del perfil
