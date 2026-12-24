@@ -102,6 +102,26 @@ namespace FmDsp {
         Biquad hp1, hp2, lp1, lp2;
     };
 
+    // Filtro de CW: aisla la nota (A1A / MCW) del soplido, como el DSP analogico de la DM-32 (adsp.c). Dos secciones de
+    // paso de banda RBJ en cascada centradas en el tono; ZIN (zero-in) mide por cruces por cero el tono recibido en Hz, para
+    // sintonizar fino sobre el pitch de CW. Parametrizado por la frecuencia de muestreo (sirve a 8/13.2/48 kHz). (EA7JRS)
+    class CwFilter {
+    public:
+        void  begin(float fs, float pitchHz = 700.0f, float bwHz = 225.0f);
+        float process(float x);                 // paso de banda; de paso alimenta el ZIN
+        int   toneHz() const { return zinHz; }  // tono de la ultima ventana (~100 ms), 0 si demasiado debil
+        void  reset();
+    private:
+        struct BQ {
+            float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
+            float run(float x) { const float y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
+        };
+        BQ    s1, s2;
+        float fs = 8000;
+        int   zinWin = 800, zinN = 0, zinCross = 0, zinPrev = 0, zinHz = 0;
+        float zinPeak = 0;
+    };
+
     void fft(float* re, float* im, int n, bool inverse);    // radix 2, n potencia de 2 (<= 1024)
 }
 

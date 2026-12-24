@@ -91,6 +91,7 @@ namespace LoRa_Utils {
     int  pocsagSend(long freqHz, int bps, long address, bool numeric, bool invert, int shiftHz, int powerDbm, const char* message);  // codigo de RadioLib (0 = ok)
     bool cwRxBegin();                   // modem FSK de banda estrecha (4,8 kHz) en la frecuencia del perfil para escuchar CW; false si no se puede
     float cwRxLevel();                  // RSSI instantaneo en dBm (solo tras cwRxBegin)
+    int   cwRxTone();                   // ZIN: tono de CW recibido (Hz), 0 si no hay o la placa no tiene audio FM
     void cwRxEnd();                     // restaura el modem del perfil y la escucha normal                       // termina la transmision CW y vuelve a escuchar
     // ---- Modo SAT, fase 2: receptor de satelites con frecuencia absoluta (solo SX126x). Solo los toca una tarea a la vez ----
     bool satRxAvailable();              // true si el chip puede (SX1262 / SX1268)

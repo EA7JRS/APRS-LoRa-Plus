@@ -71,6 +71,7 @@ namespace SA868 {
     void     cwEnd();
     bool     cwRxBegin();
     float    cwRxLevel();
+    int      cwRxTone();                    // ZIN: tono de CW recibido (Hz), 0 si demasiado debil
     void     cwRxEnd();
 
     // AIS (modo 12): GMSK 9600 por el audio plano en 161,975 (A) o 162,025 MHz (B); solo recepcion

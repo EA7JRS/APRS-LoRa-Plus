@@ -232,4 +232,37 @@ namespace FmDsp {
         return x < 0 ? -y : y;
     }
 
+    // ---- CwFilter: paso de banda de CW (dos secciones RBJ) + ZIN (EA7JRS) ----
+    void CwFilter::reset() {
+        s1.z1 = s1.z2 = s2.z1 = s2.z2 = 0;
+        zinN = 0; zinCross = 0; zinPrev = 0; zinPeak = 0; zinHz = 0;
+    }
+    void CwFilter::begin(float fs_, float pitchHz, float bwHz) {
+        fs = fs_ > 0 ? fs_ : 8000.0f;
+        zinWin = (int)(fs * 0.1f);                              // ventana del ZIN: ~100 ms
+        if (zinWin < 1) zinWin = 1;
+        // Paso de banda RBJ con pico a 0 dB (Audio EQ Cookbook). Q por seccion = f0 / ancho; dos en cascada estrechan mas.
+        const float w0 = 2.0f * (float)M_PI * pitchHz / fs;
+        const float Q = pitchHz / (bwHz > 1.0f ? bwHz : 1.0f);
+        const float alpha = sinf(w0) / (2.0f * Q);
+        const float a0 = 1.0f + alpha;
+        BQ c;
+        c.b0 = alpha / a0; c.b1 = 0.0f; c.b2 = -alpha / a0;
+        c.a1 = -2.0f * cosf(w0) / a0; c.a2 = (1.0f - alpha) / a0;
+        s1 = c; s2 = c;                                         // mismos coeficientes; estados a cero
+        reset();
+    }
+    float CwFilter::process(float x) {
+        const float y = s2.run(s1.run(x));
+        const float a = y < 0 ? -y : y; if (a > zinPeak) zinPeak = a;
+        const int s = y > 0.0f ? 1 : (y < 0.0f ? -1 : zinPrev);
+        if (s && zinPrev && s != zinPrev) zinCross++;           // medio ciclo (un cruce por cero)
+        zinPrev = s;
+        if (++zinN >= zinWin) {
+            zinHz = (zinPeak > 0.02f) ? (int)((float)zinCross * fs / (2.0f * (float)zinWin)) : 0;
+            zinN = 0; zinCross = 0; zinPeak = 0.0f;
+        }
+        return y;
+    }
+
 }
