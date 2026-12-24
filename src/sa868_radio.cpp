@@ -694,7 +694,7 @@ namespace SA868 {
             if (!aisRx.begin((float)RX_FS_9600, (float)Config.ais.hpfHz)) return false;
             aisQueue = xQueueCreate(6, sizeof(AisItem));
             if (!aisQueue) return false;
-        } else if (mode96 ? !g3rx.begin(RX_FS_9600) : !demod.begin(RX_FS)) return false;
+        } else if (mode96 ? !g3rx.begin(RX_FS_9600, fskBaud()) : !demod.begin(RX_FS)) return false;
         if (fmMode) {
             fmNoise.begin((float)RX_FS);
             spkVoice.begin((float)RX_FS);
@@ -797,7 +797,7 @@ namespace SA868 {
     uint32_t framesOk()       { return m17 ? m17rx.packets : (mode96 ? g3rx.frames : demod.frames); }
     bool mode9600()           { return mode96; }
     bool modeM17()            { return m17; }
-    const char* modemName()   { return m17 ? "M17" : (dap ? "POCSAG" : ais ? "AIS" : (fmMode ? (Config.operatingMode == MODE_SAT ? (satData ? "SAT 9600" : "SAT FM") : "FM voice") : (cwMode ? (Config.sa868.cwMcw ? "CW (MCW)" : "CW (A1A)") : (mode96 ? "G3RUH 9600" : "AFSK 1200")))); }
+    const char* modemName()   { return m17 ? "M17" : (dap ? "POCSAG" : ais ? "AIS" : (fmMode ? (Config.operatingMode == MODE_SAT ? (satData ? "SAT 9600" : "SAT FM") : "FM voice") : (cwMode ? (Config.sa868.cwMcw ? "CW (MCW)" : "CW (A1A)") : (mode96 ? (fskBaud() == 4800 ? "G3RUH 4800" : "G3RUH 9600") : "AFSK 1200")))); }
     bool modeFm()             { return fmMode; }
     bool modeDapnet()         { return dap; }
     long rxFreqHz()           { return curRx ? curRx : Config.sa868.rxFreqHz; }
@@ -901,6 +901,10 @@ namespace SA868 {
         return m17Send(currentBeacon->callsign.c_str(), to, pk, n);
     }
 
+    // APRS FSK: 9600 G3RUH (por defecto) o 4800 (el mismo formato a media velocidad, compatible con la DM-32 y el perfil
+    // FSK 4800 de los trackers LoRa). El audio plano del SA868 sirve para ambos; el bit rate sale del perfil FSK. (EA7JRS)
+    int fskBaud() { int b = currentLoRaType ? currentLoRaType->fskBitRate : 9600; return b == 4800 ? 4800 : 9600; }
+
     bool transmit(const char* tnc2) {
         if (txBlocked(txFreqHz())) return false;           // fuera de la banda de aficionado: no se emite
         if (!ok || !txChan) return false;
@@ -922,7 +926,7 @@ namespace SA868 {
         if (mode96) {
             // una bandera son 8 bits a 9600 baudios: 0,83 ms. Protocolo del perfil FSK, como lora_utils.cpp en las demas placas:
             // 1..3 FX.25 (16 / 32 / 64), 4 IL2P; si no cabe, AX.25
-            const size_t lead = (size_t)((Config.sa868.txDelayMs * G3RUH::BAUD + 7999) / 8000);
+            const size_t lead = (size_t)((Config.sa868.txDelayMs * fskBaud() + 7999) / 8000);
             const int fec = currentLoRaType ? currentLoRaType->fskFec : 0;
             if (fec >= 1 && fec <= 3) nb = AX25G3::g3ruhEncodeFx25(frame, fl, bits, sizeof(bits), lead, 16 << (fec - 1));
             if (fec == 4)             nb = AX25G3::g3ruhEncodeIl2p(frame, fl, bits, sizeof(bits), lead);
@@ -937,7 +941,7 @@ namespace SA868 {
 
         if (mode96) {
             G3RUH::BaseTx g3tx;
-            g3tx.start(bits, nb, TX_FS, constrain(Config.sa868.txLevel9600, 1, 100) / 100.0f);
+            g3tx.start(bits, nb, TX_FS, constrain(Config.sa868.txLevel9600, 1, 100) / 100.0f, fskBaud());
             keyAndPlay([&](int16_t* out, size_t max) { return g3tx.fill(out, max); });
         } else {
             AFSK::ToneGen gen;

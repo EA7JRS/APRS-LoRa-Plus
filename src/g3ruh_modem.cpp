@@ -20,11 +20,12 @@ namespace G3RUH {
 
     // ---- Emision ----------------------------------------------------------------------------------------------------
 
-    void BaseTx::start(const uint8_t* bytes, size_t nbytes, uint32_t sampleRate, float amplitude) {
+    void BaseTx::start(const uint8_t* bytes, size_t nbytes, uint32_t sampleRate, float amplitude, int bd) {
         data = bytes; nbits = nbytes * 8; n = 0;
+        baud = (bd == 4800 || bd == 9600) ? bd : BAUD;
         fs = sampleRate ? sampleRate : 48000;
         amp = amplitude < 0 ? 0 : (amplitude > 1 ? 1 : amplitude);
-        total = (size_t)(((uint64_t)(nbits + SPAN) * fs) / BAUD);
+        total = (size_t)(((uint64_t)(nbits + SPAN) * fs) / baud);
         const float beta = 0.5f;                            // coseno alzado: el espectro cabe en 0,75 x 9600 = 7,2 kHz
         for (int i = 0; i <= SPAN * RES; i++) {
             const float t = (float)i / RES - SPAN / 2.0f;   // en simbolos, centrado
@@ -44,7 +45,7 @@ namespace G3RUH {
     size_t BaseTx::fill(int16_t* out, size_t maxSamples) {
         size_t w = 0;
         while (w < maxSamples && n < total) {
-            const float u = (float)((double)n * BAUD / fs) - SPAN / 2.0f;    // tiempo en simbolos (retrasado medio pulso)
+            const float u = (float)((double)n * baud / fs) - SPAN / 2.0f;    // tiempo en simbolos (retrasado medio pulso)
             const long k0 = (long)floorf(u);
             float s = 0;
             for (long k = k0 - SPAN / 2; k <= k0 + SPAN / 2 + 1; k++) {
@@ -67,14 +68,15 @@ namespace G3RUH {
 
     // ---- Recepcion --------------------------------------------------------------------------------------------------
 
-    bool BaseRx::begin(uint32_t sampleRate) {
+    bool BaseRx::begin(uint32_t sampleRate, int bd) {
         if (sampleRate < 19200 || sampleRate > 96000) return false;
         fs = sampleRate;
+        baud = (bd == 4800 || bd == 9600) ? bd : BAUD;
         // paso bajo: corte en LPF_BAUD x baudios, LPF_SYM simbolos, ventana de coseno, ganancia 1 en continua
-        int len = (int)lrintf(LPF_SYM * fs / BAUD) | 1;
+        int len = (int)lrintf(LPF_SYM * fs / baud) | 1;
         if (len > MAX_TAPS - 1) len = MAX_TAPS - 1;
         lpLen = len;
-        const float fc = LPF_BAUD * BAUD, mid = (len - 1) * 0.5f;
+        const float fc = LPF_BAUD * baud, mid = (len - 1) * 0.5f;
         float sum = 0;
         for (int i = 0; i < len; i++) {
             const float k = i - mid;
@@ -83,7 +85,7 @@ namespace G3RUH {
             sum += lp[i];
         }
         for (int i = 0; i < len; i++) lp[i] /= sum;
-        pllStep = (uint32_t)(((uint64_t)BAUD << 32) / fs);
+        pllStep = (uint32_t)(((uint64_t)baud << 32) / fs);
         agcFast = AGC_FAST;
         agcSlow = AGC_SLOW * 48000.0f / (float)fs;
         reset();

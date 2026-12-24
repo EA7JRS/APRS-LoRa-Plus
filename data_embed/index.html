@@ -552,7 +552,7 @@ function radio(){
   CFG.lora.forEach(function(p,i){ h+='<button type="button" class="proftab'+(p.ais?" ais":"")+(i===UI.lora?" on":"")+'" data-lprof="'+i+'">'+(p.ais?"AIS · ":"")+(p.fsk?"FSK":"LoRa")+" · "+esc(mhz(p.fsk&&+p.fskFrequency?p.fskFrequency:p.frequency))+'</button>'; });
   h+='</div></div>';
   var p=lp(), fsk=!!p.fsk;
-  var active=[["lprof.fsk","s",["Modulación","Modulation"],null,[[false,"APRS LoRa"],[true,"APRS FSK 9600 (G3RUH)"]],0,1]];
+  var active=[["lprof.fsk","s",["Modulación","Modulation"],null,[[false,"APRS LoRa"],[true,"APRS FSK (G3RUH)"]],0,1]];
   if(fsk){
     active.push(["lprof.fskIaruRegion","s",["Región IARU (FSK)","IARU region (FSK)"],["Decide los canales disponibles","Sets the available channels"],IARUREG,0,1]);
     active.push(["lprof.fskFrequency","s",["Canal FSK","FSK channel"],["Propio del modo FSK y de su región, distinto de LoRa","Own to the FSK mode and its region, separate from LoRa"],freqOptions,0,1]);
@@ -566,7 +566,7 @@ function radio(){
   }
   h+=cardOf(["Perfil activo","Active profile"],active);
   if(fsk) h+=cardOf(["APRS FSK 9600 (G3RUH)","APRS FSK 9600 (G3RUH)"],[
-    ["lprof.fskBitRate","n",["Velocidad (bit/s)","Bit rate (bit/s)"]],
+    ["lprof.fskBitRate","s",["Velocidad (bit/s)","Bit rate (bit/s)"],["9600 (G3RUH) o 4800 (el mismo formato a media velocidad, compatible con la DM-32)","9600 (G3RUH) or 4800 (same format at half speed, DM-32 compatible)"],[[9600,"9600"],[4800,"4800"]]],
     ["lprof.fskFreqDev","n",["Desviación (Hz)","Deviation (Hz)"]],
     ["lprof.fskRxBandwidth","n",["Ancho RX (Hz)","RX bandwidth (Hz)"]],
     ["lprof.fskShaping","s",["Filtro del transmisor","TX shaping"],null,SHAPING],
