@@ -64,6 +64,7 @@ static int32_t plain_coord(const char *p, int deg, char *hemi, int *amb)	// "490
 	int v, mm, hh;
 	if (!num(d, deg, &v) || !num(d + deg, 2, &mm) || !num(d + deg + 3, 2, &hh) || mm > 59) return APRS_NOPOS;
 	*hemi = p[deg + 5];
+	if (*hemi == 'n' || *hemi == 's' || *hemi == 'e' || *hemi == 'w') *hemi = (char)(*hemi - 32);	// EA7JRS: the spec wants capitals; Dire Wolf, aprx and aprslib read these too (WA8LMF TNC Test CD: one station)
 	if (amb && blanks > *amb) *amb = (uint8_t)blanks;
 	return v * 100000 + (mm * 100 + hh) * 50 / 3;
 }
@@ -382,6 +383,21 @@ static int32_t nmea_coord(const char *f, int k, int deg)	// "4916.45" style
 	while (fl < 4) { frac *= 10; fl++; }			// 1/10000 minute
 	return d * 100000 + (int32_t)(((int64_t)m * 10000 + frac) / 6);
 }
+static int nmea_milli(const char *f, int k, int32_t *v)	// "43.022", "-12.3", "75" -> thousandths; 0 if it isn't a number
+{
+	int i = 0, neg = 0, any = 0, fl = 0;
+	int32_t a = 0;
+	if (k && f[0] == '-') { neg = 1; i = 1; }
+	for (; i < k && f[i] != '.'; i++, any = 1) { if (!isdig(f[i]) || a > 99999) return 0; a = a * 10 + f[i] - '0'; }
+	a *= 1000;
+	if (i < k) for (i++; i < k; i++, any = 1) {
+		if (!isdig(f[i])) return 0;
+		if (fl < 3) { static const int16_t w[3] = { 100, 10, 1 }; a += (f[i] - '0') * w[fl++]; }
+	}
+	if (!any) return 0;
+	*v = neg ? -a : a;
+	return 1;
+}
 static void nmea(aprs_pkt_t *p, const char *s, int n)
 {
 	const char *f; int k, li, ni;
@@ -390,13 +406,26 @@ static void nmea(aprs_pkt_t *p, const char *s, int n)
 	else { p->type = AP_OTHER; return; }
 	k = field(s, n, li == 3 ? 2 : 6, &f);			// RMC: A valid, V not; GGA: 0 no fix
 	if (!k || f[0] == 'V' || f[0] == '0') { p->type = AP_OTHER; return; }
-	int32_t la, lo;
+	int32_t la, lo, v;
 	k = field(s, n, li, &f); la = k ? nmea_coord(f, k, 2) : APRS_NOPOS;
 	k = field(s, n, li + 2, &f); lo = k ? nmea_coord(f, k, 3) : APRS_NOPOS;
 	if (la == APRS_NOPOS || lo == APRS_NOPOS || la > 9000000 || lo > 18000000) { p->type = AP_OTHER; return; }
 	k = field(s, n, li + 1, &f); if (k && f[0] == 'S') la = -la;
 	k = field(s, n, ni + 1, &f); if (k && f[0] == 'W') lo = -lo;
 	p->lat = la; p->lon = lo; p->type = AP_POS; p->sym_t = '/'; p->sym_c = '/';
+	// EA7JRS: the rest of what the sentence says, as Dire Wolf reads it. RMC: speed in knots and, when it moves, the
+	// true course (0.0 is north: 360 here, where 0 means none). GGA: the height above sea level, in metres
+	if (li == 3) {
+		k = field(s, n, 7, &f);
+		if (k && nmea_milli(f, k, &v) && v >= 0 && v < 5000000) {
+			p->speed = (int16_t)((v * 1852 + 500000) / 1000000);
+			k = field(s, n, 8, &f);
+			if (p->speed > 0 && k && nmea_milli(f, k, &v) && v >= 0 && v <= 360000) { v = (v + 500) / 1000 % 360; p->course = (int16_t)(v ? v : 360); }
+		}
+	} else {
+		k = field(s, n, 9, &f);
+		if (k && nmea_milli(f, k, &v) && v > -1000000 && v < 99999000) p->alt = v < 0 ? -((500 - v) / 1000) : (v + 500) / 1000;
+	}
 }
 
 void aprs_parse_info(const char *s, int n, aprs_pkt_t *p)

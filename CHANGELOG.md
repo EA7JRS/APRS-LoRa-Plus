@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **Lectura de tramas (`aprs-core`)**: se leen las posiciones con el hemisferio en minúsculas (`3301.22n/11653.34w`), como hacen Dire Wolf, aprx y aprslib, y del GPS en crudo (`$GPRMC`, `$GPGGA`), además de la posición, la velocidad, el rumbo y la altitud. Salió de pasar el TNC Test CD de WA8LMF por el código de la RT-880G y comparar cada trama con Dire Wolf.
+
 ## 5.5.12 — 2026-12-25
 
 Lectura de las tramas con el núcleo común `aprs-core`, correcciones de mensajes y SmartBeaconing, y FSK 4800 y filtro de CW en la T-TWR. Notas en [docs/releases/RELEASE_5.5.12.md](docs/releases/RELEASE_5.5.12.md). **Sin probar en placa ni en el aire**: pasa las pruebas del PC y compila en la CI.
