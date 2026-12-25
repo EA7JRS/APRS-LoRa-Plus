@@ -51,7 +51,7 @@ SmartBeaconValues   smartBeaconSettings[7] = {
     {180,  4, 15, 26,   0,  0, 360, 0, AIS_Profiles::CLASS_B_CS},   // AIS Clase B "CS"
     // SmartBeaconing "de carretera" con los valores habituales de APRS (HamHUD: KA9MVA y KD7TA; los que traen las emisoras con
     // APRS y las guias): baliza lenta cada 30 min por debajo de 5 km/h, rapida cada 90 s desde 100 km/h, giro de 30 grados +
-    // 240 / velocidad con 15 s como minimo entre balizas. Mucho menos canal que los tres primeros (EA7JRS)
+    // 240 / velocidad en mph con 15 s como minimo entre balizas. Mucho menos canal que los tres primeros (EA7JRS)
     {1800, 5, 90, 100, 100, 15, 30, 240, 0}                         // APRS estandar
 };
 
