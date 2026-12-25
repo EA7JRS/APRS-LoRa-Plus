@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **SmartBeacon, giros**: el ángulo que hace balizar se calcula con la velocidad en mph, como HamHUD, Dire Wolf y el DM-32; antes, con km/h, balizaba con giros menores. Con «APRS standard» a 50 km/h son 38° (antes 34°). Vale también para los ajustes de corredor, bicicleta y coche. Probado en el PC (`tools/test_sb_turn.cpp`); sin probar en la calle.
 - **Lectura de las tramas recibidas con `aprs-core`** (`lib/aprs_core`, `src/aprs_rx.cpp`), el mismo lector que el DM-32, comprobado con los vectores APRS comunes (`tools/aprs.tsv`). APRSPacketLib sigue armando lo que se emite. Lo que cambia:
   - Un mensaje que empieza por «ack» («acknowledged…») o que lleva `:!` o `:=` en el texto se guarda y se muestra; antes se perdía o se tomaba por otra cosa.
   - Mensajes con acuse incluido (`{12}34`): se confirma «12» (antes «ack12}34»), y «34» confirma el nuestro.

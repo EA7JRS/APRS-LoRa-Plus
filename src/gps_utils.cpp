@@ -22,6 +22,7 @@
 #include <SPIFFS.h>
 #include <esp_log.h>
 #include "TimeLib.h"
+#include "sb_turn.h"
 #include "smartbeacon_utils.h"
 #include "configuration.h"
 #include "station_utils.h"
@@ -894,7 +895,6 @@ namespace GPS_Utils {
         if (currentSmartBeaconValues.mode != 0) return;     // perfiles AIS: el cambio de rumbo ya acorta el intervalo
         if (!isMoving() || speed < currentSmartBeaconValues.slowSpeed) return;  // parado o bajo slowSpeed: no hacer corner pegging
 
-        int TurnMinAngle;
         double headingDelta = fabs(previousHeading - currentHeading);
         if (headingDelta > 180.0) {
             headingDelta = 360.0 - headingDelta;            // wrap-around: 350° -> 10° = 20°, no 340°
@@ -905,8 +905,7 @@ namespace GPS_Utils {
                         (fabsf(IMU_Utils::getYawRateDps()) >= 25.0f) && (headingDelta >= 10.0);
 
         if (lastTx > (uint32_t)currentSmartBeaconValues.minDeltaBeacon * 1000UL) {
-            TurnMinAngle = currentSmartBeaconValues.turnMinDeg + (currentSmartBeaconValues.turnSlope / (speed > 0 ? speed : 1));
-            if (headingDelta > TurnMinAngle || gyroTurn) {
+            if (headingDelta > sbTurnThresholdDeg(currentSmartBeaconValues.turnMinDeg, currentSmartBeaconValues.turnSlope, speed) || gyroTurn) {
                 sendUpdate = true;
                 sendStandingUpdate = false;
             }

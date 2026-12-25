@@ -30,7 +30,7 @@ struct SmartBeaconValues {
     int     minTxDist;
     int     minDeltaBeacon;
     int     turnMinDeg;
-    int     turnSlope;
+    int     turnSlope;      // grados por mph (sb_turn.h)
     int     mode;           // 0 = SmartBeacon clasico, 1 = AIS Clase A, 2 = AIS Clase B "SO", 3 = AIS Clase B "CS" (ver ais_profiles.h)
 };
 
