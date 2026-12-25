@@ -84,6 +84,21 @@ int main() {
         for (int i = 0; i < 20; i++) { char t[8]; snprintf(t, sizeof(t), "t%d", i); CHECK(seen.fresh("A", "ALL", t, 5000 + i)); }
     }
 
+    // Mensajes repetidos
+    {
+        MessageSeen seen;
+        CHECK(seen.fresh("EA7URE", "12", "Hola", 1000));
+        CHECK(seen.fresh("EA7XXX", "3", "Otro", 5000));
+        CHECK(!seen.fresh("EA7URE", "12", "Hola", 16000));                       // el reintento, con otro mensaje en medio
+        CHECK(!seen.fresh("EA7URE", "12", "Hola", 1000 + 25UL * 60 * 1000));
+        CHECK(seen.fresh("EA7URE", "13", "Hola", 20000));                        // el mismo texto, enviado otra vez
+        CHECK(seen.fresh("EA7URE", "12", "Adios", 21000));                       // el otro reinicio su equipo y vuelve a numerar
+        CHECK(seen.fresh("EA7URE", "12", "Hola", 1000 + 61UL * 60 * 1000));
+        CHECK(seen.fresh("EA7URE", "", "73", 30000));
+        CHECK(!seen.fresh("EA7URE", "", "73", 40000));                           // sin numero: la copia de un digipeater
+        CHECK(seen.fresh("EA7URE", "", "73", 61000));
+    }
+
     printf("%d comprobaciones de las reglas APRS, %d fallos\n", checks, fails);
     return fails ? 1 : 0;
 }

@@ -74,16 +74,35 @@ namespace APRS_Rules {
         return n;
     }
 
-    bool BulletinSeen::fresh(const char* sender, const char* addressee, const char* text, unsigned long nowMs) {
-        unsigned long h = 2166136261UL;                             // FNV-1a de "remitente|destinatario|texto"
-        const char* parts[3] = { sender ? sender : "", addressee ? addressee : "", text ? text : "" };
+    static unsigned long hash3(const char* a, const char* b, const char* c) {       // FNV-1a de "a|b|c"
+        unsigned long h = 2166136261UL;
+        const char* parts[3] = { a ? a : "", b ? b : "", c ? c : "" };
         for (int p = 0; p < 3; p++) {
-            for (const char* c = parts[p]; *c; c++) { h ^= (unsigned char)*c; h = (h * 16777619UL) & 0xFFFFFFFFUL; }
+            for (const char* s = parts[p]; *s; s++) { h ^= (unsigned char)*s; h = (h * 16777619UL) & 0xFFFFFFFFUL; }
             h ^= '|'; h = (h * 16777619UL) & 0xFFFFFFFFUL;
         }
+        return h;
+    }
+
+    bool BulletinSeen::fresh(const char* sender, const char* addressee, const char* text, unsigned long nowMs) {
+        const unsigned long h = hash3(sender, addressee, text);
         for (int i = 0; i < SLOTS; i++) {
             if (used[i] && hash[i] == h) {
                 if (nowMs - seen[i] < WINDOW_MS) return false;
+                seen[i] = nowMs;
+                return true;
+            }
+        }
+        hash[next] = h; seen[next] = nowMs; used[next] = true;
+        next = (next + 1) % SLOTS;
+        return true;
+    }
+
+    bool MessageSeen::fresh(const char* sender, const char* id, const char* text, unsigned long nowMs) {
+        const unsigned long h = hash3(sender, id, text), window = id && id[0] ? WINDOW_MS : WINDOW_NO_ID;
+        for (int i = 0; i < SLOTS; i++) {
+            if (used[i] && hash[i] == h) {
+                if (nowMs - seen[i] < window) return false;
                 seen[i] = nowMs;
                 return true;
             }

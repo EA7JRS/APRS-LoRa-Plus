@@ -47,6 +47,21 @@ namespace APRS_Rules {
         int           next        = 0;
     };
 
+    // Mensajes para nosotros: el repetido lleva el mismo remitente, numero y texto, dentro de la hora en que caben sus
+    // reintentos; sin numero, 30 s (la copia de un digipeater). Guarda los 16 ultimos.
+    class MessageSeen {
+    public:
+        bool fresh(const char* sender, const char* id, const char* text, unsigned long nowMs);
+    private:
+        static constexpr int           SLOTS        = 16;
+        static constexpr unsigned long WINDOW_MS    = 60UL * 60UL * 1000UL;
+        static constexpr unsigned long WINDOW_NO_ID = 30UL * 1000UL;
+        unsigned long hash[SLOTS] = {};
+        unsigned long seen[SLOTS] = {};
+        bool          used[SLOTS] = {};
+        int           next        = 0;
+    };
+
 }
 
 #endif

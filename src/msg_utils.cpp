@@ -248,10 +248,16 @@ namespace MSG_Utils {
         if (Config.notification.ledMessage) messageLed = false;
     }
 
+    // El reintento de un mensaje no se guarda otra vez: por remitente, numero y texto
+    static bool freshMessage(const ReceivedPacket& packet) {
+        static APRS_Rules::MessageSeen messagesSeen;
+        return messagesSeen.fresh(packet.sender.c_str(), packet.id.c_str(), packet.payload.c_str(), millis());
+    }
+
     void saveNewMessage(uint8_t typeMessage, const String& station, const String& newMessage) {
         String message = newMessage;
-        const String savedKey = station + "|" + newMessage;          // el repetido se detecta por remitente y texto (antes solo por texto: «QSL» de dos estaciones seguidas se perdia)
-        if (typeMessage == 0 && lastMessageSaved != savedKey) {   // APRS
+        const String savedKey = station + "|" + newMessage;          // correos de Winlink; los mensajes APRS repetidos se quitan antes (MessageSeen, BulletinSeen)
+        if (typeMessage == 0) {   // APRS
             File fileToAppendAPRS = SPIFFS.open("/aprsMessages.txt", FILE_APPEND);
             if (!fileToAppendAPRS) {
                 Serial.println("There was an error opening the file for appending");
@@ -261,7 +267,6 @@ namespace MSG_Utils {
             if (!fileToAppendAPRS.println(station + "," + message)) {
                 Serial.println("File append failed");
             }
-            lastMessageSaved = savedKey;
             numAPRSMessages++;
             fileToAppendAPRS.close();
             #ifdef HAS_APRS_PAGES
@@ -580,7 +585,7 @@ namespace MSG_Utils {
                         } else if (lastReceivedPacket.sender == "WLNK-1") {
                             if (winlinkStatus == 0 && !Config.simplifiedTrackerMode) {
                                 lastMsgRxTime = millis();
-                                if (!lastReceivedPacket.ack && !lastReceivedPacket.rej) {
+                                if (!lastReceivedPacket.ack && !lastReceivedPacket.rej && freshMessage(lastReceivedPacket)) {
                                     saveNewMessage(0, lastReceivedPacket.sender, lastReceivedPacket.payload);
                                 }
                             } else if (winlinkStatus == 1 && ackNumberRequest == lastReceivedPacket.payload.substring(lastReceivedPacket.payload.indexOf("ack") + 3)) {
@@ -628,7 +633,7 @@ namespace MSG_Utils {
                                     displayShow("< MSG Rx >", "From --> " + lastReceivedPacket.sender, lastReceivedPacket.payload, "", "", "", 3000);
                                 #endif
 
-                                if (!lastReceivedPacket.ack && !lastReceivedPacket.rej) {
+                                if (!lastReceivedPacket.ack && !lastReceivedPacket.rej && freshMessage(lastReceivedPacket)) {
                                     saveNewMessage(0, lastReceivedPacket.sender, lastReceivedPacket.payload);
                                 }
                             }

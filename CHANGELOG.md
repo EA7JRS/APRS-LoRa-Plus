@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Mensajes repetidos**: se reconocen por remitente, número y texto durante una hora, no solo comparando con el último guardado. Antes, si llegaba otro mensaje entre dos reintentos, el primero se guardaba dos veces; y el mismo texto enviado de nuevo («73») se confirmaba pero no se guardaba. Probado en el PC (`tools/test_aprs_rules.cpp`); sin probar en el aire.
 - **Lectura de las tramas recibidas con `aprs-core`** (`lib/aprs_core`, `src/aprs_rx.cpp`), el mismo lector que el DM-32, comprobado con los vectores APRS comunes (`tools/aprs.tsv`). APRSPacketLib sigue armando lo que se emite. Lo que cambia:
   - Un mensaje que empieza por «ack» («acknowledged…») o que lleva `:!` o `:=` en el texto se guarda y se muestra; antes se perdía o se tomaba por otra cosa.
   - Mensajes con acuse incluido (`{12}34`): se confirma «12» (antes «ack12}34»), y «34» confirma el nuestro.
