@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **PHGR**: la baliza lleva la barra tras la tasa (`PHG51324/`), como pide aprs.org/aprs12/probes.txt; sin ella, los demás equipos leían la tasa como la primera letra del comentario.
 - **Localizador (Maidenhead)**: en 180° E exactos salía `SJ00AA`, que no existe; ahora `AJ00AA`, como piden los casos obligatorios de la IARU (VHF Handbook, 20.2.7), y en el polo norte `R` en vez de `S`. Los divisores estaban redondeados y, justo en el borde de un cuadro, el localizador podía salir del cuadro vecino (0,02 % de las posiciones con 6 caracteres, 0,2 % con 8). Mismo cálculo y mismos vectores que `aprs-core` (`include/locator.h`, `tools/test_locator.cpp`). Probado en el PC; sin probar en placa.
 
 ## 5.5.11 — 2026-12-18
