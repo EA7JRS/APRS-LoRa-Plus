@@ -39,6 +39,7 @@ ____________________________________________________________________*/
 
 #include <BluetoothSerial.h>
 #include <APRSPacketLib.h>
+#include "received_packet.h"
 #include <TinyGPS++.h>
 #include <Arduino.h>
 #include <esp_idf_version.h>
@@ -186,7 +187,7 @@ bool        smartBeaconActive       = true;
 
 uint32_t    lastGPSTime             = 0;
 
-APRSPacket                          lastReceivedPacket;
+ReceivedPacket                      lastReceivedPacket;
 
 logging::Logger                     logger;
 //#define DEBUG

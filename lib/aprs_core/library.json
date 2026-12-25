@@ -1,0 +1,8 @@
+{
+    "name": "aprs_core",
+    "version": "1.0.0",
+    "description": "Lector y escritor APRS comun del ecosistema APRS LoRa+ (copia de EA7JRS/aprs-core)",
+    "license": "GPL-3.0-or-later",
+    "frameworks": "*",
+    "platforms": "*"
+}

@@ -3933,11 +3933,11 @@ namespace PAGES_Utils {
         triggerAlarm(id, distress ? ALARM_AIS_SOS : ALARM_AIS_CPA, detail, millis());
     }
 
-    void teamOnPacket(const APRSPacket& packet, bool hasPos, uint32_t now);      // definidas mas abajo (vigilancia de grupo y EAI)
-    void teamOnMessage(const APRSPacket& packet, uint32_t now);
+    void teamOnPacket(const ReceivedPacket& packet, bool hasPos, uint32_t now);      // definidas mas abajo (vigilancia de grupo y EAI)
+    void teamOnMessage(const ReceivedPacket& packet, uint32_t now);
 
-    void onAprsPacket(const APRSPacket& packet, uint32_t nowMs) {
-        bool hasPosition = (packet.type == 0 || packet.type == 4 || packet.type == 5) && (packet.latitude != 0.0f || packet.longitude != 0.0f);
+    void onAprsPacket(const ReceivedPacket& packet, uint32_t nowMs) {
+        const bool hasPosition = packet.hasPosition;                        // la de un objeto es del objeto, no de quien lo emite
         char symbol = (packet.symbol.length() > 0) ? packet.symbol[0] : ' ';
         char table = '/';                                                   // tabla del simbolo: '/', '\\' o superposicion (A-Z, 0-9; en formato comprimido los digitos viajan como a-j)
         if (packet.overlay.length() > 0) {
@@ -3949,10 +3949,23 @@ namespace PAGES_Utils {
         char info[80];
         info[0] = '\0';
         if (packet.type == 0 || packet.type == 2 || packet.type == 4 || packet.type == 5) snprintf(info, sizeof(info), "%s", packet.payload.c_str());
+        WxData wx;
+        memset(&wx, 0, sizeof(wx));
+        if (packet.data.type == AP_WX) {
+            const aprs_pkt_t& d = packet.data;
+            wx.tempC       = d.wx_temp  == APRS_NOTEMP ? WX_NA : (int16_t)lroundf(d.wx_temp / 10.0f);
+            wx.humidity    = d.wx_hum   < 0 ? WX_NA : d.wx_hum;
+            wx.pressureHpa = d.wx_press < 0 ? WX_NA : (int16_t)lroundf(d.wx_press / 10.0f);
+            wx.windDir     = d.wx_dir   < 0 ? WX_NA : d.wx_dir;
+            wx.windKmh     = d.wx_wind  < 0 ? WX_NA : d.wx_wind;
+            wx.gustKmh     = d.wx_gust  < 0 ? WX_NA : d.wx_gust;
+            wx.rainMm10    = d.wx_rain  < 0 ? WX_NA : d.wx_rain;
+            wx.valid       = wx.tempC != WX_NA || wx.humidity != WX_NA || wx.pressureHpa != WX_NA || wx.windKmh != WX_NA;
+        }
         heard.update(packet.sender.c_str(), symbol, packet.type, hasPosition, packet.latitude, packet.longitude,
                      packet.altitude, packet.speed, packet.course, packet.rssi, packet.snr, nowMs,
                      packet.tocall.c_str(), packet.path.c_str(), (packet.type == 1 || packet.type == 3 || packet.type == 6) ? nullptr : info,
-                     packet.type == 4 ? miceStatusOf(packet.tocall.c_str()) : nullptr, table);
+                     packet.type == 4 ? miceStatusOf(packet.tocall.c_str()) : nullptr, table, &wx);
         teamOnPacket(packet, hasPosition, nowMs);
         if (packet.type == 1) teamOnMessage(packet, nowMs);
         {   // alarmas: estado Mic-E Emergency o palabras SOS / EMERGENCY / MOB en el mensaje o comentario
@@ -4081,7 +4094,7 @@ namespace PAGES_Utils {
         teamStartMs = 0;
     }
 
-    void teamOnPacket(const APRSPacket& packet, bool hasPos, uint32_t now) {
+    void teamOnPacket(const ReceivedPacket& packet, bool hasPos, uint32_t now) {
         if (!Config.team.watchActive) return;
         teamEnsureParsed();
         for (uint8_t i = 0; i < teamCount; i++) {
@@ -4144,7 +4157,7 @@ namespace PAGES_Utils {
     }
 
     // Mensaje dirigido a este equipo: "EAI <codigo>" inicia la emergencia, "EAI STOP <codigo>" la termina (solo desde indicativos autorizados y con el codigo)
-    void teamOnMessage(const APRSPacket& packet, uint32_t now) {
+    void teamOnMessage(const ReceivedPacket& packet, uint32_t now) {
         if (!Config.team.eaiActive || Config.team.eaiCode.length() < 4 || !aprsMode()) return;
         if (!(packet.addressee == currentBeacon->callsign)) return;
         String body = packet.payload;

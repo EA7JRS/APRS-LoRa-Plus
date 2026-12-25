@@ -27,6 +27,7 @@
 #include "lora_utils.h"
 #include "ble_utils.h"
 #include "aprs_rules.h"
+#include "received_packet.h"
 #include "msg_utils.h"
 #include "gps_utils.h"
 #include "nmea_link.h"
@@ -59,7 +60,7 @@ extern uint32_t             lastChallengeTime;
 extern bool                 wxRequestStatus;
 extern uint32_t             wxRequestTime;
 
-extern APRSPacket           lastReceivedPacket;
+extern ReceivedPacket       lastReceivedPacket;
 
 extern bool                 SleepModeActive;
 
@@ -467,10 +468,8 @@ namespace MSG_Utils {
         #endif
         if (packet.text.substring(0, 3) == "\x3c\xff\x01") {              // its an APRS packet
             //Serial.println(packet.text); // only for debug
-            lastReceivedPacket = APRSPacketLib::processReceivedPacket(packet.text.substring(3), packet.rssi, packet.snr, packet.freqError);
+            lastReceivedPacket = readReceivedPacket(packet.text.substring(3), packet.rssi, packet.snr, packet.freqError);
             if (lastReceivedPacket.sender != currentBeacon->callsign) {
-
-                lastReceivedPacket.payload = APRSPacketLib::checkForStartingBytes(lastReceivedPacket.payload);
 
                 const String& infoField = APRSPacketLib::checkForStartingBytes(packet.text.substring(packet.text.indexOf(":") + 1));   // full info field (after path): payload is only the comment on gps/Mic-E since APRSPacketLib 1.0.7
                 const bool freshPacket = check15SegBuffer(lastReceivedPacket.sender, infoField);
@@ -505,7 +504,7 @@ namespace MSG_Utils {
                     }
                     lastHeardTracker = lastReceivedPacket.sender;
 
-                    if (lastReceivedPacket.type == 0 || lastReceivedPacket.type == 4) {      // posicion (GPS y Mic-E): objetivo AIS en la salida NMEA
+                    if (lastReceivedPacket.hasPosition) {      // posicion (GPS y Mic-E): objetivo AIS en la salida NMEA
                         NMEA_Link::onAprsPosition(lastReceivedPacket.sender.c_str(), lastReceivedPacket.latitude, lastReceivedPacket.longitude,
                                                   lastReceivedPacket.speed, lastReceivedPacket.course, packet.text.c_str());
                         AIS_Utils::onAprsVessel(lastReceivedPacket.sender.c_str(), lastReceivedPacket.latitude, lastReceivedPacket.longitude,   // barco APRS LoRa AIS en la tabla AIS
@@ -514,8 +513,9 @@ namespace MSG_Utils {
 
                     if (lastReceivedPacket.type == 1 && lastReceivedPacket.addressee == currentBeacon->callsign) {
 
-                        if (ackRequestState && lastReceivedPacket.payload.indexOf("ack") == 0) {
-                            if (ackCallsignRequest == lastReceivedPacket.sender && ackNumberRequest == lastReceivedPacket.payload.substring(lastReceivedPacket.payload.indexOf("ack") + 3)) {
+                        if (ackRequestState && (lastReceivedPacket.ack || lastReceivedPacket.replyAck != "")) {      // tambien la respuesta "{12}34" confirma el nuestro (APRS 1.1)
+                            const String& confirmed = lastReceivedPacket.ack ? lastReceivedPacket.id : lastReceivedPacket.replyAck;
+                            if (ackCallsignRequest == lastReceivedPacket.sender && ackNumberRequest == confirmed) {
                                 #ifdef HAS_APRS_PAGES
                                     PAGES_Utils::onAckReceived(lastReceivedPacket.sender.c_str(), (uint16_t)ackNumberRequest.toInt());
                                 #endif
@@ -523,11 +523,9 @@ namespace MSG_Utils {
                                 ackRequestState = !outputAckRequestBuffer.empty();
                             }
                         }
-                        if (lastReceivedPacket.payload.indexOf("{") >= 0) {
-                            String ackMessage = APRSPacketLib::generateAckMessage(lastReceivedPacket.payload);
-                            if (ackMessage != "") MSG_Utils::addToOutputBuffer(0, lastReceivedPacket.sender, ackMessage);     // "" if '{' carries no ID
+                        if (!lastReceivedPacket.ack && !lastReceivedPacket.rej && lastReceivedPacket.id != "") {
+                            MSG_Utils::addToOutputBuffer(0, lastReceivedPacket.sender, "ack" + lastReceivedPacket.id);
                             lastMsgRxTime = millis();
-                            lastReceivedPacket.payload = lastReceivedPacket.payload.substring(0, lastReceivedPacket.payload.indexOf("{"));
                         }
 
                         #ifdef HAS_APRS_PAGES
@@ -535,8 +533,8 @@ namespace MSG_Utils {
                         #endif
 
                         if (Config.notification.buzzerActive && Config.notification.messageRxBeep) {
-                            if (Config.notification.bellRings && lastReceivedPacket.payload.indexOf("ack") == 0)      NOTIFICATION_Utils::bell(Bell::BELL_ACK_RX);
-                            else if (Config.notification.bellRings && lastReceivedPacket.payload.indexOf("rej") == 0) NOTIFICATION_Utils::bell(Bell::BELL_REJ_RX);
+                            if (Config.notification.bellRings && lastReceivedPacket.ack)      NOTIFICATION_Utils::bell(Bell::BELL_ACK_RX);
+                            else if (Config.notification.bellRings && lastReceivedPacket.rej) NOTIFICATION_Utils::bell(Bell::BELL_REJ_RX);
                             else NOTIFICATION_Utils::messageBeep();
                         }
 
@@ -582,7 +580,7 @@ namespace MSG_Utils {
                         } else if (lastReceivedPacket.sender == "WLNK-1") {
                             if (winlinkStatus == 0 && !Config.simplifiedTrackerMode) {
                                 lastMsgRxTime = millis();
-                                if (lastReceivedPacket.payload.indexOf("ack") != 0) {
+                                if (!lastReceivedPacket.ack && !lastReceivedPacket.rej) {
                                     saveNewMessage(0, lastReceivedPacket.sender, lastReceivedPacket.payload);
                                 }
                             } else if (winlinkStatus == 1 && ackNumberRequest == lastReceivedPacket.payload.substring(lastReceivedPacket.payload.indexOf("ack") + 3)) {
@@ -630,7 +628,7 @@ namespace MSG_Utils {
                                     displayShow("< MSG Rx >", "From --> " + lastReceivedPacket.sender, lastReceivedPacket.payload, "", "", "", 3000);
                                 #endif
 
-                                if (lastReceivedPacket.payload.indexOf("ack") != 0) {
+                                if (!lastReceivedPacket.ack && !lastReceivedPacket.rej) {
                                     saveNewMessage(0, lastReceivedPacket.sender, lastReceivedPacket.payload);
                                 }
                             }
@@ -640,7 +638,7 @@ namespace MSG_Utils {
                         #ifdef HAS_APRS_PAGES
                             PAGES_Utils::onAprsPacket(lastReceivedPacket, millis());
                         #endif
-                        if ((lastReceivedPacket.type == 0 || lastReceivedPacket.type == 4) && !Config.simplifiedTrackerMode) {
+                        if (lastReceivedPacket.hasPosition && !Config.simplifiedTrackerMode) {
                             GPS_Utils::calculateDistanceCourse(lastReceivedPacket.sender, lastReceivedPacket.latitude, lastReceivedPacket.longitude);
                         }
                         // Boletines y mensajes de grupo (BLNn, ALL, QST, CQ, NWS, SKY): se muestran y se guardan, sin acuse nunca.
