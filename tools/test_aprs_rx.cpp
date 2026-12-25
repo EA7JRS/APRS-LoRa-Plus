@@ -96,7 +96,7 @@ static void vectors(const char* path) {
             ok(one(kv.substr(0, eq), kv.substr(eq + 1), p, info), c[0] + ": " + kv + " (tipo " + typeOf(p, info) + ", texto \"" + p.payload + "\")");
         }
     }
-    ok(cases >= 58, "vectores leidos: " + std::to_string(cases));
+    ok(cases >= 61, "vectores leidos: " + std::to_string(cases));
 }
 
 int main(int argc, char** argv) {
@@ -107,6 +107,7 @@ int main(int argc, char** argv) {
     ok(p.sender == "EA7AAA-7" && p.tocall == "APLRT1" && p.path == "WIDE1-1" && p.addressee == "EA7JRS-9", "cabecera");
     ok(APRS_Rx::read("EA7AAA>APRS::EA7JRS-9 :ma\xc3\xb1" "ana{8", p) && p.payload == "ma\xc3\xb1" "ana", "UTF-8 en un mensaje");
     ok(APRS_Rx::read("EA7AAA>APRS:!3630.00N/00600.00W-C\xc3\xa1" "diz/A=000100", p) && p.payload == "C\xc3\xa1" "diz", "UTF-8 en un comentario");
+    ok(APRS_Rx::read("EA7AAA>APRS::EA7JRS-9 :a {b} \xc3\xb1{9  ", p) && p.payload == "a {b} \xc3\xb1" && p.id == "9", "llaves en el texto y numero");
     ok(APRS_Rx::read("EA7AAA>APRS,TCPIP*:}EA7BBB>APLRT1,TCPIP,EA7AAA*::EA7JRS-9 :hola{3", p) && p.sender == "EA7BBB" && p.path == "TCPIP,EA7AAA*" && p.payload == "hola", "mensaje de terceros");
     ok(APRS_Rx::read("EA7AAA>S32UVT:`(_fn\"Oj/>\"4T}texto=", p) && p.type == APRS_Rx::T_MICE && p.payload == ">texto=" && p.data.alt == 61, "Mic-E: marcas del equipo sin la altitud: " + p.payload);
     ok(APRS_Rx::read("EA7AAA>APRS:_10090556c220s004t077", p) && p.type == APRS_Rx::T_GPS && !p.hasPosition, "meteorologia sin posicion");

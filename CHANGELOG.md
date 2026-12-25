@@ -5,6 +5,7 @@
 - **Lectura de las tramas recibidas con `aprs-core`** (`lib/aprs_core`, `src/aprs_rx.cpp`), el mismo lector que el DM-32, comprobado con los vectores APRS comunes (`tools/aprs.tsv`). APRSPacketLib sigue armando lo que se emite. Lo que cambia:
   - Un mensaje que empieza por «ack» («acknowledged…») o que lleva `:!` o `:=` en el texto se guarda y se muestra; antes se perdía o se tomaba por otra cosa.
   - Mensajes con acuse incluido (`{12}34`): se confirma «12» (antes «ack12}34»), y «34» confirma el nuestro.
+  - Las llaves dentro de un mensaje («llaves {raras} aqui») son texto; antes cortaban el mensaje y se confirmaba con un número falso.
   - Posiciones con hora y sin mensajería (`/`), Mic-E dañadas, minutos imposibles, tramas GPS en crudo e ítems: se leen o se rechazan como en los demás equipos.
   - Estaciones meteorológicas: el viento de una posición comprimida, la nieve y los datos sin medir se leen bien; el viento ya no sale como rumbo y velocidad de la estación.
   - El comentario ya no arrastra el rumbo, el PHG ni el `!DAO!`.

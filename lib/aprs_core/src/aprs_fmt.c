@@ -343,14 +343,20 @@ static void message(aprs_pkt_t *p, const char *s, int n)	// after ':'
 		p->type = AP_TELEM; cpy(p->text, t, tn, sizeof p->text); return;
 	}
 	p->type = AP_MSG;
+	int e = tn; while (e > 0 && t[e - 1] == ' ') e--;
 	int br = -1;
-	for (int i = tn - 1; i >= 0 && i >= tn - 12; i--) if (t[i] == '{') { br = i; break; }
-	if (br >= 0) {				// {MM or, APRS 1.1 reply-ack, {MM}AA
-		int k = 0, i = br + 1;
-		for (; i < tn && t[i] != '}' && k < 5; i++) p->id[k++] = t[i];
-		p->id[k] = 0;
-		if (i < tn && t[i] == '}') { k = 0; for (i++; i < tn && k < 5; i++) p->ackid[k++] = t[i]; p->ackid[k] = 0; }
-		tn = br;
+	for (int i = e - 1; i >= 0 && i >= e - 12; i--) if (t[i] == '{') { br = i; break; }
+	if (br >= 0) {				// {MM or, APRS 1.1 reply-ack, {MM}AA: 1 to 5 letters or digits, and nothing after: "{so} it goes" is text
+		int i = br + 1, id = i, ack;
+		while (i < e && alnum(t[i])) i++;
+		int k = i - id, k2 = 0;
+		ack = i;
+		if (i < e && t[i] == '}') { ack = ++i; while (i < e && alnum(t[i])) i++; k2 = i - ack; }
+		if (i == e && k >= 1 && k <= 5 && k2 <= 5) {
+			memcpy(p->id, t + id, (size_t)k); p->id[k] = 0;
+			memcpy(p->ackid, t + ack, (size_t)k2); p->ackid[k2] = 0;
+			tn = br;
+		}
 	}
 	if (tn > 0 && t[0] == '?') p->type = AP_QUERY;	// a directed query (?APRSP, ?APRSS, ...)
 	cpy(p->text, t, tn, sizeof p->text);
