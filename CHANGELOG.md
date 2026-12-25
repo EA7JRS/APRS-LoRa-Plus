@@ -1,7 +1,14 @@
 # Changelog
 
-## Sin publicar
+## 5.5.12 — 2026-12-25
 
+Lectura de las tramas con el núcleo común `aprs-core`, correcciones de mensajes y SmartBeaconing, y FSK 4800 y filtro de CW en la T-TWR. Notas en [docs/releases/RELEASE_5.5.12.md](docs/releases/RELEASE_5.5.12.md). **Sin probar en placa ni en el aire**: pasa las pruebas del PC y compila en la CI.
+
+- **T-TWR Plus, APRS FSK 4800**: G3RUH a media velocidad además de 9600, compatible con el DM-32 (WAVE-X+). La velocidad se elige en el perfil FSK (selector 9600 / 4800). Los trackers LoRa ya admitían 4800.
+- **T-TWR Plus, filtro de CW y ZIN**: en la escucha de CW, paso de banda centrado en el tono y medida del tono recibido en Hz (zero-in), traídos del DM-32. Solo en placas con radio FM (SA868); las LoRa reciben CW por nivel del chip.
+- **WebUI, presets de frecuencia**: baliza CW, telegrafía, FT8 / FT4 / FST4W, RTTY y DAPNET / POCSAG ofrecen los canales de su región IARU en un desplegable, y conservan la entrada a mano. La baliza CW usa solo el segmento de balizas; la telegrafía, la frecuencia de actividad.
+- **Selector de modos**: «APRS FSK 9600» pasa a «APRS FSK» (en pantalla y en la lista que recibe la app).
+- **Mic-E**: el estado se escribe «Emergency», sin exclamación, como en APRS 1.0.1 y en el resto del ecosistema. La detección de la emergencia no cambia.
 - **Mensajes repetidos**: se reconocen por remitente, número y texto durante una hora, no solo comparando con el último guardado. Antes, si llegaba otro mensaje entre dos reintentos, el primero se guardaba dos veces; y el mismo texto enviado de nuevo («73») se confirmaba pero no se guardaba. Probado en el PC (`tools/test_aprs_rules.cpp`); sin probar en el aire.
 - **SmartBeacon, giros**: el ángulo que hace balizar se calcula con la velocidad en mph, como HamHUD, Dire Wolf y el DM-32; antes, con km/h, balizaba con giros menores. Con «APRS standard» a 50 km/h son 38° (antes 34°). Vale también para los ajustes de corredor, bicicleta y coche. Probado en el PC (`tools/test_sb_turn.cpp`); sin probar en la calle.
 - **Lectura de las tramas recibidas con `aprs-core`** (`lib/aprs_core`, `src/aprs_rx.cpp`), el mismo lector que el DM-32, comprobado con los vectores APRS comunes (`tools/aprs.tsv`). APRSPacketLib sigue armando lo que se emite. Lo que cambia:
