@@ -1,1 +1,1 @@
-Copia de EA7JRS/aprs-core, commit 4148128, con tools/sync_aprs_core.sh. No editar aqui (salvo src/ax25.h, propio del tracker).
+Copia de EA7JRS/aprs-core, commit 84ae388, con tools/sync_aprs_core.sh. No editar aqui (salvo src/ax25.h, propio del tracker).
