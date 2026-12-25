@@ -120,7 +120,7 @@ namespace PAGES_Core {
 
     void HeardList::update(const char* call, char symbol, int type, bool hasPosition, float lat, float lon,
                            int altitude, int speed, int course, int rssi, float snr, uint32_t nowMs,
-                           const char* tocall, const char* path, const char* comment, const char* status, char table) {
+                           const char* tocall, const char* path, const char* comment, const char* status, char table, const WxData* weather) {
         if (call == nullptr || call[0] == '\0') return;
         total_++;
 
@@ -166,11 +166,12 @@ namespace PAGES_Core {
             char clean[sizeof(s.comment)];
             if (type == 5) objectName(comment, clean, sizeof(clean));
             else cleanComment(comment, clean, sizeof(clean));
+            if (type == 0) {
+                WxData wx;
+                if (weather) { if (weather->valid) s.wx = *weather; }
+                else if (parseWx(comment, wx)) s.wx = wx;
+            }
             if (type == 5 || clean[0]) {
-                if (type == 0) {
-                    WxData wx;
-                    if (parseWx(comment, wx)) s.wx = wx;
-                }
                 snprintf(s.comment, sizeof(s.comment), "%s", clean);
                 s.comment[sizeof(s.comment) - 1] = '\0';
             }

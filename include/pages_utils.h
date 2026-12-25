@@ -22,6 +22,7 @@
 
 #include <Arduino.h>
 #include <APRSPacketLib.h>
+#include "received_packet.h"
 #include "display.h"            // puede anular HAS_APRS_PAGES en pantallas TFT
 #include "pages_core.h"
 
@@ -72,7 +73,7 @@ namespace PAGES_Utils {
     void    onAckFailed(const char* call, uint16_t ackId);
     void    onMessagesCleared();
 
-    void    onAprsPacket(const APRSPacket& packet, uint32_t nowMs);     // paquete APRS recibido
+    void    onAprsPacket(const ReceivedPacket& packet, uint32_t nowMs);     // paquete APRS recibido
     void    onTx(int bytes);            // paquete transmitido (bytes en el aire)
     void    onRx(int bytes);            // trama LoRa recibida (cualquiera), para el tiempo en el aire
     void    onEmergencyGesture();       // 5 pulsaciones cortas o SOS en morse: inicia (o cancela) la baliza de emergencia

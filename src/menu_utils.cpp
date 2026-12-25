@@ -17,6 +17,7 @@
  */
 
 #include <APRSPacketLib.h>
+#include "received_packet.h"
 #include <TinyGPS++.h>
 #include <vector>
 #include "notification_utils.h"
@@ -64,7 +65,7 @@ extern bool                 displayEcoMode;
 extern bool                 screenBrightness;
 extern bool                 disableGPS;
 extern bool                 showHumanHeading;
-extern APRSPacket           lastReceivedPacket;
+extern ReceivedPacket       lastReceivedPacket;
 
 extern uint8_t              winlinkStatus;
 extern String               winlinkMailNumber;

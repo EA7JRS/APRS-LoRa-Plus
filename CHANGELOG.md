@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **Lectura de las tramas recibidas con `aprs-core`** (`lib/aprs_core`, `src/aprs_rx.cpp`), el mismo lector que el DM-32, comprobado con los vectores APRS comunes (`tools/aprs.tsv`). APRSPacketLib sigue armando lo que se emite. Lo que cambia:
+  - Un mensaje que empieza por «ack» («acknowledged…») o que lleva `:!` o `:=` en el texto se guarda y se muestra; antes se perdía o se tomaba por otra cosa.
+  - Mensajes con acuse incluido (`{12}34`): se confirma «12» (antes «ack12}34»), y «34» confirma el nuestro.
+  - Posiciones con hora y sin mensajería (`/`), Mic-E dañadas, minutos imposibles, tramas GPS en crudo e ítems: se leen o se rechazan como en los demás equipos.
+  - Estaciones meteorológicas: el viento de una posición comprimida, la nieve y los datos sin medir se leen bien; el viento ya no sale como rumbo y velocidad de la estación.
+  - El comentario ya no arrastra el rumbo, el PHG ni el `!DAO!`.
 - **PHGR**: la baliza lleva la barra tras la tasa (`PHG51324/`), como pide aprs.org/aprs12/probes.txt; sin ella, los demás equipos leían la tasa como la primera letra del comentario.
 - **Localizador (Maidenhead)**: en 180° E exactos salía `SJ00AA`, que no existe; ahora `AJ00AA`, como piden los casos obligatorios de la IARU (VHF Handbook, 20.2.7), y en el polo norte `R` en vez de `S`. Los divisores estaban redondeados y, justo en el borde de un cuadro, el localizador podía salir del cuadro vecino (0,02 % de las posiciones con 6 caracteres, 0,2 % con 8). Mismo cálculo y mismos vectores que `aprs-core` (`include/locator.h`, `tools/test_locator.cpp`). Probado en el PC; sin probar en placa.
 

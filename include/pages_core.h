@@ -101,7 +101,8 @@ namespace PAGES_Core {
         // Anade o actualiza una estacion. Un paquete sin posicion no borra la ultima posicion conocida.
         void        update(const char* call, char symbol, int type, bool hasPosition, float lat, float lon,
                            int altitude, int speed, int course, int rssi, float snr, uint32_t nowMs,
-                           const char* tocall = nullptr, const char* path = nullptr, const char* comment = nullptr, const char* status = nullptr, char table = '/');
+                           const char* tocall = nullptr, const char* path = nullptr, const char* comment = nullptr, const char* status = nullptr, char table = '/',
+                           const WxData* weather = nullptr);        // weather: ya leida; sin ella se busca en comment (parseWx)
         // Posicion de una estacion por indicativo (0 = la mas reciente); -1 si no esta
         int         indexOf(const char* call) const;
         uint8_t     count() const { return count_; }
