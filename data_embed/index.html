@@ -168,10 +168,10 @@ var CFG = {
   rtty:{ enabled:false, freqHz:434250000, shiftHz:425, baud:50, enc:0, stopBits:2, powerDbm:10, intervalMin:0, telemetry:true, text:"" },
   pocsag:{ freqHz:439987500, bps:1200, shiftHz:4500, invert:false, powerDbm:17, address:0, numeric:false },
   lora:[
-    { frequency:433775000, spreadingFactor:12, signalBandwidth:125000, codingRate4:5, power:20, ais:false, fsk:false, fskBitRate:9600, fskFreqDev:3000, fskRxBandwidth:39000, iaruRegion:1, fskFrequency:433800000, fskPower:20, fskShaping:1, fskFec:0, fskIaruRegion:1 },
-    { frequency:434855000, spreadingFactor:9,  signalBandwidth:125000, codingRate4:7, power:20, ais:false, fsk:false, fskBitRate:9600, fskFreqDev:3000, fskRxBandwidth:39000, iaruRegion:1, fskFrequency:0, fskPower:0, fskShaping:1, fskFec:0, fskIaruRegion:1 },
-    { frequency:439912500, spreadingFactor:12, signalBandwidth:125000, codingRate4:5, power:20, ais:false, fsk:false, fskBitRate:9600, fskFreqDev:3000, fskRxBandwidth:39000, iaruRegion:1, fskFrequency:0, fskPower:0, fskShaping:1, fskFec:0, fskIaruRegion:1 },
-    { frequency:915000000, spreadingFactor:12, signalBandwidth:125000, codingRate4:5, power:20, ais:false, fsk:false, fskBitRate:9600, fskFreqDev:3000, fskRxBandwidth:39000, iaruRegion:2, fskFrequency:0, fskPower:0, fskShaping:1, fskFec:0, fskIaruRegion:2 }
+    { frequency:433775000, spreadingFactor:12, signalBandwidth:125000, codingRate4:5, power:20, ais:false, fsk:false, fskBitRate:9.6, fskFreqDev:3, fskRxBandwidth:39, iaruRegion:1, fskFrequency:433800000, fskPower:20, fskShaping:1, fskFec:0, fskIaruRegion:1 },
+    { frequency:434855000, spreadingFactor:9,  signalBandwidth:125000, codingRate4:7, power:20, ais:false, fsk:false, fskBitRate:9.6, fskFreqDev:3, fskRxBandwidth:39, iaruRegion:1, fskFrequency:0, fskPower:0, fskShaping:1, fskFec:0, fskIaruRegion:1 },
+    { frequency:439912500, spreadingFactor:12, signalBandwidth:125000, codingRate4:5, power:20, ais:false, fsk:false, fskBitRate:9.6, fskFreqDev:3, fskRxBandwidth:39, iaruRegion:1, fskFrequency:0, fskPower:0, fskShaping:1, fskFec:0, fskIaruRegion:1 },
+    { frequency:915000000, spreadingFactor:12, signalBandwidth:125000, codingRate4:5, power:20, ais:false, fsk:false, fskBitRate:9.6, fskFreqDev:3, fskRxBandwidth:39, iaruRegion:2, fskFrequency:0, fskPower:0, fskShaping:1, fskFec:0, fskIaruRegion:2 }
   ],
   battery:{ sendVoltage:true, voltageAsTelemetry:false, sendVoltageAlways:false, monitorVoltage:true, sleepVoltage:3.0, saveBelow:15 },
   telemetry:{ active:false, sendTelemetry:false, temperatureCorrection:0 },
@@ -566,9 +566,9 @@ function radio(){
   }
   h+=cardOf(["Perfil activo","Active profile"],active);
   if(fsk) h+=cardOf(["APRS FSK 9600 (G3RUH)","APRS FSK 9600 (G3RUH)"],[
-    ["lprof.fskBitRate","s",["Velocidad (bit/s)","Bit rate (bit/s)"],["9600 (G3RUH) o 4800 (el mismo formato a media velocidad, compatible con la DM-32)","9600 (G3RUH) or 4800 (same format at half speed, DM-32 compatible)"],[[9600,"9600"],[4800,"4800"]]],
-    ["lprof.fskFreqDev","n",["Desviación (Hz)","Deviation (Hz)"]],
-    ["lprof.fskRxBandwidth","n",["Ancho RX (Hz)","RX bandwidth (Hz)"]],
+    ["lprof.fskBitRate","s",["Velocidad (bit/s)","Bit rate (bit/s)"],["9600 (G3RUH) o 4800 (el mismo formato a media velocidad, compatible con la DM-32)","9600 (G3RUH) or 4800 (same format at half speed, DM-32 compatible)"],[[9.6,"9600"],[4.8,"4800"]]],
+    ["lprof.fskFreqDev","n",["Desviación (kHz)","Deviation (kHz)"],["3 de serie","3 by default"]],
+    ["lprof.fskRxBandwidth","n",["Ancho RX (kHz)","RX bandwidth (kHz)"]],
     ["lprof.fskShaping","s",["Filtro del transmisor","TX shaping"],null,SHAPING],
     ["lprof.fskFec","s",["Protocolo","Protocol"],["FX.25 e IL2P mejoran enlaces débiles; la recepción entiende AX.25 y FX.25 siempre","FX.25 and IL2P help weak links; RX always understands AX.25 and FX.25"],FEC]
   ]);
