@@ -117,6 +117,70 @@ int main() {
         CHECK(r == "ABC", buf);
     }
 
+    // --- la estacion va mas despacio de lo esperado (12 WPM, se arranca a 20): bien desde la primera letra ---
+    {
+        std::string r = playAndDecode("CQ DE EA7JRS", 12, 3.0f, 0, 3.0f, 7.0f, true);
+        Decoder dec; dec.begin(20, true);
+        const uint32_t unit = dotMs(12); uint32_t t = 0; std::string out;
+        auto run = [&](uint32_t until){ while (t < until){ t++; char c = dec.tick(t); if (c) out += c; } };
+        bool fw = true;
+        for (const char* p = "CQ DE EA7JRS"; *p; ++p) {
+            if (*p == ' ') { run(t + 7 * unit); fw = true; continue; }
+            if (!fw) run(t + 3 * unit);
+            fw = false;
+            for (const char* e = pattern(*p); *e; ++e) { dec.keyDown(t); run(t + (*e == '-' ? 3 : 1) * unit); dec.keyUp(t); if (e[1]) run(t + unit); }
+        }
+        run(t + 8 * unit);
+        while (!out.empty() && out.back() == ' ') out.pop_back();
+        char buf[128]; snprintf(buf, sizeof(buf), "slower than expected, right from the first letter (got '%s')", out.c_str());
+        CHECK(out == "CQ DE EA7JRS" && r == "CQ DE EA7JRS", buf);
+    }
+    // --- la estacion va mas deprisa (30 WPM, se arranca a 15): las letras que se pegan al principio se separan por sus huecos ---
+    {
+        Decoder dec; dec.begin(15, true);
+        const uint32_t unit = dotMs(30); uint32_t t = 0; std::string out;
+        auto run = [&](uint32_t until){ while (t < until){ t++; char c = dec.tick(t); if (c) out += c; } };
+        bool fw = true;
+        for (const char* p = "CQ TEST EA7JRS"; *p; ++p) {
+            if (*p == ' ') { run(t + 7 * unit); fw = true; continue; }
+            if (!fw) run(t + 3 * unit);
+            fw = false;
+            for (const char* e = pattern(*p); *e; ++e) { dec.keyDown(t); run(t + (*e == '-' ? 3 : 1) * unit); dec.keyUp(t); if (e[1]) run(t + unit); }
+        }
+        run(t + 600);
+        while (!out.empty() && out.back() == ' ') out.pop_back();
+        char buf[128]; snprintf(buf, sizeof(buf), "faster than expected: merged letters are split again (got '%s')", out.c_str());
+        CHECK(out == "CQ TEST EA7JRS", buf);
+    }
+    // --- una portadora sostenida no es una letra, y no desajusta la velocidad ---
+    {
+        Decoder dec; dec.begin(20, true);
+        uint32_t t = 0; std::string out;
+        auto run = [&](uint32_t until){ while (t < until){ t++; char c = dec.tick(t); if (c) out += c; } };
+        dec.keyDown(t); run(t + 5000); dec.keyUp(t); run(t + 1000);
+        char buf[96]; snprintf(buf, sizeof(buf), "steady carrier gives no letter (got '%s', %u wpm)", out.c_str(), dec.wpm());
+        CHECK(out.find_first_not_of(' ') == std::string::npos && dec.wpm() == 20, buf);
+    }
+    // --- detector de envolvente: una senal limpia de 20 dB conserva la duracion de cada elemento; el ruido solo no da nada ---
+    {
+        Envelope env; env.begin(); env.setDotMs(60);
+        uint32_t t = 0, downAt = 0, sum = 0; int marks = 0; bool keyed = false, falseKey = false;
+        auto feed = [&](float dbm, uint32_t ms) {
+            for (uint32_t i = 0; i < ms; i++, t++) {
+                const bool on = env.update(dbm + (float)((t * 7919u) % 5u) * 0.5f - 1.0f, t);         // +-1 dB de rizado
+                if (on != keyed) { keyed = on; if (on) downAt = t; else { sum += t - env.stretchMs() - downAt; marks++; } }
+            }
+        };
+        feed(-118.0f, 3000);
+        falseKey = keyed || marks > 0;
+        for (int i = 0; i < 20; i++) { feed(-98.0f, 60); feed(-118.0f, 60); }
+        feed(-118.0f, 300);
+        const uint32_t avg = marks ? sum / (uint32_t)marks : 0;
+        char buf[128]; snprintf(buf, sizeof(buf), "envelope: 20 dots of 60 ms (got %d marks of %u ms on average, noise keyed: %d)", marks, avg, falseKey ? 1 : 0);
+        CHECK(!falseKey && marks == 20 && avg >= 54 && avg <= 66, buf);
+        CHECK(env.valid() && env.peak() - env.noise() > 15.0f, "envelope: signal to noise of a 20 dB signal");
+    }
+
     // --- rayas de potencia escalonada de la baliza CW: 10 dB menos cada una, nunca por debajo del minimo del chip ---
     CHECK(CWMorse::dashPowerDbm(22, 0, -9) == 22 && CWMorse::dashPowerDbm(22, 1, -9) == 12 && CWMorse::dashPowerDbm(22, 2, -9) == 2 && CWMorse::dashPowerDbm(22, 3, -9) == -8, "stepped dashes from 22 dBm");
     CHECK(CWMorse::dashPowerDbm(17, 3, -9) == -9 && CWMorse::dashPowerDbm(5, 2, -9) == -9 && CWMorse::dashPowerDbm(17, 2, 2) == 2, "stepped dashes clamp to the chip minimum");

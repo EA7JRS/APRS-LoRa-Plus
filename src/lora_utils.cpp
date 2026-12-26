@@ -838,6 +838,12 @@ namespace LoRa_Utils {
         #endif
     }
 
+    // Manipulacion A1A limpia (Manuel - EA7JRS, 2026-12-26):
+    //  - Rampa de la portadora de 3,4 ms, la mas larga del SX126x. setOutputPower() la deja en 0,2 ms, un flanco duro que salpica
+    //    chasquidos a los lados de la senal; por eso se pone aqui, en cada elemento, y no depende de por donde se entro al modo.
+    //  - Entre elementos el chip queda en reposo con el oscilador de 32 MHz encendido (STDBY_XOSC). En reposo normal (STDBY_RC) se
+    //    apaga, y en las placas con TCXO cada punto empezaba esperando a que arrancara: elementos mas cortos y la frecuencia
+    //    asentandose al principio de cada uno. cwEnd() vuelve al reposo normal y a la rampa de los paquetes.
     void cwKey(bool on) {
         NOTIFICATION_Utils::lightTx(on);                    // LED rojo (Tx) = portadora (si esta elegido: LEDs in CW mode)
         NOTIFICATION_Utils::lightMorse(on);                 // flash blanco = lampara Morse
@@ -846,9 +852,10 @@ namespace LoRa_Utils {
                 #if defined(TTGO_T_BEAM_1W)
                     digitalWrite(RADIO_RXEN, LOW);
                 #endif
+                radio.setPaRampTime(RADIOLIB_SX126X_PA_RAMP_3400U);
                 radio.transmitDirect();             // SetTxContinuousWave en la frecuencia y potencia actuales
             } else {
-                radio.standby();
+                radio.standby(RADIOLIB_SX126X_STANDBY_XOSC);
             }
         #else
             (void)on;
@@ -1232,6 +1239,11 @@ namespace LoRa_Utils {
     void cwEnd() {
         #if defined(HAS_SX1262) || defined(HAS_SX1268)
             radio.standby();
+            #if defined(TTGO_T_BEAM_1W)                 // la rampa que usan los paquetes (cwKey la deja en 3,4 ms)
+                radio.setPaRampTime(RADIOLIB_SX126X_PA_RAMP_800U);
+            #else
+                radio.setPaRampTime(RADIOLIB_SX126X_PA_RAMP_200U);
+            #endif
         #endif
         transmitFlag  = true;                       // se rearma la recepcion
         operationDone = true;

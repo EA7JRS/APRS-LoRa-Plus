@@ -67,22 +67,40 @@ namespace CWMorse {
     };
 
     // ---- Envelope: instantaneous RSSI (dBm, ~1 kHz sampling) -> keyed on/off with adaptive threshold ----------------------
+    // (Manuel - EA7JRS, 2026-12-26) The level is averaged in power over about a third of a dot before deciding (setDotMs, from the
+    // decoder's speed), so a weak signal stands out of the receiver's noise by several dB more than with a fixed smoothing;
+    // the threshold sits low in power between noise and signal, so a fade of a few dB does not lose it; and a change
+    // only counts once it has held for a moment, on both edges alike, so clicks and short dropouts do not split an element.
     class Envelope {
     public:
         void  begin();
-        bool  update(float rssiDbm);            // returns true while a carrier is detected
+        bool  update(float rssiDbm);                    // one call per millisecond
+        bool  update(float rssiDbm, uint32_t nowMs);    // any pace: the time of each reading
+        void  setDotMs(uint32_t dotMs);                 // the decoder's dot length: sets the averaging and the debounce
         float noise() const { return noiseDb; }
         float peak() const { return peakDb; }
-        float threshold() const { return noiseDb + (peakDb - noiseDb) * 0.5f; }
+        float threshold() const;
+        // What the detector adds to every element (the average rises to the threshold sooner than it falls back to it), in ms.
+        // Take it off the key-up time given to the decoder: keyUp(now - stretchMs()).
+        uint32_t stretchMs() const { return (uint32_t)winMs * 2u / 5u; }
         bool  valid() const { return peakDb - noiseDb >= MIN_SNR_DB; }
         float level() const { return smooth; }
         static constexpr float MIN_SNR_DB = 6.0f;
     private:
-        float smooth, noiseDb, peakDb;
-        bool  on, init;
+        static const uint8_t RING = 64;
+        float    ring[RING];
+        uint8_t  head, count;
+        float    smooth, noiseDb, peakDb, dtAvg;
+        uint32_t last, clock, changeAt;
+        uint16_t winMs, holdMs;
+        bool     on, raw, init;
     };
 
     // ---- Decoder: key up/down timing -> characters ------------------------------------------------------------------------
+    // (Manuel - EA7JRS, 2026-12-26) The elements of a letter are kept with their lengths and the gaps between them, and are only
+    // turned into dots and dashes when the letter ends, with the speed known by then: the first letters of a station sending
+    // faster or slower than expected come out right, and letters that ran together while the speed was still wrong are split
+    // again by their gaps. Dot and dash lengths come from the last elements heard, not from a running average of each.
     class Decoder {
     public:
         void begin(uint8_t wpm, bool adaptive);
@@ -95,12 +113,22 @@ namespace CWMorse {
         uint32_t dotLen() const;                            // duracion estimada del punto (ms)
         uint32_t dashLen() const;                           // duracion estimada de la raya (ms)
     private:
+        static const uint8_t MAX_EL = 24, HIST = 8;
         uint32_t unit, downAt, upAt;
-        uint32_t dotAvg, dashAvg;                           // medias adaptativas de punto y raya (ms): umbral de division y peso del fist
+        uint32_t dotAvg, dashAvg;                           // punto y raya (ms): umbral de division y peso del fist
         bool     down, spacePending;
         char     pat[10];
+        uint16_t dur[MAX_EL], gap[MAX_EL];                  // de la letra (o letras) en curso: duracion de cada elemento y hueco anterior
         uint8_t  len;
+        uint16_t hist[HIST];                                // ultimas duraciones, para estimar punto y raya
+        uint8_t  histN, histAt;
+        char     queue[MAX_EL + 4];                         // caracteres ya decididos, por entregar
+        uint8_t  qHead, qTail;
         bool     adaptive;
+        void     learn(uint32_t d);
+        void     preview();
+        void     finish();
+        void     push(char c);
     };
 
 }

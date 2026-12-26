@@ -3,6 +3,7 @@
  * Part of AIS/LoRa APRS Tracker - Manuel Canca EA7JRS (based on LoRa APRS Tracker by Ricardo Guzman CA2RXU, GPL-3.0)
  */
 #include <string.h>
+#include <math.h>
 #include <ctype.h>
 #include "cw_morse.h"
 
@@ -145,11 +146,56 @@ namespace CWMorse {
     void Decoder::begin(uint8_t wpm, bool adapt) {
         unit = dotMs(wpm); dotAvg = unit; dashAvg = 3u * unit;
         down = false; downAt = upAt = 0; spacePending = false; len = 0; pat[0] = 0; adaptive = adapt;
+        histN = histAt = 0; qHead = qTail = 0;
     }
 
     uint8_t Decoder::wpm() const { return (uint8_t)(1200u / (unit ? unit : 1)); }
     uint32_t Decoder::dotLen() const { return dotAvg; }
     uint32_t Decoder::dashLen() const { return dashAvg; }
+
+    void Decoder::push(char c) {
+        const uint8_t next = (uint8_t)((qTail + 1) % sizeof(queue));
+        if (next == qHead) return;                              // llena: no cabe (no pasa con MAX_EL elementos)
+        queue[qTail] = c; qTail = next;
+    }
+
+    // Punto y raya a partir de las ultimas duraciones. Con las dos clases a la vista (la mas larga casi el doble de la mas corta) se
+    // parten por la media geometrica y cada una da su media; con una sola, se arrima a la que tenga mas cerca.
+    void Decoder::learn(uint32_t d) {
+        if (d > dashAvg * 2 && d > dotAvg * 6) return;          // larguisima (portadora, manipulador atascado): no desajusta nada
+        hist[histAt] = (uint16_t)(d > 65535u ? 65535u : d);
+        histAt = (uint8_t)((histAt + 1) % HIST);
+        if (histN < HIST) histN++;
+        uint32_t lo = 0xFFFFFFFFu, hi = 0;
+        for (uint8_t i = 0; i < histN; i++) { if (hist[i] < lo) lo = hist[i]; if (hist[i] > hi) hi = hist[i]; }
+        if (hi * 10u >= lo * 18u) {
+            uint32_t dots = 0, dashes = 0, nDot = 0, nDash = 0;
+            for (uint8_t i = 0; i < histN; i++) {
+                if ((uint32_t)hist[i] * hist[i] < lo * hi) { dots += hist[i]; nDot++; } else { dashes += hist[i]; nDash++; }
+            }
+            if (nDot)  dotAvg  = (dotAvg + 3u * (dots / nDot)) / 4u;
+            if (nDash) dashAvg = (dashAvg + 3u * (dashes / nDash)) / 4u;
+        } else if (d * d < dotAvg * dashAvg) {
+            dotAvg = (dotAvg * 7u + d * 3u) / 10u;
+        } else {
+            dashAvg = (dashAvg * 7u + d * 3u) / 10u;
+        }
+        const uint32_t lowest = 1200u / WPM_MAX, highest = 1200u / WPM_MIN;
+        if (dotAvg < lowest)  dotAvg = lowest;
+        if (dotAvg > highest) dotAvg = highest;
+        if (dashAvg < dotAvg * 2u) dashAvg = dotAvg * 2u;      // la raya se mantiene en una banda razonable alrededor del punto
+        if (dashAvg > dotAvg * 5u) dashAvg = dotAvg * 5u;
+        unit = dotAvg;                                          // la velocidad (WPM) se deriva del punto
+    }
+
+    void Decoder::preview() {                                   // lo que se ve mientras llega la letra (lo definitivo, al acabarla)
+        const uint32_t split = (dotAvg + dashAvg) / 2u;
+        uint8_t from = 0;
+        for (uint8_t i = 1; i < len; i++) if ((uint32_t)gap[i] >= dotAvg * 2u) from = i;      // solo la ultima letra del grupo
+        uint8_t n = 0;
+        for (uint8_t i = from; i < len && n < sizeof(pat) - 1; i++) pat[n++] = dur[i] >= split ? '-' : '.';
+        pat[n] = 0;
+    }
 
     void Decoder::keyDown(uint32_t now) { if (!down) { down = true; downAt = now; } }
 
@@ -158,30 +204,42 @@ namespace CWMorse {
         down = false;
         uint32_t d = now - downAt;
         if (d < 12) return;                                     // rebote de contacto o pico de ruido (< 12 ms; un punto a 40 WPM dura 30 ms)
+        const uint32_t before = len ? downAt - upAt : 0;
         upAt = now;
-        // Umbral de division punto/raya a partir de las dos medias (no fijo en 2 unidades): tolera fists y pesos distintos
-        const uint32_t split = (dotAvg + dashAvg) / 2;
-        bool dash = d >= split;
-        if (len < sizeof(pat) - 1) { pat[len++] = dash ? '-' : '.'; pat[len] = 0; }
-        if (adaptive && d <= dashAvg * 2) {                     // una pulsacion larguisima (portadora, manipulador atascado) no desajusta nada
-            if (dash) dashAvg = (dashAvg * 7 + d * 3) / 10;     // media exponencial de cada tipo de elemento
-            else      dotAvg  = (dotAvg  * 7 + d * 3) / 10;
-            const uint32_t lo = 1200u / WPM_MAX, hi = 1200u / WPM_MIN;
-            if (dotAvg < lo) dotAvg = lo;
-            if (dotAvg > hi) dotAvg = hi;
-            if (dashAvg < dotAvg * 2) dashAvg = dotAvg * 2;     // la raya se mantiene en una banda razonable alrededor del punto
-            if (dashAvg > dotAvg * 5) dashAvg = dotAvg * 5;
-            unit = dotAvg;                                      // la velocidad (WPM) se deriva del punto
+        if (d > 2000u && d > dashAvg * 4u) { len = 0; pat[0] = 0; return; }    // portadora sostenida: no es una letra
+        if (len == MAX_EL) finish();                            // sin sitio: se cierra lo que hay
+        dur[len] = (uint16_t)(d > 65535u ? 65535u : d);
+        gap[len] = (uint16_t)(before > 65535u ? 65535u : before);
+        len++;
+        if (adaptive) learn(d);
+        preview();
+    }
+
+    // La letra ha acabado: los elementos pasan a puntos y rayas con lo que ya se sabe de la velocidad, y si en el grupo hay huecos
+    // de letra (2 puntos o mas) o de palabra (5 o mas) se parte por ellos.
+    void Decoder::finish() {
+        const uint32_t split = adaptive ? (dotAvg + dashAvg) / 2u : unit * 2u;
+        char p[10]; uint8_t n = 0;
+        for (uint8_t i = 0; i < len; i++) {
+            if (i > 0 && (uint32_t)gap[i] >= dotAvg * 2u) {
+                p[n] = 0; const char c = n ? charForPattern(p) : 0; push(c ? c : '*'); n = 0;
+                if ((uint32_t)gap[i] >= dotAvg * 5u) push(' ');
+            }
+            if (n < sizeof(p) - 1) p[n++] = dur[i] >= split ? '-' : '.';
         }
+        if (n) { p[n] = 0; const char c = charForPattern(p); push(c ? c : '*'); }
+        len = 0; pat[0] = 0;
     }
 
     char Decoder::tick(uint32_t now) {
+        if (qHead != qTail) { const char c = queue[qHead]; qHead = (uint8_t)((qHead + 1) % sizeof(queue)); return c; }
         if (down) return 0;
         uint32_t quiet = now - upAt;
         if (len > 0 && quiet >= unit * 5 / 2) {                  // 2.5 units: letter complete
-            char c = charForPattern(pat);
-            len = 0; pat[0] = 0; spacePending = true;
-            return c ? c : '*';
+            finish();
+            spacePending = true;
+            const char c = queue[qHead]; qHead = (uint8_t)((qHead + 1) % sizeof(queue));
+            return c;
         }
         if (len == 0 && spacePending && quiet >= unit * 11 / 2) {     // 5.5 units: word gap
             spacePending = false;
@@ -193,23 +251,55 @@ namespace CWMorse {
 
     // ---- Envelope -----------------------------------------------------------------------------------------------------------
 
-    void Envelope::begin() { smooth = noiseDb = peakDb = 0; on = false; init = false; }
+    void Envelope::begin() {
+        smooth = noiseDb = peakDb = 0; dtAvg = 1.0f; head = count = 0; last = clock = changeAt = 0;
+        winMs = 30; holdMs = 10; on = raw = false; init = false;
+    }
 
-    bool Envelope::update(float rssi) {
-        if (!init) { smooth = noiseDb = peakDb = rssi; init = true; return false; }
-        smooth += 0.4f * (rssi - smooth);
-        // noise floor: follows the minimum quickly, rises very slowly
-        if (smooth < noiseDb) noiseDb += 0.2f * (smooth - noiseDb);
-        else                  noiseDb += 0.0004f * (smooth - noiseDb);
-        // peak: follows the maximum quickly, decays slowly towards the noise floor
-        if (smooth > peakDb)  peakDb += 0.3f * (smooth - peakDb);
-        else                  peakDb += 0.0003f * (smooth - peakDb);
+    void Envelope::setDotMs(uint32_t dot) {
+        uint32_t w = dot / 3u, h = dot / 6u;
+        winMs  = (uint16_t)(w < 4u ? 4u : (w > 60u ? 60u : w));
+        holdMs = (uint16_t)(h < 3u ? 3u : (h > 15u ? 15u : h));
+    }
+
+    // En potencia, a 3 decimas del camino entre el ruido y la senal. Mas arriba se pierde la senal en cuanto se desvanece unos dB;
+    // mas abajo, cada elemento se alarga (la media tarda en subir y en bajar) y las letras se pegan. Medido con tools/cw_rx_bench.cpp.
+    float Envelope::threshold() const {
+        const float n = powf(10.0f, noiseDb / 10.0f), s = powf(10.0f, peakDb / 10.0f);
+        return 10.0f * log10f(n + (s - n) * 0.3f);
+    }
+
+    bool Envelope::update(float rssi) { return update(rssi, clock + 1u); }
+
+    bool Envelope::update(float rssi, uint32_t now) {
+        float dt = init ? (float)(now - last) : 1.0f;
+        if (dt < 0.0f) dt = 0.0f;
+        if (dt > 50.0f) dt = 50.0f;
+        last = clock = now;
+        dtAvg += 0.05f * ((dt < 0.2f ? 0.2f : dt) - dtAvg);
+        ring[head] = powf(10.0f, rssi / 10.0f + 12.0f);          // potencia (referida a -120 dBm, para no ir a numeros diminutos)
+        head = (uint8_t)((head + 1) % RING);
+        if (count < RING) count++;
+        int n = (int)((float)winMs / dtAvg + 0.5f);
+        if (n < 1) n = 1;
+        if (n > count) n = count;
+        float sum = 0;
+        for (int i = 1; i <= n; i++) sum += ring[(uint8_t)((head + RING - i) % RING)];
+        smooth = 10.0f * log10f(sum / (float)n + 1e-9f) - 120.0f;
+        if (!init) { noiseDb = peakDb = smooth; init = true; return false; }
+        // suelo de ruido: baja en decimas de segundo, sube muy despacio; pico: sube enseguida y decae en un par de segundos (QSB)
+        if (smooth < noiseDb) noiseDb += (dt / (dt + 150.0f))  * (smooth - noiseDb);
+        else                  noiseDb += (dt / (dt + 6000.0f)) * (smooth - noiseDb);
+        if (smooth > peakDb)  peakDb  += (dt / (dt + 15.0f))   * (smooth - peakDb);
+        else                  peakDb  += (dt / (dt + 2500.0f)) * (smooth - peakDb);
         if (peakDb < noiseDb) peakDb = noiseDb;
-        if (!valid()) { on = false; return false; }
-        const float hyst = 1.0f;
-        float thr = threshold();
-        if (!on && smooth > thr + hyst) on = true;
-        else if (on && smooth < thr - hyst) on = false;
+        if (!valid()) { on = raw = false; return false; }
+        const float thr = threshold(), hyst = 0.5f;
+        const bool was = raw;
+        if (!raw && smooth > thr + hyst) raw = true;
+        else if (raw && smooth < thr - hyst) raw = false;
+        if (raw != was) changeAt = now;
+        if (raw != on && now - changeAt >= holdMs) on = raw;     // el cambio vale cuando se ha sostenido: igual en los dos flancos
         return on;
     }
 

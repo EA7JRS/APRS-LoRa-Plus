@@ -1,5 +1,10 @@
 # Changelog
 
+## Sin publicar
+
+- **CW (A1A), emisión más limpia** en las placas con SX126x: la portadora sube y baja en 3,4 ms en lugar de 0,2 ms (menos chasquidos de manipulación a los lados de la señal) y entre elemento y elemento el oscilador sigue encendido, así que cada punto empieza en la misma frecuencia en vez de arrancar el TCXO cada vez (menos gorjeo). Al acabar, la radio vuelve a la rampa y al reposo de antes. **Sin medir en el aire.**
+- **CW (A1A), recepción**: el detector promedia el nivel durante un tercio de punto antes de decidir (antes decidía con cada lectura suelta), pone el umbral según el ruido y la señal que mide, ignora por igual los picos y los huecos cortos, y no da por señal lo que no sobresale 6 dB del ruido. El decodificador clasifica puntos y rayas al acabar la letra, con las duraciones de la propia letra: acierta desde la primera aunque la estación vaya más despacio o más deprisa de lo configurado, separa las letras que se pegaban al principio y descarta una portadora sostenida. Escucha CW y CW de satélites. Banco de pruebas con señal y ruido generados (`tools/cw_rx_bench.cpp`; es un modelo del nivel que da el chip, no una grabación): errores por cada 100 caracteres, media de cinco casos de 20 a 5 dB sobre el ruido, de 15,9 a 5,9 (con el nivel leído de una en una, de 82,6 a 6,3); caracteres falsos en 2 minutos de ruido, de 30 a 0. Lo que sigue flojo: señal con desvanecimiento por debajo de 8 dB. **Sin probar en placa.**
+
 ## 5.5.13 — 2026-12-26
 
 Arregla el selector de velocidad FSK de la 5.5.12 y trae IL2P con la corrección al máximo. Notas en [docs/releases/RELEASE_5.5.13.md](docs/releases/RELEASE_5.5.13.md). **Sin probar en placa ni en el aire**: pasa las pruebas del PC y compila en la CI.
