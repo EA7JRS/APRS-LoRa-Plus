@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Manuel - EA7JRS
  * PC tests for IL2P (src/il2p.cpp). vectors.txt holds TNC2 frames and the bytes Dire Wolf's il2p_encode_frame() produces for them
+ * at FEC level 1 (max FEC, what encode() sends); vectors_fec0.txt, the same frames at level 0, which must still be read
  * (header + parity + payload, without preamble and sync word; made before Dire Wolf added the CRC trailer); ours must be identical up
  * to the 4 CRC bytes we now append, and must decode back. The CRC itself is checked with example 2B of Dire Wolf's il2p_test.c.
  *   g++ -O2 -Iinclude tools/il2p/test_il2p.cpp src/il2p.cpp src/fx25.cpp src/ax25_g3ruh.cpp -o /tmp/test_il2p && /tmp/test_il2p tools/il2p/vectors.txt
@@ -155,6 +156,48 @@ int main(int argc, char** argv) {
         n++;
     }
     fclose(f);
+    // FEC level 0 (parity sized to the block: what every board sent until 5.5.12, and what another sender may still choose): Dire Wolf's
+    // bytes for the same frames must still be read. vectors_fec0.txt, beside the level 1 file
+    {
+        std::string p0 = path;
+        const size_t dot = p0.rfind(".txt");
+        if (dot != std::string::npos) p0.insert(dot, "_fec0");
+        FILE* f0 = fopen(p0.c_str(), "r");
+        CHECK(f0 != nullptr, "cannot open %s", p0.c_str());
+        int n0 = 0;
+        while (f0 && fgets(line, sizeof line, f0)) {
+            line[strcspn(line, "\n")] = 0;
+            char* bar = strrchr(line, '|');
+            if (!bar) continue;
+            *bar = 0;
+            const std::string ref = bar + 1;
+            std::vector<uint8_t> ref8;
+            for (size_t i = 0; i + 1 < ref.size(); i += 2) ref8.push_back((uint8_t)strtol(ref.substr(i, 2).c_str(), nullptr, 16));
+            std::vector<uint8_t> air = toAir(ref8.data(), ref8.size(), 12);
+            AX25G3::Decoder dec;
+            gotFrames.clear();
+            for (size_t i = 0; i < air.size(); i += 255) dec.feed(air.data() + i, std::min<size_t>(255, air.size() - i), onFrame, nullptr);
+            CHECK(gotFrames.size() == 1 && gotFrames[0] == line, "level 0 over the air: %s -> %zu frame(s)", line, gotFrames.size());
+            n0++;
+        }
+        if (f0) fclose(f0);
+        CHECK(n0 == n, "level 0 vectors: %d, level 1: %d", n0, n);
+    }
+    // level 1 puts 8 wrong bytes right in a block, and refuses 9
+    {
+        uint8_t frame[AX25G3::MAX_FRAME], enc[400], bad[400], back[AX25G3::MAX_FRAME + 20];
+        const char* tnc2 = "EA7JRS-9>APLJRT:!3737.12N/00455.12W>APRS LoRa+ test of the 16 parity bytes";
+        size_t fl = AX25G3::tnc2ToFrame(tnc2, frame, sizeof frame), el = IL2P::encode(frame, fl, enc, sizeof enc);
+        CHECK(el == IL2P::HEADER_TOTAL + (fl - 16) + 16 + IL2P::CRC_SIZE, "level 1 size: %zu", el);
+        char t2[300];
+        for (int wrong = 8; wrong <= 9; wrong++) {
+            memcpy(bad, enc, el);
+            for (int i = 0; i < wrong; i++) bad[IL2P::HEADER_TOTAL + 1 + 5 * i] ^= (uint8_t)(0x11 * (i + 1));
+            size_t bl = decodeAll(bad, el, back, sizeof back);
+            if (wrong == 8) CHECK(bl > 0 && AX25G3::frameToTnc2(back, bl, t2, sizeof t2) && strcmp(t2, tnc2) == 0, "8 payload bytes wrong: not recovered");
+            else CHECK(bl == 0, "9 payload bytes wrong: accepted");
+        }
+    }
     printf("%d frames compared with Dire Wolf\n", n);
     CHECK(n >= 10, "too few vectors");
     printf(fails ? "FAILED (%d)\n" : "ALL OK\n", fails);

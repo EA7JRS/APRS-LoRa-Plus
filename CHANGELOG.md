@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **IL2P se emite con la corrección de errores al máximo** (nivel 1 de IL2P, «max FEC», el que Dire Wolf usa de fábrica): 16 bytes de control por bloque, que corrigen 8 bytes erróneos, en lugar de 2 a 8 según el tamaño (1 a 4 corregidos). Medido en el PC con 200 tramas y ruido, leyendo con el decodificador de la RT-880G: en AFSK 1200, donde el nivel anterior hace llegar 80, llegan 166 (leyendo con Dire Wolf, 87 en lugar de 10); en FSK 9600, 174 en lugar de 82 (con Dire Wolf, 101 en lugar de 11). El receptor del tracker no se ha medido. Cuesta de 8 a 14 bytes más en el aire (0,09 s a 1200 baudios, 0,01 s a 9600). **Lo leen todos los equipos sin actualizar**: la cabecera dice el nivel, y el tracker, el iGate, la app, el DM-32 (WAVE-X+) y Dire Wolf leen los dos. Las 12 tramas de prueba salen idénticas byte a byte a las de Dire Wolf en ese nivel (`tools/il2p/vectors.txt`); las del nivel anterior se siguen leyendo (`vectors_fec0.txt`). Es un cambio común a todo el ecosistema (`aprs-core`). **Sin probar en el aire.**
 - **Lectura de tramas (`aprs-core`)**: se leen las posiciones con el hemisferio en minúsculas (`3301.22n/11653.34w`), como hacen Dire Wolf, aprx y aprslib, y del GPS en crudo (`$GPRMC`, `$GPGGA`), además de la posición, la velocidad, el rumbo y la altitud. Salió de pasar el TNC Test CD de WA8LMF por el código de la RT-880G y comparar cada trama con Dire Wolf.
 
 ## 5.5.12 — 2026-12-25
