@@ -25,6 +25,7 @@ namespace IL2P {
     constexpr size_t   HEADER_TOTAL  = HEADER_SIZE + HEADER_PARITY;
     constexpr size_t   CRC_SIZE      = 4;           // trailing CRC: the AX.25 FCS, one Hamming(7,4) byte per nibble, high nibble first
     constexpr size_t   MAX_PAYLOAD   = 1023;        // by the specification
+    constexpr int      TX_MAX_FEC    = 1;           // what encode() sends: 1 = 16 parity bytes per block (max FEC); 0 = 2 to 8, by the block size
     constexpr size_t   RX_MAX_PAYLOAD = 330;        // largest payload the receiver accepts (memory)
     constexpr size_t   RX_MAX_ENCODED = 400;        // its encoded size is always below this
 
