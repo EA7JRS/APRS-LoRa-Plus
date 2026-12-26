@@ -186,10 +186,11 @@ namespace SATRX_Utils {
         void cwStep(uint32_t now) {
             const float level = LoRa_Utils::satRxLevel();
             lastRssi = level;
-            const bool k = env.update(level);
+            env.setDotMs(dec.dotLen());
+            const bool k = env.update(level, now);
             if (k != keyed) {
                 keyed = k;
-                if (keyed) dec.keyDown(now); else dec.keyUp(now);
+                if (keyed) dec.keyDown(now); else dec.keyUp(now - env.stretchMs());
                 if (Config.cw.sidetone && Config.notification.buzzerActive) NOTIFICATION_Utils::sidetone(keyed);
                 NOTIFICATION_Utils::lightRx(keyed);
                 if (keyed) cwSeenMs = now;
