@@ -1000,6 +1000,12 @@ bool Configuration::readFile() {
             if (loraType.fskIaruRegion < 1 || loraType.fskIaruRegion > 3) loraType.fskIaruRegion = 1;
             if (loraType.fskFrequency <= 0) loraType.fskFrequency = loraType.frequency;     // configuraciones anteriores: el FSK parte del perfil LoRa
             if (loraType.fskPower <= 0)     loraType.fskPower     = loraType.power;
+            // Unidades del FSK (Manuel - EA7JRS): el firmware trabaja en kbit/s y kHz (9.6, 3, 39). La WebUI 5.5.12 ofrecia la velocidad
+            // en bit/s (9600 / 4800) y la guardaba tal cual: el chip LoRa la rechazaba y el modo FSK no arrancaba. Lo que llegue en
+            // bit/s o en Hz se pasa aqui a su unidad, asi una configuracion ya guardada vuelve a valer sin tocarla.
+            if (loraType.fskBitRate     > 300.0f)  loraType.fskBitRate     /= 1000.0f;
+            if (loraType.fskFreqDev     > 200.0f)  loraType.fskFreqDev     /= 1000.0f;
+            if (loraType.fskRxBandwidth > 1000.0f) loraType.fskRxBandwidth /= 1000.0f;
             if (loraType.ais) loraType.fsk = false;     // el perfil AIS es siempre LoRa
             if (loraType.ais) {                     // el perfil LoRa del modo nautico AIS es siempre SF9 y CR 4/5
                 loraType.spreadingFactor = 9;

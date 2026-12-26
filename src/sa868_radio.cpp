@@ -908,7 +908,8 @@ namespace SA868 {
 
     // APRS FSK: 9600 G3RUH (por defecto) o 4800 (el mismo formato a media velocidad, compatible con la DM-32 y el perfil
     // FSK 4800 de los trackers LoRa). El audio plano del SA868 sirve para ambos; el bit rate sale del perfil FSK. (EA7JRS)
-    int fskBaud() { int b = currentLoRaType ? currentLoRaType->fskBitRate : 9600; return b == 4800 ? 4800 : 9600; }
+    // fskBitRate va en kbit/s (9.6 / 4.8); se admite tambien en bit/s por si llega asi.
+    int fskBaud() { float k = currentLoRaType ? currentLoRaType->fskBitRate : 9.6f; if (k > 300.0f) k /= 1000.0f; return (k > 4.3f && k < 5.3f) ? 4800 : 9600; }
 
     bool transmit(const char* tnc2) {
         if (txBlocked(txFreqHz())) return false;           // fuera de la banda de aficionado: no se emite

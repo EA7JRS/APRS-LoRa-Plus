@@ -1,4 +1,4 @@
-# LilyGO T-TWR Plus: APRS analógico (AFSK 1200), 9600, M17, FM de voz, DAPNET y CW
+# LilyGO T-TWR Plus: APRS analógico (AFSK 1200), FSK 9600 / 4800, M17, FM de voz, DAPNET y CW
 
 Copyright (C) 2026 Manuel - EA7JRS. GPL-3.0-or-later.
 
@@ -8,7 +8,7 @@ La T-TWR no lleva radio LoRa. Lleva un módulo **SA868** de NiceRF: un transcept
 
 ## Qué funciona igual que en las demás placas
 
-Balizas (SmartBeacon, perfiles), mensajes y ACK, digipeater, estaciones oídas, pantallas, GPS (L76K), Bluetooth (KISS y control de la app), WebUI, NMEA, telemetría. El modo de arranque se llama **APRS AFSK 1200** (es el modo 0, el que en las demás placas es APRS LoRa). Otros modos: **APRS FSK 9600** (G3RUH, el mismo AX.25 a 9600 baudios que las otras placas emiten con el SX126x), **M17** (digital, 4FSK), **FM voice** (la T-TWR como emisora de mano), **DAPNET** (buscapersonas POCSAG, recepción) y **MORSE / CW** (A1A o MCW), ver más abajo.
+Balizas (SmartBeacon, perfiles), mensajes y ACK, digipeater, estaciones oídas, pantallas, GPS (L76K), Bluetooth (KISS y control de la app), WebUI, NMEA, telemetría. El modo de arranque se llama **APRS AFSK 1200** (es el modo 0, el que en las demás placas es APRS LoRa). Otros modos: **APRS FSK** (G3RUH a 9600 o a 4800 baudios, el mismo AX.25 que las otras placas emiten con el SX126x), **M17** (digital, 4FSK), **FM voice** (la T-TWR como emisora de mano), **DAPNET** (buscapersonas POCSAG, recepción) y **MORSE / CW** (A1A o MCW), ver más abajo.
 
 ## Qué no hay en esta placa
 
@@ -72,9 +72,9 @@ Fuentes: [sigidwiki](https://sigidwiki.com/wiki/APRS), VK2KFJ (Australia y Nueva
 
 Igual que en las demás placas, al emitir se puede elegir AX.25, FX.25 (16, 32 o 64 bytes de control) o IL2P, y al recibir se entienden los tres a la vez. En **AFSK 1200** se elige en la sección del SA868 (*1200 baud protocol*); en **9600**, en el perfil FSK como en el resto. En 1200, FX.25 va con NRZI y sin aleatorizador e IL2P sin NRZI, como Dire Wolf. Comprobado frente a Dire Wolf en los dos sentidos (`gen_packets -X 16/32/64` e `-I 1`, a 1200 y a 9600): decodificamos lo mismo que `atest` o algo más, y `atest` decodifica 100 de 100 de las nuestras en todos los casos. Con ruido fuerte (3 dB) FX.25 (32) rescata 39/40 tramas y IL2P 35/40, frente a 30/40 de AX.25.
 
-## APRS FSK 9600 (G3RUH)
+## APRS FSK (G3RUH, 9600 o 4800)
 
-SELECT MODE → **APRS FSK 9600**. Emite y recibe AX.25 a 9600 baudios G3RUH (aleatorizador y NRZI), compatible con los TNC y radios con puerto de datos de 9600 y con las demás placas APRS LoRa+ en su modo APRS FSK. Las emisoras de voz normales no lo oyen. Usa las mismas frecuencias de la sección *VHF radio (SA868)*: **elige una frecuencia de 9600** (144,800 y los canales de la lista son de 1200 baudios).
+SELECT MODE → **APRS FSK** (hasta la 5.5.11, «APRS FSK 9600»). Emite y recibe AX.25 G3RUH (aleatorizador y NRZI) a **9600 baudios**, compatible con los TNC y radios con puerto de datos de 9600 y con las demás placas APRS LoRa+ en su modo APRS FSK, o a **4800 baudios**, el mismo formato a media velocidad, que es el que usa la DM-32 con WAVE-X+. La velocidad se elige en el perfil FSK de la WebUI (*Velocidad*: 9600 o 4800) y vale para emitir y para recibir; los dos extremos tienen que ir a la misma, no se detecta sola. El ajuste *TX level 9600* y el protocolo del perfil FSK sirven para las dos velocidades. Las emisoras de voz normales no lo oyen. Usa las mismas frecuencias de la sección *VHF radio (SA868)*: **elige una frecuencia de 9600** (144,800 y los canales de la lista son de 1200 baudios).
 
 - **Camino de audio plano:** el módulo se pone sin filtros de voz ni pre/desénfasis y en canal de 25 kHz (aunque el ancho elegido sea Narrow). Con el firmware de NiceRF, `AT+SETFILTER=1,1,1`; con el de OpenRTX, los registros del modo DMR que usa OpenRTX para M17 en esta misma placa.
 - **Compatible con las demás placas:** el mismo AX.25 a 9600 G3RUH (los mismos codificadores) y, con módulo de UHF, la **frecuencia FSK y el protocolo del perfil LoRa activo** (`fskFrequency` y `fskFec`: AX.25, FX.25 16/32/64 o IL2P), igual que en las placas con SX126x. La desviación de las demás placas es la del perfil (3 kHz por defecto): ajusta *TX level 9600* a esa desviación. Con módulo de VHF se usan las frecuencias de la sección del SA868.
