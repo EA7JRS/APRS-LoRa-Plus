@@ -11,6 +11,9 @@ RAIZ=$(cd "$(dirname "$0")/.." && pwd)
 [ -f "$SRC/src/aprs_fmt.c" ] || { echo "no encuentro $SRC/src/aprs_fmt.c"; exit 1; }
 cp "$SRC"/src/{aprs_fmt.c,aprs_fmt.h,aprs_symnames.h,mini.h} "$RAIZ/lib/aprs_core/src/"
 cp "$SRC/vectors/aprs.tsv" "$RAIZ/tools/aprs.tsv"
+# El manipulador yambico comun (el de la DM-32 y la RT-880G) y su prueba
+cp "$SRC"/src/{cwkeyer.c,cwkeyer.h} "$RAIZ/lib/aprs_core/src/"
+sed 's#"../src/cwkeyer.h"#"cwkeyer.h"#' "$SRC/test/cwkeyer_test.c" > "$RAIZ/tools/cwkeyer_test.c"
 rev=$(git -C "$SRC" rev-parse --short HEAD 2>/dev/null || echo "?")
 printf 'Copia de EA7JRS/aprs-core, commit %s, con tools/sync_aprs_core.sh. No editar aqui (salvo src/ax25.h, propio del tracker).\n' "$rev" > "$RAIZ/lib/aprs_core/ORIGEN.txt"
 echo "lib/aprs_core copiado de aprs-core ($rev)"

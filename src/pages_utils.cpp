@@ -5862,7 +5862,7 @@ namespace PAGES_Utils {
         if (rf) LoRa_Utils::cwSelect(false);        // el manipulador usa el perfil de Telegrafia
         CWMorse::Keyer keyer;
         CWMorse::Decoder decoder;
-        keyer.begin(wpm, Config.cw.keyMode == 2 ? CWMorse::KEYER_IAMBIC_B : CWMorse::KEYER_IAMBIC_A);
+        keyer.begin(wpm, Config.cw.keyMode == 2 ? CWMorse::KEYER_IAMBIC_B : CWMorse::KEYER_IAMBIC_A, Config.cw.weight, Config.cw.acs);
         decoder.begin(wpm, !iambic);                 // con manipulador vertical el decodificador se adapta a la velocidad real
         bool keyed = false, armed = !cwButtonDown();
         uint32_t lastActivity = millis();
@@ -6212,7 +6212,7 @@ namespace PAGES_Utils {
             cwTrainerScreen(right, one, 3, CWMorse::pattern(target), "Key it (button: exit)");
             CWMorse::Keyer keyer;
             CWMorse::Decoder decoder;
-            keyer.begin(wpm, Config.cw.keyMode == 2 ? CWMorse::KEYER_IAMBIC_B : CWMorse::KEYER_IAMBIC_A);
+            keyer.begin(wpm, Config.cw.keyMode == 2 ? CWMorse::KEYER_IAMBIC_B : CWMorse::KEYER_IAMBIC_A, Config.cw.weight, Config.cw.acs);
             decoder.begin(wpm, !iambic);
             bool keyed = false;
             char got = 0;

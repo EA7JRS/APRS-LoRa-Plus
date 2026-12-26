@@ -3,7 +3,8 @@
  * Banco de medida de la escucha de CW de las placas LoRa: lo que lee el decodificador con una senal manipulada y ruido.
  * El nivel es un MODELO de lo que da el chip (potencia en el ancho de recepcion, promediada unas pocas veces por lectura y
  * redondeada a 0,5 dB), no una grabacion: sirve para comparar un algoritmo con otro, no para decir cuantos dB oye una placa.
- *   g++ -std=c++17 -O2 -Iinclude tools/cw_rx_bench.cpp src/cw_morse.cpp -o /tmp/cw_bench && /tmp/cw_bench
+ *   gcc -O2 -c -Ilib/aprs_core/src lib/aprs_core/src/cwkeyer.c -o /tmp/cwkeyer.o
+ *   g++ -std=c++17 -O2 -Iinclude -Ilib/aprs_core/src tools/cw_rx_bench.cpp src/cw_morse.cpp /tmp/cwkeyer.o -o /tmp/cw_bench && /tmp/cw_bench
  */
 #include "cw_morse.h"
 #include <algorithm>

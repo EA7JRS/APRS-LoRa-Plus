@@ -51,19 +51,19 @@ namespace CWMorse {
     // ---- Keyer: paddles -> timed carrier (iambic A / B). Call update() often (every ms) ----------------------------------
     enum KeyerMode : uint8_t { KEYER_IAMBIC_A = 0, KEYER_IAMBIC_B = 1 };
 
+    // (Manuel - EA7JRS, 2026-12-26) The keyer itself is the one of EA7JRS/aprs-core (lib/aprs_core/src/cwkeyer.c), the same
+    // code and the same test cases as the DM-32 (WAVE-X+) and the RT-880G: one state for the whole firmware, so one Keyer
+    // at a time. weight10 = dash / dot in tenths (25..45, 30 = 3:1); acs = auto character spacing (a new character waits
+    // until three dots have passed since the last element).
+    constexpr int WEIGHT_MIN = 25, WEIGHT_MAX = 45, WEIGHT_STD = 30;
+
     class Keyer {
     public:
-        void begin(uint8_t wpm, KeyerMode mode);
+        void begin(uint8_t wpm, KeyerMode mode, int weight10 = WEIGHT_STD, bool acs = false);
         bool update(uint32_t now, bool dit, bool dah);      // returns true while the carrier must be on
-        char takeElement();                                 // '.', '-' or 0: element that has just started (for decoding)
     private:
-        enum State : uint8_t { IDLE, ELEMENT, GAP };
-        State     state;
-        KeyerMode mode;
-        uint32_t  unit, until;
-        char      current, last, started;
-        bool      latchDit, latchDah, prevDit, prevDah;
-        void      startElement(uint32_t now, char type);
+        uint32_t  last;
+        bool      started;
     };
 
     // ---- Envelope: instantaneous RSSI (dBm, ~1 kHz sampling) -> keyed on/off with adaptive threshold ----------------------
