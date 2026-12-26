@@ -156,7 +156,7 @@ int main(int argc, char** argv) {
         n++;
     }
     fclose(f);
-    // FEC level 0 (parity sized to the block: what every board sent until 5.5.10, and what a sender may still choose): Dire Wolf's
+    // FEC level 0 (parity sized to the block: what every board sent until 5.5.12, and what another sender may still choose): Dire Wolf's
     // bytes for the same frames must still be read. vectors_fec0.txt, beside the level 1 file
     {
         std::string p0 = path;

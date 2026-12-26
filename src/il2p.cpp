@@ -251,7 +251,7 @@ namespace IL2P {
         }
         if (plen > MAX_PAYLOAD || (plen == 0 && !type1)) return 0;
         // FEC level 1 ("max FEC", Dire Wolf's default): 16 parity bytes per block, 8 wrong bytes corrected in each. Level 0 sizes
-        // the parity to the block (2 to 8 bytes) and was what went out until 5.5.10. Every receiver reads both (the header says
+        // the parity to the block (2 to 8 bytes) and was what went out until 5.5.12. Every receiver reads both (the header says
         // which). On 1200 baud AFSK with noise where level 0 gets 80 frames of 200 through, level 1 gets 166; on 9600 baud FSK,
         // 82 and 174. The price: 8 to 14 more bytes on the air
         setFecLevel(hdr, TX_MAX_FEC);
