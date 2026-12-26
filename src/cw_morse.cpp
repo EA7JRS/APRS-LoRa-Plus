@@ -272,4 +272,57 @@ namespace CWMorse {
         return on;
     }
 
+    // ---- CentreSearch -------------------------------------------------------------------------------------------------------
+
+    void CentreSearch::begin(int stepHz, int spanHz, uint32_t idleMs) {
+        step = stepHz < 250 ? 250 : stepHz;
+        int each = spanHz / step; if (each < 1) each = 1;
+        steps = 1 + 2 * each; if (steps > MAX_STEPS) steps = MAX_STEPS;
+        idle = idleMs; offset = held = 0; idx = 0; sweep = false; started = false; lastSignal = stepAt = 0; sm = -150.0f;
+    }
+
+    void CentreSearch::enter(int i, uint32_t now) {
+        idx = i; offset = stepOffset(i); stepAt = now; maxDb[i] = -200.0f; minDb[i] = 200.0f; sm = -150.0f;
+    }
+
+    // End of a round: the noise is the middle one of the steps' lowest levels; among the steps with a keyed signal the
+    // strongest wins, and the receiver goes to the middle of the steps that heard it within 6 dB (the filter is three steps wide)
+    void CentreSearch::finish(uint32_t now) {
+        float lows[MAX_STEPS];
+        for (int i = 0; i < steps; i++) lows[i] = minDb[i];
+        for (int i = 1; i < steps; i++) { const float v = lows[i]; int j = i; while (j > 0 && lows[j - 1] > v) { lows[j] = lows[j - 1]; j--; } lows[j] = v; }
+        const float noise = lows[steps / 2];
+        int best = -1;
+        for (int i = 0; i < steps; i++) {
+            if (maxDb[i] - noise < MIN_OVER_NOISE_DB || maxDb[i] - minDb[i] < MIN_SWING_DB) continue;
+            if (best < 0 || maxDb[i] > maxDb[best]) best = i;
+        }
+        if (best < 0) { enter(0, now); return; }                    // nothing: another round
+        long sum = 0; int n = 0;
+        const int at = stepOffset(best);
+        for (int i = 0; i < steps; i++) {
+            const int o = stepOffset(i);
+            if (o < at - 2 * step || o > at + 2 * step) continue;
+            if (maxDb[i] >= maxDb[best] - 6.0f && maxDb[i] - minDb[i] >= MIN_SWING_DB) { sum += o; n++; }
+        }
+        held = offset = n ? (int)(sum / n) : at;
+        sweep = false; lastSignal = now;                            // stays there for idleMs at least
+    }
+
+    int CentreSearch::update(float levelDbm, uint32_t nowMs, bool signal) {
+        if (!started) { started = true; lastSignal = nowMs; }
+        if (!sweep) {
+            if (signal) lastSignal = nowMs;
+            else if (nowMs - lastSignal >= idle) { sweep = true; enter(0, nowMs); }
+            return offset;
+        }
+        const uint32_t in = nowMs - stepAt;
+        if (in >= SETTLE_MS) {                                      // the first readings after moving are the synthesiser settling
+            sm = sm < -140.0f ? levelDbm : sm + (levelDbm - sm) * 0.125f;
+            if (in >= SETTLE_MS + 20) { if (sm > maxDb[idx]) maxDb[idx] = sm; if (sm < minDb[idx]) minDb[idx] = sm; }
+        }
+        if (in >= DWELL_MS) { if (idx + 1 < steps) enter(idx + 1, nowMs); else finish(nowMs); }
+        return offset;
+    }
+
 }

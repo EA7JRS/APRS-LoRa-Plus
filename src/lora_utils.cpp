@@ -505,8 +505,10 @@ namespace LoRa_Utils {
         return hz;
     }
 
+    static int cwRxShiftHz = 0;                 // escucha de CW desplazada (busqueda de centro); 0 fuera de ella
+
     long liveFreqHz() {
-        return activeFreqHz();
+        return activeFreqHz() + cwRxShiftHz;
     }
 
     // LoRa: Rb = SF * BW / 2^SF * 4 / CR (SF12, 125 kHz, 4/5: 293 bit/s); FSK: AX.25 G3RUH a la velocidad del perfil
@@ -865,6 +867,7 @@ namespace LoRa_Utils {
     bool cwRxBegin() {
         #if defined(HAS_SX1262) || defined(HAS_SX1268)
             cwBeaconProfile = false;                // la escucha de CW es del perfil de Telegrafia
+            cwRxShiftHz = 0;
             float freq = radioFreqMHz();
             int state = RLCompat::beginFsk(radio, freq, 4.8f, 2.4f, 4.8f, 10, 16, BOARD_TCXO_V);
             if (state != RADIOLIB_ERR_NONE) {
@@ -892,9 +895,28 @@ namespace LoRa_Utils {
         #endif
     }
 
+    // Busqueda de centro: la escucha se mueve `hz` respecto a la frecuencia del perfil, sin tocar el modem. El sintetizador
+    // solo toma la frecuencia nueva al volver a entrar en recepcion, asi que se pasa por reposo (con el oscilador encendido)
+    int cwRxShift(int hz) {
+        #if defined(HAS_SX1262) || defined(HAS_SX1268)
+            if (hz == cwRxShiftHz) return hz;
+            const long nominal = activeFreqHz();
+            const double f = (double)nominal + ppmCorrectionHzExact(nominal) + (double)hz;
+            radio.standby(RADIOLIB_SX126X_STANDBY_XOSC);
+            static_cast<WsprAccess&>(radio).setRfFrequency((uint32_t)llround(f * 33554432.0 / 32000000.0));
+            radio.startReceive();
+            cwRxShiftHz = hz;
+            return hz;
+        #else
+            (void)hz;
+            return 0;
+        #endif
+    }
+
     int cwRxTone() { return 0; }                // ZIN solo en placas con audio FM (SA868); los chips LoRa reciben CW por nivel, sin audio
 
     void cwRxEnd() {
+        cwRxShiftHz = 0;
         #if defined(HAS_SX1262) || defined(HAS_SX1268)
             fskMode = !profileIsFsk();              // fuerza la reconfiguracion completa del modem del perfil
             applyCurrentType();

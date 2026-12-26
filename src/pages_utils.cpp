@@ -4555,6 +4555,8 @@ namespace PAGES_Utils {
     float           cwRxDbm             = -150.0f;
     float           cwRxSnr             = 0.0f;
     uint8_t         cwRxWpm             = 0;
+    int             cwRxShiftHz         = 0;        // busqueda de centro: desplazamiento de la escucha (Hz) y si esta buscando
+    bool            cwRxSearching       = false;
     int             cwRxToneHz          = 0;        // EA7JRS: ZIN -- tono de CW recibido (Hz), para sintonizar sobre el pitch (solo T-TWR)
 
     void cwAppend(char c) {
@@ -4613,7 +4615,10 @@ namespace PAGES_Utils {
             char sm[8], snr[6];
             cwSMeter(cwRxDbm, sm, sizeof(sm));
             if (cwRxSnr >= CWMorse::Envelope::MIN_SNR_DB) snprintf(snr, sizeof(snr), "%.0f", cwRxSnr); else snprintf(snr, sizeof(snr), "--");
-            char zin[12]; if (cwRxToneHz > 0) snprintf(zin, sizeof(zin), " %dHz", cwRxToneHz); else zin[0] = '\0';   // ZIN: tono recibido (EA7JRS)
+            char zin[12]; if (cwRxToneHz > 0) snprintf(zin, sizeof(zin), " %dHz", cwRxToneHz);
+            else if (cwRxSearching) snprintf(zin, sizeof(zin), " SRCH");                                              // busqueda de centro en marcha
+            else if (cwRxShiftHz != 0) snprintf(zin, sizeof(zin), " %+.1fk", (float)cwRxShiftHz / 1000.0f);         // estacion encontrada fuera de la frecuencia
+            else zin[0] = '\0';   // ZIN: tono recibido (EA7JRS)
             row(0, "%s %.0fdBm SNR %s%s", sm, cwRxDbm, snr, zin);
             const size_t len = cwText.length();
             const size_t first = len > 3 * (size_t)COLS ? len - 3 * COLS : 0;      // las 3 lineas mas recientes
@@ -6038,8 +6043,13 @@ namespace PAGES_Utils {
         const uint8_t wpm = (uint8_t)constrain(Config.cw.wpm, (int)CWMorse::WPM_MIN, (int)CWMorse::WPM_MAX);
         CWMorse::Envelope env;
         CWMorse::Decoder decoder;
+        CWMorse::CentreSearch search;                              // busqueda de centro (cw.rxSearch): sin senal recorre +-6 kHz
+        const bool searchOn = Config.cw.rxSearch && LoRa_Utils::cwRxShift(1) == 1;     // solo donde la radio puede mover la escucha (SX126x)
+        if (searchOn) LoRa_Utils::cwRxShift(0);
         env.begin();
         decoder.begin(wpm, true);
+        search.begin();
+        cwRxShiftHz = 0; cwRxSearching = false;
         bool keyed = false, dirty = true, armed = !cwButtonDown();
         bool sqOpen = false, sqChanged = false;                    // squelch con histeresis de 3 dB
         uint32_t started = millis(), lastDraw = 0, pressAt = 0;   // pressAt: inicio de la pulsacion en curso (0 = suelto)
@@ -6057,6 +6067,14 @@ namespace PAGES_Utils {
                 if (sqOpen) { if (level < (float)(sq - 3)) sqOpen = false; }
                 else if (level >= (float)sq) sqOpen = true;
                 if (!sqOpen) k = false;
+            }
+            if (searchOn) {                                         // mientras busca, lo que se oye a trozos no va al decodificador
+                const bool was = search.sweeping();
+                const int off = search.update(level, now, k);
+                if (off != cwRxShiftHz) { LoRa_Utils::cwRxShift(off); cwRxShiftHz = off; }
+                cwRxSearching = search.sweeping();
+                if (was && !cwRxSearching) { env.begin(); lastDraw = 0; }     // estacion encontrada: el detector empieza de nuevo alli
+                if (cwRxSearching) k = false;
             }
             if (k != keyed) {
                 keyed = k;
@@ -6110,6 +6128,7 @@ namespace PAGES_Utils {
         if (tone) NOTIFICATION_Utils::sidetone(false);
         NOTIFICATION_Utils::lightRx(false);
         LoRa_Utils::cwRxEnd();
+        cwRxShiftHz = 0; cwRxSearching = false;
         while (cwButtonDown()) delay(5);                             // espera a que se suelte el boton: el menu no debe verlo como una pulsacion
         if (sqChanged) Config.writeFile();                           // el squelch elegido se guarda al salir
         cwRxActive = false;

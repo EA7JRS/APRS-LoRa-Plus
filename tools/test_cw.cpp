@@ -213,6 +213,31 @@ int main() {
             CHECK(r == "A" && r2 == "ET" && !g2.empty() && g2[0] >= 178 && g2[0] <= 184, buf); }
     }
 
+    // --- busqueda de centro: una estacion manipulando a +4 kHz se encuentra; una portadora fija no; en el centro no se busca ---
+    {
+        // nivel que da el receptor escuchando en `rx` (Hz): filtro de 4,8 kHz, ruido a -118 dBm con 1 dB de rizado
+        auto level = [](int rx, int sigHz, bool keyDown, uint32_t t) {
+            const bool in = rx - sigHz < 2400 && sigHz - rx < 2400;
+            return (in && keyDown ? -100.0f : -118.0f) + (float)((t * 7919u) % 5u) * 0.5f - 1.0f;
+        };
+        auto dots = [](uint32_t t) { return (t / 60u) % 2u == 0u; };                       // puntos de 60 ms seguidos
+        CentreSearch cs; cs.begin();
+        int off = 0; bool everSwept = false;
+        for (uint32_t t = 0; t < 40000; t++) { off = cs.update(level(off, 4000, dots(t), t), t, false); if (cs.sweeping()) everSwept = true; }
+        char buf[160]; snprintf(buf, sizeof(buf), "centre search: keyed signal at +4 kHz found (held at %d Hz, sweeping %d)", cs.heldHz(), cs.sweeping() ? 1 : 0);
+        CHECK(everSwept && cs.heldHz() >= 3250 && cs.heldHz() <= 4750, buf);
+        cs.begin(); off = 0; bool heldOff = false;
+        for (uint32_t t = 0; t < 40000; t++) { off = cs.update(level(off, -3000, true, t), t, false); if (!cs.sweeping() && t > 16000) heldOff = true; }
+        CHECK(!heldOff && cs.heldHz() == 0, "centre search: a steady carrier is not taken for a station");
+        cs.begin(); off = 0; bool moved = false;
+        for (uint32_t t = 0; t < 40000; t++) { off = cs.update(level(off, 0, dots(t), t), t, dots(t)); if (off != 0 || cs.sweeping()) moved = true; }
+        CHECK(!moved, "centre search: with a station on the frequency it does not move");
+        cs.begin(); off = 0; int maxOff = 0, minOff = 0;
+        for (uint32_t t = 0; t < 40000; t++) { off = cs.update(level(off, 50000, false, t), t, false); if (off > maxOff) maxOff = off; if (off < minOff) minOff = off; }
+        snprintf(buf, sizeof(buf), "centre search: with nothing on the air it covers +-6 kHz and holds nowhere (%d..%d Hz)", minOff, maxOff);
+        CHECK(maxOff == 6000 && minOff == -6000 && cs.heldHz() == 0 && cs.sweeping(), buf);
+    }
+
     // --- rayas de potencia escalonada de la baliza CW: 10 dB menos cada una, nunca por debajo del minimo del chip ---
     CHECK(CWMorse::dashPowerDbm(22, 0, -9) == 22 && CWMorse::dashPowerDbm(22, 1, -9) == 12 && CWMorse::dashPowerDbm(22, 2, -9) == 2 && CWMorse::dashPowerDbm(22, 3, -9) == -8, "stepped dashes from 22 dBm");
     CHECK(CWMorse::dashPowerDbm(17, 3, -9) == -9 && CWMorse::dashPowerDbm(5, 2, -9) == -9 && CWMorse::dashPowerDbm(17, 2, 2) == 2, "stepped dashes clamp to the chip minimum");
