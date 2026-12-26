@@ -5862,7 +5862,7 @@ namespace PAGES_Utils {
         if (rf) LoRa_Utils::cwSelect(false);        // el manipulador usa el perfil de Telegrafia
         CWMorse::Keyer keyer;
         CWMorse::Decoder decoder;
-        keyer.begin(wpm, Config.cw.keyMode == 2 ? CWMorse::KEYER_IAMBIC_B : CWMorse::KEYER_IAMBIC_A);
+        keyer.begin(wpm, Config.cw.keyMode == 2 ? CWMorse::KEYER_IAMBIC_B : CWMorse::KEYER_IAMBIC_A, Config.cw.weight, Config.cw.acs);
         decoder.begin(wpm, !iambic);                 // con manipulador vertical el decodificador se adapta a la velocidad real
         bool keyed = false, armed = !cwButtonDown();
         uint32_t lastActivity = millis();
@@ -6023,7 +6023,8 @@ namespace PAGES_Utils {
         cwDrawPage();
     }
 
-    // Escucha CW por RF: modem FSK de 4,8 kHz y detector de envolvente por RSSI instantaneo (1 kHz). Bloquea el bucle hasta pulsar el boton
+    // Escucha CW por RF: modem FSK de 4,8 kHz y detector de envolvente por RSSI instantaneo (1 kHz). Bloquea el bucle hasta pulsar el boton.
+    // El detector promedia el nivel sobre un tercio del punto (la velocidad se la da el decodificador) y dice cuanto alarga cada elemento.
     void cwListenSession() {
         if (!LoRa_Utils::cwAvailable()) { showToast("CW: SX126x only"); return; }
         displayToggle(true);
@@ -6049,7 +6050,8 @@ namespace PAGES_Utils {
         for (;;) {
             uint32_t now = millis();
             float level = LoRa_Utils::cwRxLevel();
-            bool k = env.update(level);
+            env.setDotMs(decoder.dotLen());
+            bool k = env.update(level, now);
             const int sq = Config.cw.squelchDbm;
             if (sq != 0) {                                          // squelch: por debajo del nivel elegido no hay senal
                 if (sqOpen) { if (level < (float)(sq - 3)) sqOpen = false; }
@@ -6058,7 +6060,7 @@ namespace PAGES_Utils {
             }
             if (k != keyed) {
                 keyed = k;
-                if (keyed) decoder.keyDown(now); else decoder.keyUp(now);
+                if (keyed) decoder.keyDown(now); else decoder.keyUp(now - env.stretchMs());
                 if (tone) NOTIFICATION_Utils::sidetone(keyed);
                 NOTIFICATION_Utils::lightRx(keyed);                    // LED verde (Rx) = senal CW recibida
                 snprintf(cwPending, sizeof(cwPending), "%s", decoder.pending());
@@ -6210,7 +6212,7 @@ namespace PAGES_Utils {
             cwTrainerScreen(right, one, 3, CWMorse::pattern(target), "Key it (button: exit)");
             CWMorse::Keyer keyer;
             CWMorse::Decoder decoder;
-            keyer.begin(wpm, Config.cw.keyMode == 2 ? CWMorse::KEYER_IAMBIC_B : CWMorse::KEYER_IAMBIC_A);
+            keyer.begin(wpm, Config.cw.keyMode == 2 ? CWMorse::KEYER_IAMBIC_B : CWMorse::KEYER_IAMBIC_A, Config.cw.weight, Config.cw.acs);
             decoder.begin(wpm, !iambic);
             bool keyed = false;
             char got = 0;

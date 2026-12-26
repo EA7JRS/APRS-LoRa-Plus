@@ -287,6 +287,8 @@ namespace {
         FB(CWConfig, keyPin,        FF_KEEP, 0),
         FB(CWConfig, dahPin,        FF_KEEP, 0),
         FB(CWConfig, swapPaddles,   FF_KEEP, 0),
+        FC(CWConfig, weight,        FF_KEEP, 30, 25, 45),
+        FB(CWConfig, acs,           FF_KEEP, 0),
         FB(CWConfig, keypadPin,     FF_KEEP, 0),
         FB(CWConfig, keyTx,         FF_KEEP, 0),
         FB(CWConfig, sidetone,      FF_KEEP, 0),
@@ -1539,6 +1541,8 @@ void Configuration::setCwDefaults() {
     cw.keyPin = CW_DEF_KEY_PIN;             // jack del manipulador: punta (vertical / punto) y anillo (raya); -1 = sin asignar
     cw.dahPin = CW_DEF_DAH_PIN;
     cw.swapPaddles = false;
+    cw.weight = 30;                         // raya = 3 puntos
+    cw.acs = false;
     cw.keypadPin = CW_DEF_KEYPAD_PIN;       // teclado Yaesu FH-2 (pin con ADC1)
     for (int i = 0; i < CW_MESSAGE_COUNT; i++) cw.keypadMv[i] = 0;
     cw.keyTx = true;
