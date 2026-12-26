@@ -6,6 +6,9 @@
 #include <math.h>
 #include <ctype.h>
 #include "cw_morse.h"
+extern "C" {
+#include "cwkeyer.h"
+}
 
 namespace CWMorse {
 
@@ -92,53 +95,19 @@ namespace CWMorse {
 
     // ---- Keyer --------------------------------------------------------------------------------------------------------------
 
-    void Keyer::begin(uint8_t wpm, KeyerMode m) {
-        mode = m; unit = dotMs(wpm); state = IDLE; until = 0;
-        current = last = started = 0; latchDit = latchDah = prevDit = prevDah = false;
-    }
-
-    char Keyer::takeElement() { char e = started; started = 0; return e; }
-
-    void Keyer::startElement(uint32_t now, char type) {
-        current = type; started = type; state = ELEMENT;
-        until = now + (type == '.' ? 1 : 3) * unit;
-        if (type == '.') latchDit = false; else latchDah = false;
+    void Keyer::begin(uint8_t wpm, KeyerMode m, int weight10, bool acs) {
+        if (weight10 < WEIGHT_MIN || weight10 > WEIGHT_MAX) weight10 = WEIGHT_STD;
+        cwkeyer_config(m == KEYER_IAMBIC_B ? CWK_IAMBIC_B : CWK_IAMBIC_A, wpm, weight10);
+        cwkeyer_acs(acs ? 1 : 0);
+        cwkeyer_reset();
+        last = 0; started = false;
     }
 
     bool Keyer::update(uint32_t now, bool dit, bool dah) {
-        bool ditEdge = dit && !prevDit, dahEdge = dah && !prevDah;
-        prevDit = dit; prevDah = dah;
-        // paddle memory: a press on the other paddle during the element, or any press during the gap
-        if (state == ELEMENT) {
-            if (ditEdge && current != '.') latchDit = true;
-            if (dahEdge && current != '-') latchDah = true;
-            if (dit && dah) { if (current == '.') latchDah = true; else latchDit = true; }     // squeeze
-        } else if (state == GAP) {
-            if (ditEdge) latchDit = true;
-            if (dahEdge) latchDah = true;
-            if (dit && dah) { if (last == '.') latchDah = true; else latchDit = true; }
-        }
-        switch (state) {
-            case IDLE:
-                if (dit || dah) startElement(now, (dit && !dah) ? '.' : (dah && !dit) ? '-' : (last == '.' ? '-' : '.'));
-                break;
-            case ELEMENT:
-                if ((int32_t)(now - until) >= 0) {
-                    last = current; state = GAP; until = now + unit;
-                    if (mode == KEYER_IAMBIC_A && !dit && !dah) latchDit = latchDah = false;   // mode A: released before the end -> no extra element
-                }
-                break;
-            case GAP:
-                if ((int32_t)(now - until) >= 0) {
-                    bool wantDit = dit || latchDit, wantDah = dah || latchDah;
-                    if (wantDit && wantDah) startElement(now, last == '.' ? '-' : '.');
-                    else if (wantDit) startElement(now, '.');
-                    else if (wantDah) startElement(now, '-');
-                    else { state = IDLE; last = 0; latchDit = latchDah = false; }
-                }
-                break;
-        }
-        return state == ELEMENT;
+        uint32_t ms = started ? now - last : 0;
+        if (ms > 50) ms = 50;                               // a stalled loop does not swallow elements whole
+        last = now; started = true;
+        return cwkeyer_tick(ms, dit ? 1 : 0, dah ? 1 : 0) != 0;
     }
 
     // ---- Decoder ------------------------------------------------------------------------------------------------------------

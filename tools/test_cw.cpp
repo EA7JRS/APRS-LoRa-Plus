@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 #include <cstdint>
 #include <cstdlib>
 
@@ -179,6 +180,37 @@ int main() {
         char buf[128]; snprintf(buf, sizeof(buf), "envelope: 20 dots of 60 ms (got %d marks of %u ms on average, noise keyed: %d)", marks, avg, falseKey ? 1 : 0);
         CHECK(!falseKey && marks == 20 && avg >= 54 && avg <= 66, buf);
         CHECK(env.valid() && env.peak() - env.noise() > 15.0f, "envelope: signal to noise of a 20 dB signal");
+    }
+
+    // --- manipulador yambico comun (aprs-core): peso de la raya, espaciado automatico y lo que sale se decodifica ---
+    {
+        auto keyed = [](int weight10, bool acs, const std::vector<std::pair<int, int>>& paddles, uint32_t totalMs, std::vector<uint32_t>& marks, std::vector<uint32_t>& gaps) {
+            Keyer k; k.begin(20, KEYER_IAMBIC_B, weight10, acs);                 // punto de 60 ms
+            Decoder dec; dec.begin(20, false);
+            std::string out; bool on = false; uint32_t edge = 0, at = 0; size_t i = 0;
+            for (uint32_t t = 0; t < totalMs; t++) {
+                while (i + 1 < paddles.size() && t >= at + (uint32_t)paddles[i].second) { at += (uint32_t)paddles[i].second; i++; }
+                const int p = (i < paddles.size() && t < at + (uint32_t)paddles[i].second) ? paddles[i].first : 0;
+                const bool o = k.update(t, (p & 1) != 0, (p & 2) != 0);
+                if (o != on) { if (on) marks.push_back(t - edge); else if (edge) gaps.push_back(t - edge); on = o; edge = t; if (o) dec.keyDown(t); else dec.keyUp(t); }
+                const char c = dec.tick(t); if (c) out += c;
+            }
+            while (!out.empty() && out.back() == ' ') out.pop_back();
+            return out;
+        };
+        std::vector<uint32_t> m, g;
+        std::string r = keyed(30, false, {{2, 500}}, 1500, m, g);               // raya mantenida 0,5 s: tres rayas de 180 ms
+        char buf[160]; snprintf(buf, sizeof(buf), "shared keyer: standard weight, dashes of 180 ms (got '%s', %u marks, first %u ms)", r.c_str(), (unsigned)m.size(), m.empty() ? 0u : m[0]);
+        CHECK(r == "O" && m.size() == 3 && m[0] >= 178 && m[0] <= 182, buf);
+        m.clear(); g.clear();
+        r = keyed(40, false, {{2, 100}, {0, 400}, {1, 30}}, 1500, m, g);       // peso 4,0: raya de 240 ms; el punto y el espacio no cambian
+        snprintf(buf, sizeof(buf), "shared keyer: weight 4.0 stretches only the dash (got '%s', %u and %u ms)", r.c_str(), m.size() > 0 ? m[0] : 0u, m.size() > 1 ? m[1] : 0u);
+        CHECK(m.size() == 2 && m[0] >= 238 && m[0] <= 242 && m[1] >= 58 && m[1] <= 62, buf);
+        m.clear(); g.clear();
+        r = keyed(30, false, {{1, 30}, {0, 110}, {2, 30}}, 1500, m, g);         // punto y, 80 ms despues de acabar, raya: sin ACS, "A"
+        std::string r2; { std::vector<uint32_t> m2, g2; r2 = keyed(30, true, {{1, 30}, {0, 110}, {2, 30}}, 1500, m2, g2);        // con ACS: dos letras, "ET"
+            snprintf(buf, sizeof(buf), "shared keyer: auto character spacing holds the new letter for 3 dots (got '%s' and '%s', gap %u ms)", r.c_str(), r2.c_str(), g2.empty() ? 0u : g2[0]);
+            CHECK(r == "A" && r2 == "ET" && !g2.empty() && g2[0] >= 178 && g2[0] <= 184, buf); }
     }
 
     // --- rayas de potencia escalonada de la baliza CW: 10 dB menos cada una, nunca por debajo del minimo del chip ---

@@ -550,6 +550,8 @@ public:
     int     keyPin;                             // GPIO del jack (punta): manipulador vertical / punto; -1 = sin manipulador
     int     dahPin;                             // GPIO del jack (anillo): raya; -1 = sin
     bool    swapPaddles;                        // intercambia punto y raya (zurdos)
+    int     weight;                             // manipulador yambico: raya / punto en decimas (25 a 45; 30 = 3:1)
+    bool    acs;                                // manipulador yambico: espaciado automatico entre letras (una letra nueva espera a que pasen 3 puntos)
     int     keypadPin;                          // GPIO con ADC del teclado Yaesu FH-2 (escalera de resistencias + pull-up a 3V3); -1 = sin teclado
     int     keypadMv[CW_MESSAGE_COUNT];         // milivoltios medidos al pulsar las teclas 1-5 (calibracion); 0 = sin calibrar
     bool    keyTx;                              // el manipulador tambien emite la portadora RF

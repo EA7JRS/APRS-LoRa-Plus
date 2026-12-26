@@ -123,8 +123,11 @@ jobs:
 
             - name: CW / Morse (codificador y decodificador adaptativo)
               run: |
-                  g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tools/test_cw.cpp src/cw_morse.cpp -o /tmp/test_cw
+                  gcc -O2 -Wall -Wextra -Werror -c -Ilib/aprs_core/src lib/aprs_core/src/cwkeyer.c -o /tmp/cwkeyer.o
+                  g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Ilib/aprs_core/src tools/test_cw.cpp src/cw_morse.cpp /tmp/cwkeyer.o -o /tmp/test_cw
                   /tmp/test_cw
+                  gcc -O2 -Wall -Wextra -Werror -Ilib/aprs_core/src tools/cwkeyer_test.c /tmp/cwkeyer.o -o /tmp/cwkeyer_test
+                  /tmp/cwkeyer_test
 
             - name: Estado Mic-E (bits del destino, emergencia)
               run: |
