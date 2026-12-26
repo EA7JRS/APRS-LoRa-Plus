@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **WebUI: «APRS FSK (G3RUH)»** en lugar de «APRS FSK 9600» (la tarjeta, el modo y el arranque): el modo admite 9600 y 4800 bd. Mismo nombre que en el iGate. Solo cambia el texto.
+
 ## 5.5.13 — 2026-12-26
 
 Arregla el selector de velocidad FSK de la 5.5.12 y trae IL2P con la corrección al máximo. Notas en [docs/releases/RELEASE_5.5.13.md](docs/releases/RELEASE_5.5.13.md). **Sin probar en placa ni en el aire**: pasa las pruebas del PC y compila en la CI.
