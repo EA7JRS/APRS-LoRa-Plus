@@ -215,7 +215,7 @@ var PHGDIR=[[0,["Omnidireccional","Omnidirectional"]],[1,"45° (NE)"],[2,"90° (
 var SFS=[[7,"SF7"],[8,"SF8"],[9,"SF9"],[10,"SF10"],[11,"SF11"],[12,"SF12"]];
 var CRS=[[5,"4/5"],[6,"4/6"],[7,"4/7"],[8,"4/8"]];
 var BWS=[[62500,"62,5 kHz"],[125000,"125 kHz"],[250000,"250 kHz"],[500000,"500 kHz"]];
-var MODS=[["lora",["APRS LoRa","APRS LoRa"]],["fsk",["APRS FSK 9600 (G3RUH)","APRS FSK 9600 (G3RUH)"]]];
+var MODS=[["lora",["APRS LoRa","APRS LoRa"]],["fsk",["APRS FSK (G3RUH)","APRS FSK (G3RUH)"]]];
 var FEC=[[0,"AX.25"],[1,["FX.25 (16 B)","FX.25 (16 B)"]],[2,["FX.25 (32 B)","FX.25 (32 B)"]],[3,["FX.25 (64 B)","FX.25 (64 B)"]],[4,"IL2P"]];
 var SHAPING=[[0,["Sin filtro (FSK)","No filter (FSK)"]],[1,["BT 0,5 (GFSK / G3RUH)","BT 0.5 (GFSK / G3RUH)"]],[2,["BT 0,3 (GMSK)","BT 0.3 (GMSK)"]],[3,"BT 0,7"],[4,"BT 1,0"]];
 var IARUREG=[[1,["Región 1 (Europa, África, O. Medio)","Region 1 (Europe, Africa, Middle East)"]],[2,["Región 2 (América)","Region 2 (Americas)"]],[3,["Región 3 (Asia-Pacífico)","Region 3 (Asia-Pacific)"]]];
@@ -258,7 +258,7 @@ const IARU_CHANNELS = {
         ["439.150  Internet gateways (Australia)", 439.15]
     ]
 };
-// APRS FSK 9600 (G3RUH, ~12 kHz): same digital channels plus the IARU R1 narrow-band APRS frequency 432.500.
+// APRS FSK (G3RUH 9600 / 4800, ~12 kHz): same digital channels plus the IARU R1 narrow-band APRS frequency 432.500.
 const IARU_CHANNELS_FSK = {
     1: [["432.500  APRS (IARU R1, 12 kHz)", 432.5]].concat(IARU_CHANNELS[1].filter(c => c[1] < 439)),
     2: IARU_CHANNELS[2],
@@ -565,7 +565,7 @@ function radio(){
     active.push(["lprof.power","n",["Potencia (dBm)","Power (dBm)"]]);
   }
   h+=cardOf(["Perfil activo","Active profile"],active);
-  if(fsk) h+=cardOf(["APRS FSK 9600 (G3RUH)","APRS FSK 9600 (G3RUH)"],[
+  if(fsk) h+=cardOf(["APRS FSK (G3RUH)","APRS FSK (G3RUH)"],[
     ["lprof.fskBitRate","s",["Velocidad (bit/s)","Bit rate (bit/s)"],["9600 (G3RUH) o 4800 (el mismo formato a media velocidad, compatible con la DM-32)","9600 (G3RUH) or 4800 (same format at half speed, DM-32 compatible)"],[[9.6,"9600"],[4.8,"4800"]]],
     ["lprof.fskFreqDev","n",["Desviación (kHz)","Deviation (kHz)"],["3 de serie","3 by default"]],
     ["lprof.fskRxBandwidth","n",["Ancho RX (kHz)","RX bandwidth (kHz)"]],
@@ -900,7 +900,7 @@ function equipo(){
       ["display.alertPopup","s",["Ventana desde el nivel","Pop-up from level"],null,LVL],["display.alertBuzz","s",["Zumbador desde el nivel","Buzzer from level"],null,LVL]]);
   } else if(t==="boot"){
     h+=cardOf(["Arranque","Startup"],[
-      ["operatingMode","s",["Modo APRS que arranca solo","APRS mode that starts by itself"],["Los demás modos se eligen a mano al arrancar","The other modes are chosen by hand at startup"],[[0,"APRS LoRa"],[1,"APRS FSK 9600"]]],
+      ["operatingMode","s",["Modo APRS que arranca solo","APRS mode that starts by itself"],["Los demás modos se eligen a mano al arrancar","The other modes are chosen by hand at startup"],[[0,"APRS LoRa"],[1,"APRS FSK (G3RUH)"]]],
       ["other.simplifiedTrackerMode","b",["Modo tracker simplificado","Simplified tracker mode"]],
       ["other.rememberStationTime","n",["Recordar estaciones oídas (min)","Remember heard stations (min)"]],
       ["other.standingUpdateTime","n",["Baliza parado: cada (min)","Standing beacon: every (min)"]],
