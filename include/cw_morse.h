@@ -131,6 +131,33 @@ namespace CWMorse {
         void     push(char c);
     };
 
+    // ---- CentreSearch: looks for a keyed signal off the listening frequency (Manuel - EA7JRS, 2026-12-26) -----------------
+    // The LoRa chips listen to CW through a 4.8 kHz filter: a station more than about 2 kHz off (a few ppm at 432 MHz) is not
+    // heard at all. While nothing is being received the receiver steps round the frequency (0, +step, -step, +2 step ... up
+    // to +-span), staying DWELL_MS on each; a step counts when the level there both rises well over the noise and falls
+    // back (a keyed signal: a steady carrier does not count). After a full round it moves to the middle of the steps that
+    // heard the strongest one and stays; when that goes quiet for idleMs, it looks again. It only moves the receiver.
+    class CentreSearch {
+    public:
+        static constexpr uint32_t DWELL_MS = 700, SETTLE_MS = 30;
+        static constexpr float    MIN_OVER_NOISE_DB = 10.0f, MIN_SWING_DB = 8.0f;
+        static constexpr int      MAX_STEPS = 17;
+        void begin(int stepHz = 1500, int spanHz = 6000, uint32_t idleMs = 15000);
+        // One call per reading. signal = the detector has the key down now. Returns the offset to listen on (Hz).
+        int  update(float levelDbm, uint32_t nowMs, bool signal);
+        bool sweeping() const { return sweep; }         // while true the readings are for the search, not for the decoder
+        int  offsetHz() const { return offset; }
+        int  heldHz()   const { return held; }
+    private:
+        int      step, steps, offset, held, idx;
+        uint32_t idle, lastSignal, stepAt;
+        bool     sweep, started;
+        float    sm, maxDb[MAX_STEPS], minDb[MAX_STEPS];
+        int      stepOffset(int i) const { return i == 0 ? 0 : ((i + 1) / 2) * step * ((i & 1) ? 1 : -1); }
+        void     enter(int i, uint32_t now);
+        void     finish(uint32_t now);
+    };
+
 }
 
 #endif

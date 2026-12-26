@@ -289,6 +289,7 @@ namespace {
         FB(CWConfig, swapPaddles,   FF_KEEP, 0),
         FC(CWConfig, weight,        FF_KEEP, 30, 25, 45),
         FB(CWConfig, acs,           FF_KEEP, 0),
+        FB(CWConfig, rxSearch,      FF_KEEP, 0),
         FB(CWConfig, keypadPin,     FF_KEEP, 0),
         FB(CWConfig, keyTx,         FF_KEEP, 0),
         FB(CWConfig, sidetone,      FF_KEEP, 0),
@@ -1543,6 +1544,7 @@ void Configuration::setCwDefaults() {
     cw.swapPaddles = false;
     cw.weight = 30;                         // raya = 3 puntos
     cw.acs = false;
+    cw.rxSearch = false;                    // busqueda de centro apagada: la escucha no se mueve de la frecuencia
     cw.keypadPin = CW_DEF_KEYPAD_PIN;       // teclado Yaesu FH-2 (pin con ADC1)
     for (int i = 0; i < CW_MESSAGE_COUNT; i++) cw.keypadMv[i] = 0;
     cw.keyTx = true;

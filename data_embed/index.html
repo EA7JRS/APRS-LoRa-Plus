@@ -153,7 +153,7 @@ var CFG = {
   display:{ showSymbol:true, ecoMode:true, timeout:4, turn180:false, theme:0, splash:1, alertPopup:1, alertBuzz:3, rgbLed:1 },
   bluetooth:{ active:true, deviceName:"APRS LoRa+ Tracker", useBLE:true, useKISS:true, sppNmea:false, controlPin:123456 },
   operatingMode:0, radioPpm1000:0,
-  cw:{ wpm:20, keyMode:1, swapPaddles:false, weight:30, acs:false, keyTx:true, sidetone:true, squelchDbm:0, beaconMin:0, fox:0, beaconDashes:0,
+  cw:{ wpm:20, keyMode:1, swapPaddles:false, weight:30, acs:false, rxSearch:false, keyTx:true, sidetone:true, squelchDbm:0, beaconMin:0, fox:0, beaconDashes:0,
        beaconFreq:432400000, beaconPower:10, beaconRegion:1, keyFreq:432050000, keyPower:20, keyRegion:1,
        keypadPin:-1, keypadMv:[0,0,0,0,0], beaconText:"VVV DE {CALL} {LOC}", messages:["CQ CQ DE {CALL} {CALL} K","{CALL} 5NN {CNT}","TU 73","",""], rstSent:"599" },
   gps:{ gnssMask:7, assistNow:true, dynModel:0, rateMs:1000, minElev:5, staticHoldCms:0, staticHoldDistM:0, posHold:true, sbasDiffCorr:true, sbasRanging:false, sbasIntegrity:false,
@@ -620,7 +620,7 @@ function modos(){
       ["cw.keyMode","s",["Manipulador","Key"],null,[[0,["Vertical","Straight"]],[1,["Yámbico A","Iambic A"]],[2,["Yámbico B","Iambic B"]]]],
       ["cw.weight","s",["Peso (raya : punto)","Weight (dash : dot)"],["Solo con manipulador yámbico; 3,0 es el estándar","Iambic key only; 3.0 is the standard"],[[25,"2,5"],[27,"2,7"],[30,"3,0"],[33,"3,3"],[35,"3,5"],[40,"4,0"],[45,"4,5"]]],
       ["cw.squelchDbm","n",["Squelch de recepción (dBm)","RX squelch (dBm)"],["0 = detección automática","0 = automatic detection"]],
-      ["cw.swapPaddles","b",["Intercambiar punto y raya","Swap paddles"]],["cw.acs","b",["Espaciado automático entre letras","Auto character spacing"]],["cw.keyTx","b",["El manipulador emite RF","The key transmits RF"]],["cw.sidetone","b",["Tono local","Sidetone"]]]);
+      ["cw.swapPaddles","b",["Intercambiar punto y raya","Swap paddles"]],["cw.acs","b",["Espaciado automático entre letras","Auto character spacing"]],["cw.keyTx","b",["El manipulador emite RF","The key transmits RF"]],["cw.sidetone","b",["Tono local","Sidetone"]],["cw.rxSearch","b",["Escucha: buscar estaciones a ±6 kHz","Listening: search for stations within ±6 kHz"],["Placas LoRa. Sin señal, la escucha recorre ±6 kHz y se queda en la estación que encuentre; mientras busca puede perder el principio de una llamada en la frecuencia","LoRa boards. With no signal the receiver steps over ±6 kHz and stays on the station it finds; while searching it may miss the start of a call on the frequency"]]]);
     h+=cardOf(["Mensajes","Messages"],[0,1,2,3,4].map(function(i){ return ["cw.messages."+i,"t",[T(["Mensaje ","Message "])+(i+1),T(["Mensaje ","Message "])+(i+1)],i?null:["Macros: {CALL} {LOC} {VBAT} {RST} {CNT}","Macros: {CALL} {LOC} {VBAT} {RST} {CNT}"],null,1]; }).concat([["cw.rstSent","t",["RST que envía {RST}","RST sent by {RST}"]]]));
     h+=cardOf(["Pines del manipulador","Key pins"],[["cw.keyPin","n",["Pin del manipulador / punto","Key / dit pin"],PINH],["cw.dahPin","n",["Pin de la raya (yámbico)","Dah pin (iambic)"],PINH]]);
     h+=cardOf(["Teclado Yaesu FH-2","Yaesu FH-2 keypad"],[["cw.keypadPin","n",["GPIO del ADC del teclado","Keypad ADC GPIO"],PINH]].concat([0,1,2,3,4].map(function(i){ return ["cw.keypadMv."+i,"n",[T(["Tecla ","Key "])+(i+1)+" (mV)",T(["Tecla ","Key "])+(i+1)+" (mV)"]]; })));
