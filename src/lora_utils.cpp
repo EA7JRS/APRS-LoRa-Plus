@@ -598,6 +598,10 @@ namespace LoRa_Utils {
         if (!profileIsFsk() || currentLoRaType->ais) return 0.0f;
         currentLoRaType->fskBitRate = fast ? 9.6f : 4.8f;
         currentLoRaType->fskFreqDev = fast ? 3.0f : 1.2f;   // +-3 kHz G3RUH 9600 / +-1,2 kHz DM-32 4800
+        {                                                   // y su ancho de recepcion (39 / 14,6 kHz), salvo que el usuario tenga otro puesto a mano
+            const float bw = currentLoRaType->fskRxBandwidth;
+            if (bw <= 0.0f || fabsf(bw - 39.0f) < 0.05f || fabsf(bw - 14.6f) < 0.05f) currentLoRaType->fskRxBandwidth = fast ? 39.0f : 14.6f;
+        }
         applyCurrentType();                                 // reaplica velocidad y desviacion a TX y RX sin reiniciar el chip
         transmitFlag  = true;
         operationDone = true;
