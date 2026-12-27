@@ -334,7 +334,7 @@ namespace {
     const Field kWsprFields[] = {                                                   // los valores que faltan parten de setWsprDefaults()
         FC(WSPRConfig, freqHz,       FF_REQUIRED | FF_KEEP, 0, 400000000, 480000000),
         FC(WSPRConfig, corrHz,       FF_KEEP, 0, -5000, 5000),
-        FB(WSPRConfig, useGlobalPpm, FF_REQUIRED, false),
+        FB(WSPRConfig, useGlobalPpm, FF_REQUIRED, true),
         FC(WSPRConfig, powerDbm,     FF_KEEP, 0, 0, 20),
         FC(WSPRConfig, intervalMin,  FF_KEEP, 0, 2, 60),
         FS(WSPRConfig, locator,      0, ""),
@@ -1002,7 +1002,7 @@ bool Configuration::readFile() {
             if (readFields(LoraTypesArray[j], &loraType, kLoraFields, NFIELDS(kLoraFields))) needsRewrite = true;
             loraType.fskIaruRegion      = LoraTypesArray[j]["fskIaruRegion"] | loraType.iaruRegion;
             if (loraType.fskIaruRegion < 1 || loraType.fskIaruRegion > 3) loraType.fskIaruRegion = 1;
-            if (loraType.fskFrequency <= 0) loraType.fskFrequency = loraType.frequency;     // configuraciones anteriores: el FSK parte del perfil LoRa
+            if (loraType.fskFrequency <= 0) loraType.fskFrequency = (loraType.fskIaruRegion == 1) ? 432500000L : loraType.frequency;   // sin frecuencia FSK propia: en R1, la APRS FSK del plan (432,500); fuera de R1, la del perfil LoRa
             if (loraType.fskPower <= 0)     loraType.fskPower     = loraType.power;
             // Unidades del FSK (Manuel - EA7JRS): el firmware trabaja en kbit/s y kHz (9.6, 3, 39). La WebUI 5.5.12 ofrecia la velocidad
             // en bit/s (9600 / 4800) y la guardaba tal cual: el chip LoRa la rechazaba y el modo FSK no arrancaba. Lo que llegue en
@@ -1038,6 +1038,7 @@ bool Configuration::readFile() {
                     default: lt.frequency = 915000000; lt.spreadingFactor = 12; lt.codingRate4 = 5; break;
                 }
                 lt.signalBandwidth = 125000; lt.power = 20;
+                if (baseLora < 3) lt.fskFrequency = 432500000;      // APRS FSK en R1: 432,500 (los perfiles 0-2 son de 70 cm); el de 915 MHz queda como el LoRa
                 loraTypes.insert(loraTypes.begin() + baseLora, lt);
                 baseLora++;
                 needsRewrite = true;
@@ -1514,7 +1515,7 @@ void Configuration::setGpsDefaults() {
 void Configuration::setWsprDefaults() {
     wspr.freqHz = 432301500;
     wspr.corrHz = 0;
-    wspr.useGlobalPpm = false;
+    wspr.useGlobalPpm = true;       // de serie, WSPR usa la calibracion global del oscilador (ppm), como los demas modos; se puede medir aparte con corrHz
     wspr.powerDbm = 10;
     wspr.intervalMin = 10;
     wspr.locator = "";
@@ -1684,6 +1685,7 @@ void Configuration::setDefaultValues() {
         }
         loraType.signalBandwidth    = 125000;
         loraType.power              = 20;
+        if (j < 3) loraType.fskFrequency = 432500000;       // APRS FSK en R1: 432,500 (perfiles 0-2 de 70 cm); el de 915 MHz queda como el LoRa
         loraTypes.push_back(loraType);
     }
     ensureAisProfiles();                                    // 4.o perfil de baliza (nautico AIS) y 5.o perfil LoRa (fijo SF9 / CR 4/5)
