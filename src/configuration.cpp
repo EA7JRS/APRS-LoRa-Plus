@@ -333,7 +333,7 @@ namespace {
     const Field kWsprFields[] = {                                                   // los valores que faltan parten de setWsprDefaults()
         FC(WSPRConfig, freqHz,       FF_REQUIRED | FF_KEEP, 0, 400000000, 480000000),
         FC(WSPRConfig, corrHz,       FF_KEEP, 0, -5000, 5000),
-        FB(WSPRConfig, useGlobalPpm, FF_REQUIRED, false),
+        FB(WSPRConfig, useGlobalPpm, FF_REQUIRED, true),
         FC(WSPRConfig, powerDbm,     FF_KEEP, 0, 0, 20),
         FC(WSPRConfig, intervalMin,  FF_KEEP, 0, 2, 60),
         FS(WSPRConfig, locator,      0, ""),
@@ -1514,7 +1514,7 @@ void Configuration::setGpsDefaults() {
 void Configuration::setWsprDefaults() {
     wspr.freqHz = 432301500;
     wspr.corrHz = 0;
-    wspr.useGlobalPpm = false;
+    wspr.useGlobalPpm = true;       // de serie, WSPR usa la calibracion global del oscilador (ppm), como los demas modos; se puede medir aparte con corrHz
     wspr.powerDbm = 10;
     wspr.intervalMin = 10;
     wspr.locator = "";
