@@ -402,8 +402,10 @@ namespace {
                 mainItemCount = 0;
                 if (sosState != SOS_IDLE) mainItems[mainItemCount++] = Item{"Cancel SOS", C_SOS_CANCEL};
                 for (uint8_t i = 0; i < sizeof(ITEMS_MAIN) / sizeof(ITEMS_MAIN[0]) - 1; i++) mainItems[mainItemCount++] = ITEMS_MAIN[i];
+                #ifndef HAS_SA868
                 if (Config.operatingMode == MODE_APRS_FSK && !currentLoRaType->ais && LoRa_Utils::fskAvailable())
-                    mainItems[mainItemCount++] = Item{"FSK rate", C_FSK_RATE};     // 9600 (G3RUH) <-> 4800 (DM-32) desde el equipo
+                    mainItems[mainItemCount++] = Item{"FSK rate", C_FSK_RATE};     // 9600 (G3RUH) <-> 4800 (DM-32) desde el equipo (trackers LoRa+FSK)
+                #endif
                 if (sosState == SOS_IDLE) mainItems[mainItemCount++] = Item{"Send SOS", C_SOS_SEND};
                 mainItems[mainItemCount++] = Item{"Back", C_BACK};
                 count = mainItemCount;
