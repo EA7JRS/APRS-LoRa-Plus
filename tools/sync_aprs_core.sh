@@ -11,6 +11,10 @@ RAIZ=$(cd "$(dirname "$0")/.." && pwd)
 [ -f "$SRC/src/aprs_fmt.c" ] || { echo "no encuentro $SRC/src/aprs_fmt.c"; exit 1; }
 cp "$SRC"/src/{aprs_fmt.c,aprs_fmt.h,aprs_symnames.h,mini.h} "$RAIZ/lib/aprs_core/src/"
 cp "$SRC/vectors/aprs.tsv" "$RAIZ/tools/aprs.tsv"
+# Las reglas de estacion (indicativo, ruta): el C para el firmware y sus casos, que tambien pasa la WebUI (tools/test_cfg_check.js)
+cp "$SRC"/src/{aprs_rules.c,aprs_rules.h} "$RAIZ/lib/aprs_core/src/"
+cp "$SRC/vectors/rules.tsv" "$RAIZ/tools/rules.tsv"
+sed 's#"../src/aprs_rules.h"#"aprs_rules.h"#' "$SRC/test/rules_test.c" > "$RAIZ/tools/rules_test.c"
 # El manipulador yambico comun (el de la DM-32 y la RT-880G) y su prueba
 cp "$SRC"/src/{cwkeyer.c,cwkeyer.h} "$RAIZ/lib/aprs_core/src/"
 sed 's#"../src/cwkeyer.h"#"cwkeyer.h"#' "$SRC/test/cwkeyer_test.c" > "$RAIZ/tools/cwkeyer_test.c"

@@ -20,7 +20,7 @@
 #include <TinyGPS++.h>
 #include <SPIFFS.h>
 #include "telemetry_utils.h"
-#include "aprs_rules.h"
+#include "aprs_local_rules.h"
 #include "station_utils.h"
 #include "gps_utils.h"
 #include "battery_utils.h"

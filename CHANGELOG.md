@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Reglas de estación comunes (`aprs-core`)**: el indicativo y la ruta se comprueban con las reglas del ecosistema, las mismas que el iGate, la DM-32 y la RT-880G. En la WebUI, *Comprobar configuración* decide con una copia fiel de `aprs_rules.c` y pasa sus mismos casos (`tools/rules.tsv`, 102 de indicativo y ruta); en el firmware, «se puede emitir con este indicativo» lo decide `aprs_call_check` (`lib/aprs_core`). Lo que cambia: N0CALL cuenta como indicativo de fábrica igual que NOCALL, con cualquier SSID (antes el arranque solo avisaba con «NOCALL-7» exacto); la ruta avisa además de TCPIP / q, de RELAY / WIDE / TRACE obsoletos, de WIDEn sin saltos, de más de 8 digipeaters y de WIDE1-N fuera del primer sitio; y cada aviso dice el motivo concreto. El módulo propio del tracker pasa a llamarse `aprs_local_rules`. La app Android lleva su copia de estas comprobaciones (`ConfigCheck.kt`) y habrá que igualarla. **Sin probar en placa.**
 - **Documentación: radio y normas** (`docs/CUMPLIMIENTO.md`, `docs/COMPLIANCE_EN.md`): qué norma toca a cada radio de la placa, límites con licencia y como dispositivo de corto alcance (ETSI EN 301 783 y EN 300 220-2) y cómo comprobar la emisión con un SDR. Orientación técnica, no asesoramiento legal. No cambia el firmware.
 
 ## 5.5.14 — 2026-12-26
