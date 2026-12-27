@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **APRS FSK a 4800 con los ajustes de la DM-32**: en la WebUI, al elegir la velocidad el perfil toma su desviación y su ancho de recepción: 3 kHz / 39 kHz a 9600 y **1,2 kHz / 14,6 kHz a 4800**, que es lo que emite y espera la DM-32 con WAVE-X+ (antes se quedaba en 3 kHz y había que cambiarlo a mano; con 3 kHz la DM-32 no decodifica). Los valores se pueden seguir cambiando a mano después. Un perfil ya guardado a 4800 no cambia solo: vuelve a elegir 4800 o pon 1,2 y 14,6. Comprobado con una grabación I/Q de una Supreme a 4800 (trama correcta, desviación de 3,08 kHz con el ajuste anterior); **sin probar aún contra una DM-32** con los valores nuevos.
 - **Documentación: radio y normas** (`docs/CUMPLIMIENTO.md`, `docs/COMPLIANCE_EN.md`): qué norma toca a cada radio de la placa, límites con licencia y como dispositivo de corto alcance (ETSI EN 301 783 y EN 300 220-2) y cómo comprobar la emisión con un SDR. Orientación técnica, no asesoramiento legal. No cambia el firmware.
 
 ## 5.5.14 — 2026-12-26

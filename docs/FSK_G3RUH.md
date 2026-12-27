@@ -7,6 +7,10 @@ Cada perfil LoRa puede trabajar en **LoRa** (por defecto) o en **FSK 9600 AX.25 
 - No se envía la cabecera LoRa APRS `<\xff\x01`; al recibir se repone internamente.
 - El perfil AIS siempre es LoRa.
 
+## 4800 baudios y la DM-32
+
+El mismo formato a media velocidad, para enlazar con la Baofeng DM-32 (WAVE-X+), la T-TWR Plus y el iGate puesto a 4800. Al elegir 4800 en la WebUI el perfil toma **1,2 kHz de desviación y 14,6 kHz de ancho de recepción** (a 9600: 3 kHz y 39 kHz). La DM-32 emite y espera 1,2 kHz: con 3 kHz no decodifica. En la DM-32: *APRS > Setup > Modem = FSK 4800*, en la misma frecuencia. Los dos extremos tienen que ir a la misma velocidad.
+
 ## Limitaciones
 - Compatible con receptores de packet 9600 baudios G3RUH (TNC/radios con puerto de datos 9600). **No** lo oyen equipos APRS analógicos de 1200 baudios (AFSK).
 - El chip solo mueve bloques de 255 bytes: preámbulo máximo ~50 ms (60 banderas) y tramas de hasta ~150 bytes.
