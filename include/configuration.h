@@ -633,8 +633,15 @@ public:
     int     sendCommentAfterXBeacons;
     String  path;                       // ruta digi en LoRa (iGates LoRa toman directo): WIDE1-1 de serie
     String  fskPath;                    // EA7JRS: ruta digi en FSK G3RUH (terrestre, como en 2 m FM): WIDE1-1,WIDE2-1 de serie; vacia = usar path
-    // EA7JRS: ruta de la baliza segun el modem: en FSK (terrestre) la completa WIDE1-1,WIDE2-1; en LoRa, la de LoRa
-    String  beaconPath() const { return (operatingMode == MODE_APRS_FSK && fskPath.length()) ? fskPath : path; }
+    // EA7JRS: ruta de la baliza segun el modem. La T-TWR (SA868) es FM monobanda sin LoRa: toda su APRS (AFSK 1200 y
+    // FSK) es terrestre, asi que siempre la ruta completa. En placas LoRa: FSK terrestre -> WIDE1-1,WIDE2-1; LoRa -> path.
+    String  beaconPath() const {
+#ifdef HAS_SA868
+        return fskPath.length() ? fskPath : path;
+#else
+        return (operatingMode == MODE_APRS_FSK && fskPath.length()) ? fskPath : path;
+#endif
+    }
     String  email;
     int     nonSmartBeaconRate;
     // Extension de datos APRS PHG / PHGR / DFS (solo perfiles fijos, SmartBeacon desactivado). Fuentes: aprs.org/phg.html, newN/probes.txt, APRS101. (EA7JRS)
