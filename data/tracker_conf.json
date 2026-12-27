@@ -94,6 +94,7 @@
 		"simplifiedTrackerMode": false,
 		"sendCommentAfterXBeacons": 10,
 		"path": "WIDE1-1",
+		"fskPath": "WIDE1-1,WIDE2-1",
 		"nonSmartBeaconRate": 15,
 		"rememberStationTime": 30,
 		"standingUpdateTime": 15,

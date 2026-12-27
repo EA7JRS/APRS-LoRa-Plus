@@ -529,7 +529,8 @@ function estacion(){
   }
   // comunes a todos los perfiles
   h+=cardOf(["Baliza (común)","Beacon (shared)"],[
-    ["other.path","t",["Ruta","Path"],["Móvil: WIDE1-1. Fija: WIDE2-1 o vacía.","Mobile: WIDE1-1. Fixed: WIDE2-1 or empty."]],
+    ["other.path","t",["Ruta (LoRa)","Path (LoRa)"],["LoRa: los iGate toman directo, WIDE1-1 basta. Móvil: WIDE1-1. Fija: WIDE2-1 o vacía.","LoRa: iGates hear it direct, WIDE1-1 is enough. Mobile: WIDE1-1. Fixed: WIDE2-1 or empty."]],
+    ["other.fskPath","t",["Ruta (FSK / terrestre)","Path (FSK / terrestrial)"],["FSK G3RUH y toda la APRS de la T-TWR (AFSK 1200 FM): WIDE1-1,WIDE2-1. Vacía = usar la ruta LoRa.","FSK G3RUH and all APRS on the T-TWR (AFSK 1200 FM): WIDE1-1,WIDE2-1. Empty = use the LoRa path."]],
     ["other.sendAltitude","b",["Enviar la altitud","Send altitude"]],
     ["other.sendCommentAfterXBeacons","n",["Comentario cada N balizas","Comment every N beacons"]],
     ["other.minBeaconIntervalSec","n",["Suelo entre balizas automáticas (s)","Floor between automatic beacons (s)"],["Nunca dos balizas más juntas que esto; 0 = sin suelo. Una baliza SOS no se retiene.","Never two beacons closer than this; 0 = no floor. An SOS beacon is not held back."]],
