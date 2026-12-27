@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **Documentación: radio y normas** (`docs/CUMPLIMIENTO.md`, `docs/COMPLIANCE_EN.md`): qué norma toca a cada radio de la placa, límites con licencia y como dispositivo de corto alcance (ETSI EN 301 783 y EN 300 220-2) y cómo comprobar la emisión con un SDR. Orientación técnica, no asesoramiento legal. No cambia el firmware.
+
 ## 5.5.14 — 2026-12-26
 
 Telegrafía (CW, A1A): emisión más limpia, recepción más robusta, manipulador común con peso y espaciado automático, y búsqueda de centro. Notas en [docs/releases/RELEASE_5.5.14.md](docs/releases/RELEASE_5.5.14.md). **Sin probar en placa ni en el aire**: pasa las pruebas del PC y compila en la CI.
