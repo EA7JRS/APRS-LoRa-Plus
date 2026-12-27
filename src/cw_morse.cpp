@@ -173,6 +173,7 @@ namespace CWMorse {
         down = false;
         uint32_t d = now - downAt;
         if (d < 12) return;                                     // rebote de contacto o pico de ruido (< 12 ms; un punto a 40 WPM dura 30 ms)
+        if (adaptive && 3u * d < dotAvg) return;                // pico de ruido muy corto para esta velocidad: ningun elemento real baja de 1/3 de punto (evita que el CW lento aprenda "puntos" falsos)
         const uint32_t before = len ? downAt - upAt : 0;
         upAt = now;
         if (d > 2000u && d > dashAvg * 4u) { len = 0; pat[0] = 0; return; }    // portadora sostenida: no es una letra
@@ -259,8 +260,9 @@ namespace CWMorse {
         // suelo de ruido: baja en decimas de segundo, sube muy despacio; pico: sube enseguida y decae en un par de segundos (QSB)
         if (smooth < noiseDb) noiseDb += (dt / (dt + 150.0f))  * (smooth - noiseDb);
         else                  noiseDb += (dt / (dt + 6000.0f)) * (smooth - noiseDb);
-        if (smooth > peakDb)  peakDb  += (dt / (dt + 15.0f))   * (smooth - peakDb);
-        else                  peakDb  += (dt / (dt + 2500.0f)) * (smooth - peakDb);
+        const float fallTau = winMs > 25u ? (float)winMs * 100.0f : 2500.0f;   // CW lento (<~16 WPM): el pico decae mas despacio para que el umbral no baje en los huecos largos y el ruido no cuele elementos
+        if (smooth > peakDb)  peakDb  += (dt / (dt + 15.0f))    * (smooth - peakDb);
+        else                  peakDb  += (dt / (dt + fallTau))  * (smooth - peakDb);
         if (peakDb < noiseDb) peakDb = noiseDb;
         if (!valid()) { on = raw = false; return false; }
         const float thr = threshold(), hyst = 0.5f;
