@@ -203,7 +203,7 @@ namespace {
         X(TEAM_RADAR) X(TEAM_LIST) X(TEAM_AUTO) X(TEAM_QUICK) X(TEAM_PING) X(TEAM_GOTO) X(SYS_BT) X(SYS_BTPROTO) X(SYS_KISSWIFI) X(SYS_CATWIFI) \
         X(SYS_IARU) X(FM_VM) X(FM_EDIT) X(FM_SHIFT) X(FM_TONEMODE) X(FM_STEP) X(FM_POWER) X(FM_WIDE) X(FM_SQLAUTO) X(FM_NR) \
         X(FM_SCAN) X(FM_STORE) X(FM_ARTS) X(FM_EAI) X(FM_APRS) X(RADIO_TUNE) X(QSY) X(FM_SAT) X(FM_SATNEXT) X(FM_SATTX) X(SAT_FAV) X(SATTX_POS) X(WX_NET) X(SAT_PHONE) X(AIS_VIEW) X(AIS_NEXT) X(AIS_PREV) X(AIS_GOTO) X(AIS_CH) X(AIS_ALARM) X(AIS_CLEAR) \
-        X(BC_SEEKUP) X(BC_SEEKDN) X(BC_VOLUP) X(BC_VOLDN) X(BC_MUTE) X(BC_BAND) X(BC_MONO) X(BC_STORE) X(BC_PRESET) X(BC_POWER) X(SYS_THEME) X(CLK_ROTOR)
+        X(BC_SEEKUP) X(BC_SEEKDN) X(BC_VOLUP) X(BC_VOLDN) X(BC_MUTE) X(BC_BAND) X(BC_MONO) X(BC_STORE) X(BC_PRESET) X(BC_POWER) X(SYS_THEME) X(CLK_ROTOR) X(FSK_RATE)
     enum Command : uint8_t {
     #define X(n) C_##n,
         COMMAND_LIST(X)
@@ -318,7 +318,7 @@ namespace {
     uint32_t        sosEndMs            = 0;            // emergencia remota (EAI): instante en que termina
     bool            sosTimed            = false;
     char            sosBy[11]           = "";           // EAI remota: quien la inicio (para la app)
-    Item            mainItems[10];
+    Item            mainItems[11];
     uint8_t         mainItemCount       = 0;
 
     enum MsgMode : uint8_t { MM_LIST, MM_BROWSE, MM_DETAIL };
@@ -402,6 +402,10 @@ namespace {
                 mainItemCount = 0;
                 if (sosState != SOS_IDLE) mainItems[mainItemCount++] = Item{"Cancel SOS", C_SOS_CANCEL};
                 for (uint8_t i = 0; i < sizeof(ITEMS_MAIN) / sizeof(ITEMS_MAIN[0]) - 1; i++) mainItems[mainItemCount++] = ITEMS_MAIN[i];
+                #ifndef HAS_SA868
+                if (Config.operatingMode == MODE_APRS_FSK && !currentLoRaType->ais && LoRa_Utils::fskAvailable())
+                    mainItems[mainItemCount++] = Item{"FSK rate", C_FSK_RATE};     // 9600 (G3RUH) <-> 4800 (DM-32) desde el equipo (trackers LoRa+FSK)
+                #endif
                 if (sosState == SOS_IDLE) mainItems[mainItemCount++] = Item{"Send SOS", C_SOS_SEND};
                 mainItems[mainItemCount++] = Item{"Back", C_BACK};
                 count = mainItemCount;
@@ -668,6 +672,11 @@ namespace {
             case C_PW_SHOW: {
                 static char buffer[24];
                 snprintf(buffer, sizeof(buffer), "Power: %d dBm", LoRa_Utils::getPower());
+                return buffer;
+            }
+            case C_FSK_RATE: {
+                static char buffer[24];
+                snprintf(buffer, sizeof(buffer), "FSK: %d bps", currentLoRaType->fskBitRate < 7.0f ? 4800 : 9600);
                 return buffer;
             }
             case C_CLK_FORMAT:  return clock24h ? "Format: 24h" : "Format: 12h";
@@ -7075,6 +7084,12 @@ namespace PAGES_Utils {
                 beaconManualMode = !beaconManualMode;
                 beaconRequested = false;
                 break;
+            case C_FSK_RATE: {
+                float r = LoRa_Utils::toggleFskRate();           // 9600 (G3RUH) <-> 4800 (DM-32); aplica a TX/RX y guarda
+                if (r <= 0.0f) showToast("FSK mode only");
+                else showToast(r < 7.0f ? "FSK 4800 (DM-32)" : "FSK 9600 (G3RUH)");
+                break;
+            }
             case C_LAST_VIEW:
                 lastView = lastView ? 0 : 1;
                 break;

@@ -112,6 +112,10 @@ namespace LoRa_Utils {
         SA868::applyConfig();
     }
 
+    // El SA868 (T-TWR) no usa el perfil FSK del SX126x (su G3RUH 9600 lo da el modem FM): el conmutador 4800/9600 no aplica aqui.
+    float setFskRate(bool)  { return 0.0f; }
+    float toggleFskRate()   { return 0.0f; }
+
     bool setLiveFreqHz(long hz) {
         if (!SA868::validFreq(hz)) return false;
         if (SA868::modeFm()) return FM_Utils::setVfoHz(hz);     // CAT (Hamlib) en FM: sintoniza el VFO

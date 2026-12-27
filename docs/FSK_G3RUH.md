@@ -1,6 +1,20 @@
 # Modo FSK 9600 AX.25 (G3RUH) y plan de bandas IARU
 
-Cada perfil LoRa puede trabajar en **LoRa** (por defecto) o en **FSK 9600 AX.25 (G3RUH)**. Se elige al arrancar, en el selector de modo (ver `MODOS.md`).
+Cada perfil LoRa puede trabajar en **LoRa** (por defecto) o en **FSK AX.25 (G3RUH)**. Se elige al arrancar, en el selector de modo (ver `MODOS.md`). La velocidad FSK es **9600 o 4800** (ver abajo).
+
+## Velocidad 9600 o 4800 (interoperabilidad con la DM-32)
+Cada perfil FSK elige su **velocidad**, con la desviación estándar de cada una:
+
+| Velocidad | Desviación | Para hablar con |
+|---|---|---|
+| **9600 (G3RUH)** | ±3 kHz | TNC / radios de packet 9600 y equipos de radioaficionado (RT‑880G) |
+| **4800** | ±1,2 kHz | la **DM‑32** (WaveX) y otros equipos del ecosistema APRS LoRa+ a 4800 |
+
+Es el mismo formato AX.25 / FX.25 / IL2P G3RUH a media velocidad. La **recepción** usa la velocidad elegida (no decodifica las dos a la vez): hay que poner la misma en los dos extremos. La **frecuencia no cambia** con la velocidad: sigue siendo la del plan de bandas del perfil (p. ej. **432.500** en IARU R1).
+
+Se elige de dos formas:
+- **WebUI** (*Perfiles de radio → APRS FSK → Velocidad*): al cambiarla se autocompleta la desviación estándar (±3 kHz para 9600, ±1,2 kHz para 4800); puedes retocarla a mano para casos especiales (filtro y protocolo quedan como estén).
+- **Desde el propio equipo**: con el modo APRS FSK activo, pulsación larga en la pantalla principal → **FSK rate** alterna 9600 ⟷ 4800 (aplica la desviación estándar, guarda y reinicia la escucha; emisión y recepción a la vez). La fila de estado muestra la velocidad en uso (`G3RUH 9.6k dev3.0k` / `G3RUH 4.8k dev1.2k`).
 
 ## Qué se transmite
 - Las balizas APRS se convierten a tramas **AX.25 UI** (PID 0xF0) con FCS CRC‑16, HDLC con bit‑stuffing, NRZI y scrambler **G3RUH** (x^17 + x^12 + 1), a 9,6 kbps, GFSK BT 0,5, desviación 3 kHz.
@@ -35,3 +49,5 @@ Cada perfil FSK tiene el selector **Packet protocol (TX)**:
 
 ## Plan de bandas IARU en la WebUI
 Cada perfil tiene *IARU region* (1, 2, 3) y *IARU band plan channel* (canales digitales de 70 cm según el plan IARU R1 / WIA, y frecuencias LoRa APRS habituales). La WebUI avisa en rojo si la frecuencia queda fuera de la asignación de aficionados de la región (R1 430–440 MHz; R2 420–450 y 902–928 MHz; R3 430–450 MHz). Las normas nacionales prevalecen; el aviso es solo informativo y no impide guardar.
+
+En **IARU R1 la frecuencia APRS FSK de 70 cm es 432,500 MHz**: es el canal por defecto del perfil FSK en R1 (de fábrica y al cargar una configuración antigua sin frecuencia FSK propia) y el que usa la región IARU automática. El segmento de balizas exclusivas es 432,400–432,490, así que 432,500 **no** da aviso de balizas. Fuera de R1 el perfil FSK mantiene el canal LoRa APRS habitual mientras no se le ponga uno propio.
