@@ -148,6 +148,7 @@ Las capturas se rehacen con `tools/pages_sim/build.sh`, que dibuja las páginas 
 | [`docs/ESTUDIO_COBERTURA.md`](docs/ESTUDIO_COBERTURA.md) | Estudio de cobertura y alcance por modo (sensibilidad, km por escenario y potencia) |
 | [`docs/CW_MORSE.md`](docs/CW_MORSE.md), [`docs/FSK_G3RUH.md`](docs/FSK_G3RUH.md), [`docs/WSPR.md`](docs/WSPR.md), [`docs/WSPR_CALIBRACION.md`](docs/WSPR_CALIBRACION.md) | Modos CW, FSK y WSPR; calibración de frecuencia |
 | [`docs/LRFHSS_BALIZA.md`](docs/LRFHSS_BALIZA.md) | Baliza LR-FHSS (apagada de serie; secuencia de saltos por indicativo, cabeceras y potencia escalonada; recepción con la app Android) |
+| [`docs/CUMPLIMIENTO.md`](docs/CUMPLIMIENTO.md) · [EN](docs/COMPLIANCE_EN.md) | Radio y normas: qué aplica con licencia y sin ella (ETSI EN 301 783 y EN 300 220-2), límites y cómo comprobar la emisión |
 | [`docs/SAT_MODE.md`](docs/SAT_MODE.md), [`docs/AIS.md`](docs/AIS.md), [`docs/T_TWR.md`](docs/T_TWR.md), [`docs/BROADCAST_RADIO.md`](docs/BROADCAST_RADIO.md), [`docs/CAT_HAMLIB.md`](docs/CAT_HAMLIB.md) | Modo SAT, receptor AIS, LilyGO T-TWR Plus, radio comercial, CAT por WiFi |
 | [`docs/BLE_CONTROL.md`](docs/BLE_CONTROL.md), [`docs/APP_COVERAGE.md`](docs/APP_COVERAGE.md) | Protocolo de control por BLE y qué controla la app Android |
 | [`docs/HARDWARE_SUPREME_EXTRAS.md`](docs/HARDWARE_SUPREME_EXTRAS.md), [`docs/HELTEC_WIRELESS_TRACKER.md`](docs/HELTEC_WIRELESS_TRACKER.md), [`docs/WEB_INSTALLER.md`](docs/WEB_INSTALLER.md) | Accesorios de la Supreme y de la Heltec Wireless Tracker; instalador web |
