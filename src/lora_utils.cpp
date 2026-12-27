@@ -590,6 +590,26 @@ namespace LoRa_Utils {
         displayShow("LORA FREQ>", "", "CHANGED TO: " + loraCountryFreq, "", "", "", 2000);
     }
 
+    // Velocidad del perfil FSK activo: 9600 (G3RUH, equipos de radioaficionado) o 4800 (compatible con la DM-32
+    // de Manuel), con la desviacion estandar de cada una (editable luego en la WebUI). Se aplica en caliente a
+    // emision y recepcion y se guarda. La frecuencia no cambia: sigue siendo la del plan de bandas del perfil
+    // (p. ej. 432.500 en IARU R1). Devuelve los kbps aplicados, o 0 si el perfil activo no es FSK. (EA7JRS)
+    float setFskRate(bool fast) {
+        if (!profileIsFsk() || currentLoRaType->ais) return 0.0f;
+        currentLoRaType->fskBitRate = fast ? 9.6f : 4.8f;
+        currentLoRaType->fskFreqDev = fast ? 3.0f : 1.2f;   // +-3 kHz G3RUH 9600 / +-1,2 kHz DM-32 4800
+        applyCurrentType();                                 // reaplica velocidad y desviacion a TX y RX sin reiniciar el chip
+        transmitFlag  = true;
+        operationDone = true;
+        Config.writeFile();
+        return currentLoRaType->fskBitRate;
+    }
+
+    float toggleFskRate() {
+        if (!profileIsFsk() || currentLoRaType->ais) return 0.0f;
+        return setFskRate(currentLoRaType->fskBitRate < 7.0f);   // si esta a 4800, pasa a 9600; si no, a 4800
+    }
+
     void setup() {
         #if defined(LIGHTTRACKER_PLUS_1_0) || defined(TTGO_T_BEAM_1W)
             pinMode(RADIO_VCC_PIN,OUTPUT);

@@ -114,6 +114,8 @@ namespace LoRa_Utils {
     int  powerMin();
     int  powerMax();
     int  setProfilePower(int requested);   // aplica y guarda la potencia del perfil activo; devuelve la aplicada
+    float setFskRate(bool fast);           // perfil FSK activo a 9600 (G3RUH) o 4800 (DM-32), con su desviacion estandar; aplica a TX/RX y guarda; devuelve kbps (0 si no es FSK)
+    float toggleFskRate();                 // alterna 9600 <-> 4800 en el perfil FSK activo; devuelve la nueva velocidad en kbps (0 si no es FSK)
     void changeFreq();
     long profileFreqHz();               // frecuencia (Hz) del perfil activo, sin el ajuste de CAT
     long liveFreqHz();                  // frecuencia (Hz) en uso ahora (la del perfil o la que ha pedido CAT)
