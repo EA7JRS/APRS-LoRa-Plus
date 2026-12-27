@@ -16,6 +16,7 @@
  * along with LoRa APRS Tracker. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "aprs_local_rules.h"
 #include <ArduinoJson.h>
 #include <cstddef>
 #include <SPIFFS.h>
@@ -1145,9 +1146,9 @@ String Configuration::aisCallToSend(const Beacon& b) const {
 bool Configuration::callsignMissing() const {
     #ifdef APRS_MAPRS_TRANSPONDER
         int index = aisBeaconIndex();                       // el transpondedor usa el perfil nautico AIS
-        if (index >= 0) return beacons[index].callsign.startsWith("NOCALL");
+        if (index >= 0) return !APRS_Rules::callsignUsable(beacons[index].callsign.c_str());
     #endif
-    return !beacons.empty() && beacons[0].callsign == "NOCALL-7";
+    return !beacons.empty() && !APRS_Rules::callsignUsable(beacons[0].callsign.c_str());     // NOCALL o N0CALL con cualquier SSID, o vacio
 }
 
 void Configuration::enforceAisBeacon(Beacon& beacon) {

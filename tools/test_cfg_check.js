@@ -16,7 +16,7 @@ const assert = require("assert");
 
 const src = fs.readFileSync(path.join(__dirname, "..", "data_embed", "index.html"), "utf8");
 const block = src.split("// ---- CFG_CHECK BEGIN ----")[1].split("// ---- CFG_CHECK END ----")[0];
-const { cfgRules, cfgPathHops } = new Function(block + "\nreturn { cfgRules, cfgPathHops };")();
+const { cfgRules, cfgPathHops, aprsCallCheck, aprsPathCheck } = new Function(block + "\nreturn { cfgRules, cfgPathHops, aprsCallCheck, aprsPathCheck };")();
 
 const CH = [433.625, 433.65, 433.675, 433.7, 433.725, 433.75, 433.775, 434.45, 434.475, 434.5, 434.525, 434.55, 434.575, 434.855];
 const BANDS = { 1: [[430, 440]], 2: [[420, 450], [902, 928]], 3: [[430, 440]] };
@@ -74,6 +74,25 @@ test("path hops", () => {
     v.path = "WIDE3-3";         assert.deepStrictEqual(ids(v), ["path:warn"]);
     v.path = "WIDE2-3";         assert.deepStrictEqual(ids(v), ["path:error"]);
     v.path = "WIDE1-1,TCP*";    assert.deepStrictEqual(ids(v), ["path:error"]);
+});
+test("the ecosystem's rules: every call and path case of aprs-core's rules.tsv", () => {
+    let cases = 0;
+    for (const line of fs.readFileSync(path.join(__dirname, "rules.tsv"), "utf8").split("\n")) {
+        if (!line || line[0] === "#") continue;
+        const c = line.replace(/\r$/, "").split("\t");
+        assert.strictEqual(c.length, 4, line);
+        const input = c[2] === "-" ? "" : c[2].replace(/_/g, " ");
+        if (c[0] === "passcode") continue;                  // the tracker has no APRS-IS login
+        cases++;
+        if (c[0] === "call") { assert.strictEqual(aprsCallCheck(input, c[1]), c[3], line); continue; }
+        const r = aprsPathCheck(input, c[1]), want = c[3].split(" ");
+        assert.strictEqual(r.level, want[0], line);
+        for (const w of want.slice(1)) {
+            const [k, val] = w.split("=");
+            assert.strictEqual(String(r[k]), val, line + " (" + k + ")");
+        }
+    }
+    assert.ok(cases > 80, "cases: " + cases);
 });
 test("LoRa frequency: band, channel and LoRa APRS settings", () => {
     const v = good();

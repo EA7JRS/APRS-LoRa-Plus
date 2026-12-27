@@ -4,15 +4,20 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Reglas de APRS que no dependen de Arduino (se prueban en el PC: tools/test_aprs_rules.cpp).
+ * Las reglas de estacion comunes del ecosistema (indicativo, ruta) son las de aprs-core: lib/aprs_core/src/aprs_rules.h.
  *  - Posicion sin comprimir (APRS101 cap. 8): la unica que admite una extension de datos (PHG / DFS, cap. 7).
  *  - Primer salto sin usar de una ruta, para el digipeater (algoritmo New-N: solo actua el primero).
  */
-#ifndef APRS_RULES_H_
-#define APRS_RULES_H_
+#ifndef APRS_LOCAL_RULES_H_
+#define APRS_LOCAL_RULES_H_
 
 #include <stddef.h>
 
 namespace APRS_Rules {
+
+    // Se puede emitir con este indicativo? No si esta vacio, si es el de fabrica (NOCALL o N0CALL, con el SSID que sea) o si
+    // tiene menos de 3 caracteres. Lo decide aprs_call_check de aprs-core, igual que en el iGate, la DM-32 y la RT-880G.
+    bool callsignUsable(const char* callsign);
 
     // "3630.00N/00618.00W-" : latitud, tabla de simbolos, longitud y simbolo (19 caracteres). Devuelve la longitud o 0.
     size_t uncompressedPosition(double lat, double lon, char symbolTable, char symbol, char* out, size_t size);

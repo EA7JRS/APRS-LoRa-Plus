@@ -934,9 +934,81 @@ function equipo(){
 // Reglas comunes de la comprobación de configuración: las prueba tools/test_cfg_check.js y la app Android lleva las mismas
 // (core/ConfigCheck.kt). Si cambian aquí, cambiarlas también allí.
 // ---- CFG_CHECK BEGIN ----
-const CFG_CALL_RE  = /^(?=[A-Z0-9]*[0-9])(?=[A-Z0-9]*[A-Z])[A-Z0-9]{3,6}(-([0-9]|1[0-5]))?$/;
-const CFG_ALIAS_RE = /^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$/;
 const CFG_LORA_STD = { freq: 433775000, sf: 12, bw: 125000, cr: 5 };   // LoRa APRS on 433.775 MHz
+
+// The ecosystem's station rules (EA7JRS/aprs-core, aprs_rules.c), line by line the same decisions: the cases of its
+// vectors/rules.tsv run against these two functions in tools/test_cfg_check.js. Change them there first. (Manuel - EA7JRS)
+// Letters are A-Z only after an ASCII-only upper case, as the C does (Unicode's rules would turn "ı" into I).
+const aprsUp = (s) => s.replace(/[a-z]/g, (c) => c.toUpperCase());
+const aprsTrim = (s) => String(s == null ? "" : s).replace(/^[ \t]+|[ \t]+$/g, "");
+const aprsSsidAx25 = (s) => /^([0-9]|1[0-5])$/.test(s) ? +s : -1;
+// "ok" | "empty" | "nocall" | "chars" | "short" | "long" | "form" | "ssid". kind: "ax25" (SSID 0-15) or "is" (1-2 letters or digits)
+function aprsCallCheck(call, kind) {
+    const s = aprsUp(aprsTrim(call)), d = s.indexOf("-"), base = d < 0 ? s : s.slice(0, d);
+    if (!base.length) return "empty";
+    if (base === "NOCALL" || base === "N0CALL") return "nocall";
+    if (!/^[A-Z0-9]+$/.test(base)) return "chars";
+    if (base.length < 3) return "short";
+    if (base.length > 6) return "long";
+    if (!/[A-Z]/.test(base) || !/[0-9]/.test(base)) return "form";
+    if (d < 0) return "ok";
+    const q = s.slice(d + 1);
+    if (kind === "is") return /^[A-Z0-9]{1,2}$/.test(q) ? "ok" : "ssid";
+    return aprsSsidAx25(q) < 0 ? "ssid" : "ok";
+}
+const APRS_PR = ["none", "limit", "wide1", "big", "over", "syntax", "internet", "old", "nohop", "nover", "many"];
+const aprsLevelOf = (r) => r >= 5 ? 3 : r >= 3 ? 2 : r ? 1 : 0;
+// One element: [reason index, hops it asks for, is WIDE1-N]
+function aprsPathElement(e) {
+    const d = e.indexOf("-"), b = d < 0 ? e : e.slice(0, d);
+    let ssid = 0;
+    if (b.length < 1 || b.length > 6 || !/^[A-Z0-9]+$/.test(b)) return [5, 1, false];
+    if (d >= 0 && (ssid = aprsSsidAx25(e.slice(d + 1))) < 0) return [5, 1, false];
+    if (b === "TCPIP" || b === "TCPXX" || /^QA[A-Z]$/.test(b)) return [6, 1, false];
+    if (b === "NOGATE" || b === "RFONLY") return [0, 0, false];
+    if (b === "RELAY" || b === "WIDE" || b === "TRACE") return [7, 1, false];
+    if (!/^[A-Z]+[1-7]$/.test(b)) return [0, 1, false];
+    const nn = +b[b.length - 1], alias = b.slice(0, -1);
+    if (alias === "TRACE") return [7, 1, false];
+    if (alias !== "WIDE") return [0, ssid ? ssid : 1, false];
+    if (!ssid) return [8, 0, nn === 1];
+    if (ssid > nn) return [9, ssid, nn === 1];
+    return [nn > 2 ? 3 : 0, ssid, nn === 1];
+}
+// { level: "ok" | "note" | "warn" | "bad", reason, at: element from 0 or "all", hops }. medium: "lora" (2 hops) or "vhf" (3)
+function aprsPathCheck(path, medium) {
+    const limit = medium === "lora" ? 2 : 3;
+    let level = 0, reason = 0, at = "all", count = 0, hops = 0, late = -1;
+    const found = (r, where) => { const l = aprsLevelOf(r); if (l > level) { level = l; reason = r; at = where; } };
+    for (const raw of String(path == null ? "" : path).split(",")) {
+        const e = aprsTrim(raw);
+        if (!e.length) continue;
+        const r = aprsPathElement(aprsUp(e));
+        found(r[0], count);
+        if (r[2] && count && late < 0) late = count;
+        hops = Math.min(99, hops + r[1]);
+        count++;
+    }
+    if (count > 8) found(10, "all");
+    if (hops > limit) found(4, "all"); else if (hops === limit && medium !== "lora") found(1, "all");
+    if (late >= 0) found(2, late);
+    return { level: ["ok", "note", "warn", "bad"][level], reason: APRS_PR[reason], at, hops: level === 3 ? 0 : hops };
+}
+const CFG_CALL_WHY = {
+    empty: "The callsign is empty.", chars: "Only letters and digits are allowed before the SSID.",
+    short: "A callsign has at least 3 characters.", long: "A callsign has 6 characters at most before the SSID.",
+    form: "A callsign has at least one letter and one digit.", ssid: "The SSID goes from -0 to -15, without a leading zero." };
+const CFG_PATH_WHY = {
+    syntax: "Use callsigns or aliases of up to 6 letters and digits with an SSID from 0 to 15, separated by commas.",
+    internet: "TCPIP, TCPXX and the q constructs belong to APRS-IS, not to a radio path.",
+    old: "RELAY, WIDE and TRACE are obsolete: digipeaters no longer answer to them. Use WIDE1-1.",
+    nohop: "WIDEn without -N has no hops left: no digipeater will repeat it.",
+    nover: "In WIDEn-N, N cannot be greater than n.",
+    many: "A frame takes 8 digipeaters at most.",
+    big: "WIDEn-N with n above 2 floods the network.",
+    over: "On LoRa a tracker normally needs WIDE1-1 only: every extra hop repeats the packet on a slow, shared channel.",
+    limit: "This is as many hops as the medium takes: only for remote places.",
+    wide1: "WIDE1-N only works as the first element of the path." };
 
 // Hops requested by a path: WIDEn-N asks for N more; any other alias or callsign counts one
 function cfgPathHops(path) {
@@ -958,7 +1030,7 @@ function cfgRules(v, channels, inBand) {
 
     // Callsigns of the beacon profiles
     let n0 = out.length;
-    const nocall = v.beacons.filter((b) => (b.callsign || "").trim().toUpperCase().startsWith("NOCALL")).map((b) => b.i + 1);
+    const nocall = v.beacons.filter((b) => aprsCallCheck(b.callsign, "ax25") === "nocall").map((b) => b.i + 1);
     if (nocall.length) add({ id: "nocall", sev: "error", section: "sec-beaconing",
         where: "Beaconing · Beacon" + (nocall.length > 1 ? "s " : " ") + nocall.join(", "),
         title: nocall.length > 1 ? nocall.length + " beacon profiles still use NOCALL" : "Callsign is still NOCALL",
@@ -966,27 +1038,29 @@ function cfgRules(v, channels, inBand) {
     v.beacons.forEach((b) => {
         const call = (b.callsign || "").trim().toUpperCase();
         const where = "Beaconing · Beacon " + (b.i + 1);
-        if (call.startsWith("NOCALL")) return;
-        if (!CFG_CALL_RE.test(call)) add({ id: "call" + b.i, sev: "error", section: "sec-beaconing", where,
-            title: "\"" + call + "\" is not a valid callsign",
-            why: "3 to 6 letters and digits (at least one of each) and an optional SSID from -0 to -15." });
+        const cc = aprsCallCheck(call, "ax25");
+        if (cc === "nocall" || cc === "ok") return;
+        add({ id: "call" + b.i, sev: "error", section: "sec-beaconing", where,
+            title: "\"" + call + "\" is not a valid callsign", why: CFG_CALL_WHY[cc] });
     });
     pass("Callsigns of the beacon profiles", n0);
 
     // Path
     n0 = out.length;
     const path = (v.path || "").toUpperCase().split(",").map((t) => t.trim()).filter((t) => t !== "");
-    const bad = path.find((t) => !CFG_ALIAS_RE.test(t) || (/^WIDE\d-\d$/.test(t) && +t[6] > +t[4]));
-    if (bad) {
+    const pc = aprsPathCheck(v.path || "", v.medium || "lora");
+    if (pc.level === "bad") {
         add({ id: "path", sev: "error", section: "sec-beaconing", where: "Beaconing · Path",
-            title: "\"" + bad + "\" is not a valid path element",
-            why: "Use aliases such as WIDE1-1 or WIDE2-1 separated by commas. In WIDEn-N, N cannot be greater than n." });
-    } else {
-        const h = cfgPathHops(path);
-        if (h.hops > 2 || h.worstN > 2) add({ id: "path", sev: "warn", section: "sec-beaconing", where: "Beaconing · Path",
-            title: "Path " + path.join(",") + " asks for " + h.hops + " hop" + (h.hops === 1 ? "" : "s"),
-            why: "On LoRa a tracker normally needs WIDE1-1 only: every extra hop repeats the packet on a slow, shared channel.",
+            title: pc.at === "all" ? "The path does not work" : "\"" + path[pc.at] + "\" is not a valid path element",
+            why: CFG_PATH_WHY[pc.reason] });
+    } else if (pc.level === "warn") {
+        add({ id: "path", sev: "warn", section: "sec-beaconing", where: "Beaconing · Path",
+            title: "Path " + path.join(",") + " asks for " + pc.hops + " hop" + (pc.hops === 1 ? "" : "s"),
+            why: CFG_PATH_WHY[pc.reason],
             fix: { label: "Set WIDE1-1", field: "path", value: "WIDE1-1" } });
+    } else if (pc.level === "note") {
+        add({ id: "path", sev: "info", section: "sec-beaconing", where: "Beaconing · Path",
+            title: "Path " + path.join(","), why: CFG_PATH_WHY[pc.reason] });
     }
     pass("Path", n0);
 

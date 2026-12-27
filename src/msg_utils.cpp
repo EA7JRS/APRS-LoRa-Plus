@@ -26,7 +26,7 @@
 #include "board_pinout.h"
 #include "lora_utils.h"
 #include "ble_utils.h"
-#include "aprs_rules.h"
+#include "aprs_local_rules.h"
 #include "received_packet.h"
 #include "msg_utils.h"
 #include "gps_utils.h"

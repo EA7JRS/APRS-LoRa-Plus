@@ -9,6 +9,7 @@
 
 #ifdef HAS_SA868
 
+#include "aprs_local_rules.h"
 #include <Arduino.h>
 #include <logger.h>
 #include "configuration.h"
@@ -454,8 +455,7 @@ namespace FM_Utils {
 
     static bool satCallOk() {
         String c = currentBeacon ? currentBeacon->callsign : String("");
-        c.trim(); c.toUpperCase();
-        return c.length() >= 3 && !c.startsWith("NOCALL") && !c.startsWith("N0CALL");
+        return APRS_Rules::callsignUsable(c.c_str());
     }
 
     bool satCanTx(char* why, size_t n) {

@@ -3,6 +3,7 @@
  *
  * Copyright (c) 2026 Manuel - EA7JRS. GPL-3.0-or-later.
  */
+#include "aprs_local_rules.h"
 #include "sat_config.h"
 #include "sat_tx.h"
 
@@ -82,10 +83,7 @@ namespace SATTX_Utils {
 
         bool callsignOk(String& call) {
             call = currentBeacon ? currentBeacon->callsign : String("");
-            call.trim();
-            if (call.length() < 3) return false;
-            String up = call; up.toUpperCase();
-            return !up.startsWith("NOCALL") && !up.startsWith("N0CALL");
+            return APRS_Rules::callsignUsable(call.c_str());
         }
 
         bool buttonDown() {
