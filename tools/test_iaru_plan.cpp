@@ -45,6 +45,7 @@ int main(int argc, char** argv) {
     CHECK(mapFrequency(LORA, 2, 1, 915000000L) == 433775000L);        // 33 cm no existe en R1
     CHECK(mapFrequency(LORA, 1, 3, 434123000L) == 434123000L);        // Custom valido en ambas
     CHECK(mapFrequency(FSK, 1, 2, 432500000L) == 433775000L);         // 432.500 es solo de R1
+    CHECK(defaultHz(FSK, 1) == 432500000L);                           // APRS FSK en R1 = 432,500 (plan de 70 cm IARU R1)
     CHECK(mapFrequency(CW, 1, 2, 432075000L) == 432050000L);
     CHECK(mapFrequency(CW, 2, 3, 902100000L) == 432050000L);
     CHECK(mapFrequency(CWB, 1, 2, 432410000L) == 432320000L);
@@ -79,6 +80,8 @@ int main(int argc, char** argv) {
     CHECK(channelCount(M17, 1) == 2 && channelHz(M17, 1, 0) == 433475000L && channelHz(M17, 1, 1) == 144875000L);
     // avisos del plan de bandas
     CHECK(txWarning(1, 432174000L) == WARN_OK);
+    CHECK(txWarning(1, 432450000L) == WARN_BEACON);             // dentro del segmento de balizas R1 (432,400-432,490)
+    CHECK(txWarning(1, 432500000L) == WARN_OK);                 // 432,500 es la frecuencia APRS FSK, no segmento de balizas
     CHECK(txWarning(1, 445000000L) == WARN_OUTSIDE);             // fuera de 430-440 en R1
     CHECK(txWarning(2, 445000000L) == WARN_OK);                  // dentro de 420-450 en R2
     CHECK(txWarning(1, 432450000L) == WARN_BEACON);              // R1 balizas 432,4-432,5
