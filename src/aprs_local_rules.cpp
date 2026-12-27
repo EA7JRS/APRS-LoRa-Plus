@@ -3,12 +3,19 @@
  * This file is part of APRS LoRa+ (LoRa APRS Tracker fork).
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-#include "aprs_rules.h"
+#include "aprs_local_rules.h"
+#include "../lib/aprs_core/src/aprs_rules.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 namespace APRS_Rules {
+
+    bool callsignUsable(const char* callsign) {
+        const int r = aprs_call_check(callsign ? callsign : "", APRS_SSID_IS);
+        return r != APRS_CALL_EMPTY && r != APRS_CALL_NOCALL && r != APRS_CALL_SHORT;
+    }
+
 
     size_t uncompressedPosition(double lat, double lon, char symbolTable, char symbol, char* out, size_t size) {
         if (!out || size < 20 || !(lat >= -90.0 && lat <= 90.0) || !(lon >= -180.0 && lon <= 180.0)) return 0;

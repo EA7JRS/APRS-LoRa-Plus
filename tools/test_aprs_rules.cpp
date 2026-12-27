@@ -8,7 +8,7 @@
  */
 #include <cstdio>
 #include <cstring>
-#include "aprs_rules.h"
+#include "aprs_local_rules.h"
 
 static int checks = 0, fails = 0;
 #define CHECK(c) do { checks++; if (!(c)) { fails++; printf("FALLO %s:%d %s\n", __FILE__, __LINE__, #c); } } while (0)
@@ -25,6 +25,14 @@ static bool hop(const char* path, const char* want) {
 }
 
 int main() {
+    // indicativo con el que se puede emitir: la regla comun de aprs-core
+    {
+        const char* yes[] = { "EA7JRS-7", "ea7jrs", "EA7JRS-WX", " EA7JRS-9 ", "W1AW" };
+        const char* no[]  = { "", "NOCALL-7", "N0CALL", "nocall-5", "-7", "EA", nullptr };
+        for (const char* c : yes) if (!APRS_Rules::callsignUsable(c)) { printf("FAIL callsignUsable(%s)\n", c); return 1; }
+        for (const char* c : no)  if (APRS_Rules::callsignUsable(c))  { printf("FAIL !callsignUsable(%s)\n", c ? c : "null"); return 1; }
+    }
+
     using namespace APRS_Rules;
     // Ejemplo de APRS101 (cap. 8): 49 03.50 N, 072 01.75 W
     CHECK(pos(49.0 + 3.50 / 60, -(72.0 + 1.75 / 60), '/', '-', "4903.50N/07201.75W-"));
