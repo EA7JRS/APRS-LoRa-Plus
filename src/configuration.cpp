@@ -733,6 +733,7 @@ bool Configuration::writeFile() {
         data["other"]["pingReply"]                  = pingReply;
         data["other"]["sendCommentAfterXBeacons"]   = sendCommentAfterXBeacons;
         data["other"]["path"]                       = path;
+        data["other"]["fskPath"]                    = fskPath;
         data["other"]["nonSmartBeaconRate"]         = nonSmartBeaconRate;
         data["other"]["phgMode"]                    = phgMode;
         data["other"]["phgPowerW"]                  = phgPowerW;
@@ -1079,6 +1080,7 @@ bool Configuration::readFile() {
         pingReply                       = data["other"]["pingReply"] | false;
         sendCommentAfterXBeacons        = data["other"]["sendCommentAfterXBeacons"] | 10;
         path                            = data["other"]["path"] | "WIDE1-1";
+        fskPath                         = data["other"]["fskPath"] | "WIDE1-1,WIDE2-1";
         nonSmartBeaconRate              = data["other"]["nonSmartBeaconRate"] | 20;
         if (nonSmartBeaconRate < 20) nonSmartBeaconRate = 20;
         phgMode                         = data["other"]["phgMode"] | 0;
@@ -1741,6 +1743,7 @@ void Configuration::setDefaultValues() {
     pingReply                       = false;
     sendCommentAfterXBeacons        = 10;
     path                            = "WIDE1-1";
+    fskPath                         = "WIDE1-1,WIDE2-1";
     nonSmartBeaconRate              = 20;       // minimo 20 min para los perfiles APRS (EA7JRS)
     rememberStationTime             = 30;
     standingUpdateTime              = 15;

@@ -221,7 +221,7 @@ namespace STATION_Utils {
             sendStartTelemetry = false;
         }
 
-        String path = Config.path;
+        String path = Config.beaconPath();
         if (GPS_Utils::getSpeedKmph() > 200 || GPS_Utils::getAltitudeMeters() > 9000) path = ""; // avoid plane speed and altitude
         String packet;
         bool   phgPlain = false;
@@ -403,7 +403,7 @@ namespace STATION_Utils {
         }
 
         float altFeet = altMeters * 3.28084f;
-        String path = Config.path;
+        String path = Config.beaconPath();
         if (GPS_Utils::getSpeedKmph() > 200 || altMeters > 9000) path = "";
         String packet = APRSPacketLib::generateMiceGPSBeaconPacket("000", currentBeacon->callsign, currentBeacon->symbol, currentBeacon->overlay, path,
                                                                    lat, lng, GPS_Utils::getCourseDeg(), GPS_Utils::getSpeedKnots(), altMeters);

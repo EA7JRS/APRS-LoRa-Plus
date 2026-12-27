@@ -147,7 +147,7 @@ namespace Utils {
         lastTx = currentTime - lastTxTime;
         if (statusTx > 10 * 60 * 1000 && lastTx > 10 * 1000) {
             const String text = fw ? String("APRS LoRa+ ") + versionNumber : currentBeacon->status;
-            LoRa_Utils::sendNewPacket(APRSPacketLib::generateStatusPacket(currentBeacon->callsign, APRS_TOCALL, Config.path, text));
+            LoRa_Utils::sendNewPacket(APRSPacketLib::generateStatusPacket(currentBeacon->callsign, APRS_TOCALL, Config.beaconPath(), text));
             if (pending) ownStatusDone();                  // cuenta los envios de la version; tras OWN_STATUS_SENDS lo apunta en NVS (sin re-escribir luego)
             statusUpdate = false;
             statusTime   = currentTime;                    // el siguiente re-anuncio, dentro de STATUS_INTERVAL
