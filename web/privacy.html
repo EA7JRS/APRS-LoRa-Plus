@@ -38,36 +38,48 @@
 <body>
 <main>
 <h1>APRS LoRa+ · Privacy policy</h1>
-<div class="sub">Android app «APRS LoRa+» (es.ea7jrs.aprslorap) · © 2026 Manuel - EA7JRS · Last updated: 20 November 2026 (rev. 8)</div>
+<div class="sub">Android app «APRS LoRa+» (es.ea7jrs.aprslorap) · © 2026 Manuel - EA7JRS · Last updated / Última actualización: 2027-01-01 (rev. 9)</div>
 <nav><a href="#en">English</a><a href="#es">Español</a></nav>
 
 <section id="en">
 <h2>Summary</h2>
 <p>APRS LoRa+ is a companion app for amateur radio operators who use the APRS LoRa+ tracker and related equipment. The developer runs no server
 for the app and receives no data from it. There is no advertising, no analytics and no tracking. What the app stores stays on your phone. Data leaves
-the phone only to the equipment you link (by Bluetooth, USB or your local network) and to the services listed below, and most of these only when you turn
-them on or enter your own account or key.</p>
+the phone only to the equipment you link (by Bluetooth, USB or your local network) and to the services listed below. Most of these are contacted only when
+you turn them on, open their screen or enter your own account or key; the ones that are on from the start are marked in the table, and you can turn them off.</p>
 
 <h2>Amateur radio is public</h2>
-<p>Anything transmitted by radio through your tracker (APRS position beacons, messages, telemetry, CW, digital modes) is public by its nature and by the
+<p>Anything transmitted by radio through your tracker (APRS position beacons, messages, telemetry, images, CW, digital modes) is public by its nature and by the
 amateur radio rules, and can be received and published by anyone, for example on APRS-IS and aprs.fi. Your callsign identifies you on the air.</p>
 
 <h2>Data on your phone</h2>
 <p>Settings, callsign, your own keys and passwords for the services below, messages, heard stations, the logbook and recordings are kept in the app's
-private storage on your phone. Uninstalling the app or clearing its data deletes them. The app does not make backups to any server of the developer.</p>
+private storage on your phone. Uninstalling the app or clearing its data deletes them. Images and files that you save to the gallery or share with another app
+are outside the app and stay there. The app does not make backups to any server of the developer.</p>
 
 <h2>Permissions</h2>
 <ul>
 <li><b>Bluetooth and nearby devices</b>: to link the tracker, the rotor box, displays and Morse keys.</li>
 <li><b>Location</b>: your position is used on the phone (map, distance and bearing, satellite passes, weather, locator for spots) and, when you ask for it,
 sent to your tracker by Bluetooth. It is sent to a service only as described below.</li>
+<li><b>Location with the screen off</b>: only if you turn on <i>Position beacons from the phone</i> (off by default). While the link with the tracker is running,
+the app then reads the phone's GNSS, also with the screen off or with another app in front, and <b>transmits your position by radio</b> through the tracker, where
+it is public. A permanent notification shows that the service is running. Turning the option off or stopping the link ends it.</li>
 <li><b>Microphone</b>: to decode radio audio (CW, RTTY, PSK, FT8, WSPR…) on the phone while you use that function. Audio is not sent anywhere and is only
 saved when you record it.</li>
 <li><b>Notifications and full-screen alerts</b>: messages, DAPNET pages and emergency alerts.</li>
-<li><b>Camera (torch only)</b>: the flashlight can flash during an emergency alert if you enable it. No picture is taken.</li>
+<li><b>Photos</b>: only in the SSDV image tool and only when you ask for it. The app opens your phone's camera app to take one photo, or the picker to choose one
+image; it sees only that one. The image goes to your tracker by Bluetooth and, when you transmit it, <b>goes out by radio, where it is public</b>. A temporary
+copy of the photo stays in the app's cache until the next one replaces it or you clear the cache.</li>
+<li><b>Flashlight</b>: it can flash during an emergency alert if you enable it.</li>
 <li><b>USB</b>: RTL-SDR receivers, serial Morse key adapters, MIDI keys.</li>
 <li><b>Mock location</b>: only if you choose to give other apps the tracker's GNSS position.</li>
 </ul>
+
+<h2>Equipment on your local network</h2>
+<p>If you enter their address, the app connects to equipment of yours: rotor box, SDR receivers, KISS TCP receivers, ADS-B receiver, Wefax and NAVTEX receivers. For
+an HF circuit prediction it sends your Wefax receiver the position of the other station. If you turn on the app's own servers (NMEA, rotctld, CW spots), any
+device on the same network can read what they give, which for NMEA includes your position.</p>
 
 <h2>Services the app contacts</h2>
 <div class="wrap"><table>
@@ -80,17 +92,21 @@ saved when you record it.</li>
 <tr><td>AEMET OpenData (your key)</td><td>When you open the AEMET radar or lightning image</td><td>Your AEMET key</td></tr>
 <tr><td>Weather map layers: EUMETSAT (Meteosat), OpenWeather (your key)</td><td>While those map layers are on</td><td>The map area requested and, for OpenWeather, your key</td></tr>
 <tr><td>NOAA Aviation Weather Center (aviationweather.gov): METAR, TAF, SIGMET</td><td>While the METAR or SIGMET map layer is on, every 15 min</td><td>A box of about ±3° around your position (latitude / longitude rounded to 0.01°)</td></tr>
-<tr><td>Official alerts: AEMET, MeteoAlarm, NWS (api.weather.gov), tsunami.gov, earthquakes (USGS, EMSC-CSEM SeismicPortal, Raspberry Shake ShakeNet), NOAA SWPC space weather</td><td>If you turn on official alerts, every 15 min</td><td>NWS, EMSC and ShakeNet: your position (latitude / longitude rounded to 0.01°) to ask for the alerts and earthquakes near you; the others: nothing about you (the same national or worldwide files for everyone)</td></tr>
+<tr><td>Official alerts: AEMET, MeteoAlarm, NWS (api.weather.gov), tsunami.gov, earthquakes (USGS, EMSC-CSEM SeismicPortal, Raspberry Shake ShakeNet), space weather (NOAA SWPC, GFZ Potsdam; N0NBH / hamqsl.com only when NOAA does not answer)</td><td><b>On from the start</b>, every 15 min; turned off in <i>Official alerts</i>. Also each time you open <i>HF &amp; propagation</i></td><td>NWS, EMSC and ShakeNet: your position (latitude / longitude rounded to 0.01°) to ask for the alerts and earthquakes near you; the others: nothing about you (the same national or worldwide files for everyone)</td></tr>
+<tr><td>Your phone's own geocoder (usually Google's)</td><td>With official weather alerts on and no country chosen, to know whose alerts to ask for</td><td>Your position. Choose the country in <i>Official alerts</i> to avoid it</td></tr>
+<tr><td>Ionosondes: GIRO network through KC2G (prop.kc2g.com)</td><td><b>On from the start</b>, when you open <i>HF &amp; propagation</i>; turned off on that screen</td><td>Nothing about you: the same worldwide file for everyone</td></tr>
+<tr><td>MarineTraffic</td><td>When you check your vessel's maritime call sign on the Vessel screen</td><td>The MMSI and, if you entered one, your key. Without a key its web page opens inside the app: MarineTraffic may set cookies there, and if you sign in you do so with them; the app does not read the page or your password</td></tr>
 <tr><td>Map layers of NOAA (SWPC, NHC, NDBC) and NASA (EONET, GIBS): aurora, HF absorption, cyclones, buoys, wildfires, floods, city lights</td><td>While those map layers are on</td><td>Nothing about you: the same worldwide files for everyone</td></tr>
 <tr><td>wspr.live and PSK Reporter ("who hears me" layers)</td><td>While those layers are on (every 10 / 5 min)</td><td>Your callsign</td></tr>
 <tr><td>SondeHub (balloons layer)</td><td>While that layer is on</td><td>Nothing about you</td></tr>
 <tr><td>QRZ.com, ARRL LoTW, eQSL</td><td>When you upload or download QSLs</td><td>Your account data or key and the contacts of your logbook (LoTW signed with your own certificate)</td></tr>
 <tr><td>PSK Reporter, WSPRnet, WSJT-X / DX cluster nodes</td><td>If you turn on spotting or open the DX cluster</td><td>Your callsign, locator and the stations you decoded</td></tr>
 <tr><td>u-blox Thingstream</td><td>If you enter your A-GPS address</td><td>Your token (it downloads satellite orbit data)</td></tr>
-<tr><td>GitHub (project pages), CelesTrak data, cty.dat (country-files.com)</td><td>When you download firmware, satellite or reference data</td><td>A normal download request</td></tr>
-<tr><td>Artemis signal database (optional, from its own servers)</td><td>Only if you choose to download it in the SigID tab</td><td>A normal download request</td></tr>
+<tr><td>Project website (aprsloraplus.com, hosted on GitHub Pages) and GitHub; cty.dat (country-files.com, Win-Test)</td><td>When you check or download firmware or satellite data; cty.dat by itself when it is more than 7 days old</td><td>A normal download request</td></tr>
+<tr><td>Artemis signal database (optional, from its own servers)</td><td>Only if you choose to download it</td><td>A normal download request</td></tr>
 </table></div>
-<p>Each service has its own privacy policy. Every connection uses your phone's internet access and reveals your IP address to that service, as any app does.</p>
+<p>Each service has its own privacy policy. Every connection uses your phone's internet access and reveals your IP address to that service, as any app does. APRS-IS, DAPNET, WSPRnet, PSK Reporter spots and DX cluster nodes work without encryption, because their systems
+are made that way; that includes the APRS-IS passcode and the DAPNET login.</p>
 
 <h2>Children</h2>
 <p>The app is meant for licensed amateur radio operators and is not directed at children.</p>
@@ -104,22 +120,64 @@ here. Contact: Manuel, EA7JRS — <a href="mailto:ea7jrs.manuel@gmail.com">ea7jr
 <h2>Resumen</h2>
 <p>APRS LoRa+ es una app para radioaficionados que usan el tracker APRS LoRa+ y equipos relacionados. El desarrollador no tiene ningún servidor para la app
 y no recibe datos de ella. No hay publicidad, ni analítica, ni seguimiento. Lo que la app guarda se queda en tu móvil. Los datos solo salen del móvil hacia
-los equipos que enlazas (por Bluetooth, USB o tu red local) y hacia los servicios de la lista de arriba, la mayoría solo cuando los activas o pones tu
-propia cuenta o clave.</p>
+los equipos que enlazas (por Bluetooth, USB o tu red local) y hacia los servicios de la tabla. Con la mayoría solo se conecta cuando los activas, abres su
+pantalla o pones tu propia cuenta o clave; los que vienen encendidos de serie están marcados en la tabla y se pueden apagar.</p>
 <h2>La radioafición es pública</h2>
-<p>Lo que se emite por radio a través del tracker (balizas de posición APRS, mensajes, telemetría, CW, modos digitales) es público por naturaleza y por la
+<p>Lo que se emite por radio a través del tracker (balizas de posición APRS, mensajes, telemetría, imágenes, CW, modos digitales) es público por naturaleza y por la
 normativa de radioaficionados, y cualquiera puede recibirlo y publicarlo, por ejemplo en APRS-IS y aprs.fi. Tu indicativo te identifica en el aire.</p>
 <h2>Datos en tu móvil</h2>
 <p>Los ajustes, el indicativo, tus claves y contraseñas de los servicios, los mensajes, las estaciones oídas, el libro de guardia y las grabaciones se
-guardan en el almacenamiento privado de la app. Al desinstalarla o borrar sus datos, desaparecen. La app no hace copias en ningún servidor del desarrollador.</p>
+guardan en el almacenamiento privado de la app. Al desinstalarla o borrar sus datos, desaparecen. Las
+imágenes y archivos que guardas en la galería o compartes con otra app quedan fuera de ella y no se borran. La app no hace copias en ningún servidor del desarrollador.</p>
 <h2>Permisos</h2>
-<p>Bluetooth y dispositivos cercanos (tracker, caja del rotor, pantallas, manipuladores); ubicación (mapa, distancia y rumbo, satélites, tiempo, locator; al
-tracker por Bluetooth cuando lo pides; a un servicio solo como dice la tabla); micrófono (decodificar audio de radio en el móvil; no se envía y solo se
-guarda si grabas); notificaciones y alertas a pantalla completa; cámara solo para la linterna en las alertas, si la activas; USB (RTL-SDR, adaptadores de
-manipulador, MIDI); ubicación simulada solo si eliges dar la posición del tracker a otras apps.</p>
-<h2>Servicios</h2>
-<p>Los de la tabla de la versión inglesa, en las mismas condiciones. Cada servicio tiene su propia política de privacidad y ve tu dirección IP, como con
-cualquier app.</p>
+<ul>
+<li><b>Bluetooth y dispositivos cercanos</b>: para enlazar el tracker, la caja del rotor, las pantallas y los manipuladores.</li>
+<li><b>Ubicación</b>: tu posición se usa en el móvil (mapa, distancia y rumbo, pasos de satélites, tiempo, locator de los spots) y, cuando lo pides, se envía a tu
+tracker por Bluetooth. A un servicio solo va como dice la tabla.</li>
+<li><b>Ubicación con la pantalla apagada</b>: solo si activas <i>Position beacons from the phone</i> (apagado de serie). Mientras el enlace con el tracker está en
+marcha, la app lee el GNSS del móvil, también con la pantalla apagada o con otra app delante, y <b>emite tu posición por radio</b> a través del tracker, donde es
+pública. Una notificación permanente indica que el servicio está en marcha. Se acaba al apagar la opción o parar el enlace.</li>
+<li><b>Micrófono</b>: para decodificar audio de radio (CW, RTTY, PSK, FT8, WSPR…) en el móvil mientras usas esa función. El audio no se envía a ningún sitio y solo
+se guarda si lo grabas.</li>
+<li><b>Notificaciones y alertas a pantalla completa</b>: mensajes, avisos de DAPNET y alertas de emergencia.</li>
+<li><b>Fotos</b>: solo en la herramienta de imágenes SSDV y solo cuando lo pides. La app abre la cámara del móvil para hacer una foto, o el selector para elegir una
+imagen, y solo ve esa. La imagen va a tu tracker por Bluetooth y, cuando la emites, <b>sale por radio, donde es pública</b>. Una copia temporal de la foto queda en la
+caché de la app hasta que la sustituye la siguiente o borras la caché.</li>
+<li><b>Linterna</b>: puede parpadear durante una alerta de emergencia, si lo activas.</li>
+<li><b>USB</b>: receptores RTL-SDR, adaptadores serie de manipulador y manipuladores MIDI.</li>
+<li><b>Ubicación simulada</b>: solo si eliges dar a otras apps la posición GNSS del tracker.</li>
+</ul>
+<h2>Equipos de tu red local</h2>
+<p>Si pones su dirección, la app se conecta a equipos tuyos: caja del rotor, receptores SDR, receptores KISS TCP, receptor ADS-B y receptores de Wefax y NAVTEX. Para
+predecir un circuito de HF envía a tu receptor Wefax la posición de la otra estación. Si enciendes los servidores de la propia app (NMEA, rotctld, spots de CW),
+cualquier equipo de la misma red puede leer lo que dan; en NMEA, eso incluye tu posición.</p>
+<h2>Servicios con los que se conecta la app</h2>
+<div class="wrap"><table>
+<tr><th>Servicio</th><th>Cuándo</th><th>Qué se envía</th></tr>
+<tr><td>RadioID.net</td><td>Para validar tu indicativo (cada 90 días)</td><td>Tu indicativo</td></tr>
+<tr><td>APRS-IS</td><td>Si activas el iGate móvil</td><td>Tu indicativo y passcode, y las tramas que oye tu tracker</td></tr>
+<tr><td>DAPNET (hampager.de)</td><td>Cuando envías un aviso</td><td>Tu usuario y contraseña de DAPNET, el texto y los destinatarios</td></tr>
+<tr><td>OpenWeatherMap, IQAir</td><td>Si pones tu clave para el tiempo de internet</td><td>Tu clave y tu posición (latitud / longitud)</td></tr>
+<tr><td>Servidores de mapas (OpenStreetMap, IGN, OpenSeaMap, Esri con tu clave)</td><td>Mientras se ve el mapa</td><td>La zona del mapa que se pide, como en cualquier mapa</td></tr>
+<tr><td>AEMET OpenData (tu clave)</td><td>Cuando abres la imagen del radar o de los rayos de AEMET</td><td>Tu clave de AEMET</td></tr>
+<tr><td>Capas del tiempo en el mapa: EUMETSAT (Meteosat), OpenWeather (tu clave)</td><td>Mientras esas capas están encendidas</td><td>La zona del mapa que se pide y, en OpenWeather, tu clave</td></tr>
+<tr><td>NOAA Aviation Weather Center (aviationweather.gov): METAR, TAF, SIGMET</td><td>Mientras la capa METAR o SIGMET está encendida, cada 15 min</td><td>Un recuadro de unos ±3° alrededor de tu posición (latitud / longitud redondeadas a 0,01°)</td></tr>
+<tr><td>Avisos oficiales: AEMET, MeteoAlarm, NWS (api.weather.gov), tsunami.gov, terremotos (USGS, EMSC-CSEM SeismicPortal, ShakeNet de Raspberry Shake), tiempo espacial (NOAA SWPC, GFZ Potsdam; N0NBH / hamqsl.com solo si NOAA no responde)</td><td><b>Encendidos de serie</b>, cada 15 min; se apagan en <i>Official alerts</i>. También cada vez que abres <i>HF &amp; propagation</i></td><td>NWS, EMSC y ShakeNet: tu posición (latitud / longitud redondeadas a 0,01°) para pedir los avisos y terremotos cercanos; los demás: nada sobre ti (los mismos archivos para todos)</td></tr>
+<tr><td>El geocodificador del propio móvil (normalmente el de Google)</td><td>Con los avisos meteorológicos oficiales encendidos y sin país elegido, para saber de qué país pedirlos</td><td>Tu posición. Para evitarlo, elige el país en <i>Official alerts</i></td></tr>
+<tr><td>Ionosondas: red GIRO a través de KC2G (prop.kc2g.com)</td><td><b>Encendidas de serie</b>, al abrir <i>HF &amp; propagation</i>; se apagan en esa pantalla</td><td>Nada sobre ti: el mismo archivo mundial para todos</td></tr>
+<tr><td>MarineTraffic</td><td>Cuando compruebas el distintivo marítimo de tu barco en la pantalla Vessel</td><td>El MMSI y, si la has puesto, tu clave. Sin clave se abre su página web dentro de la app: MarineTraffic puede poner cookies y, si inicias sesión, lo haces con ellos; la app no lee la página ni tu contraseña</td></tr>
+<tr><td>Capas del mapa de NOAA (SWPC, NHC, NDBC) y NASA (EONET, GIBS): aurora, absorción en HF, ciclones, boyas, incendios, inundaciones, luces de ciudades</td><td>Mientras esas capas están encendidas</td><td>Nada sobre ti: los mismos archivos mundiales para todos</td></tr>
+<tr><td>wspr.live y PSK Reporter (capas «quién me oye»)</td><td>Mientras esas capas están encendidas (cada 10 / 5 min)</td><td>Tu indicativo</td></tr>
+<tr><td>SondeHub (capa de globos)</td><td>Mientras esa capa está encendida</td><td>Nada sobre ti</td></tr>
+<tr><td>QRZ.com, LoTW de la ARRL, eQSL</td><td>Cuando subes o descargas QSL</td><td>Los datos o la clave de tu cuenta y los contactos de tu libro (en LoTW, firmados con tu propio certificado)</td></tr>
+<tr><td>PSK Reporter, WSPRnet, nodos WSJT-X / DX cluster</td><td>Si activas el envío de spots o abres el DX cluster</td><td>Tu indicativo, tu locator y las estaciones que has decodificado</td></tr>
+<tr><td>u-blox Thingstream</td><td>Si pones tu dirección de A-GPS</td><td>Tu token (descarga datos de órbitas de satélites)</td></tr>
+<tr><td>Web del proyecto (aprsloraplus.com, alojada en GitHub Pages) y GitHub; cty.dat (country-files.com, Win-Test)</td><td>Cuando consultas o descargas firmware o datos de satélites; cty.dat, sola cuando tiene más de 7 días</td><td>Una petición de descarga normal</td></tr>
+<tr><td>Base de señales Artemis (opcional, de sus propios servidores)</td><td>Solo si eliges descargarla</td><td>Una petición de descarga normal</td></tr>
+</table></div>
+<p>Cada servicio tiene su propia política de privacidad. Toda conexión usa el internet del móvil y ese servicio ve tu dirección IP, como con cualquier app. APRS-IS,
+DAPNET, WSPRnet, los spots de PSK Reporter y los nodos de DX cluster funcionan sin cifrar, porque sus sistemas son así; eso incluye el passcode de APRS-IS y la
+contraseña de DAPNET.</p>
 <h2>Menores</h2>
 <p>La app está pensada para radioaficionados con licencia y no se dirige a menores.</p>
 <h2>Cambios y contacto</h2>
