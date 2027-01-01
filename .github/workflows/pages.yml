@@ -15,6 +15,7 @@ on:
         paths:
             - "web/**"
             - "tools/make_web_assets.py"
+            - "tools/sitemap_dates.py"
             - ".github/workflows/pages.yml"
     workflow_dispatch:
         inputs:
@@ -61,8 +62,11 @@ jobs:
             # una etiqueta antigua que se vuelve a desplegar no publique una pagina sin los dispositivos nuevos.
             - name: Pagina del instalador desde main
               run: |
-                  git fetch --depth=1 origin main
-                  git checkout FETCH_HEAD -- web tools/make_web_assets.py
+                  # Historial completo de main (sin los archivos antiguos): las fechas del sitemap salen de el
+                  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then U=--unshallow; else U=; fi
+                  git fetch $U --filter=blob:none origin main
+                  git rev-parse FETCH_HEAD > /tmp/main_sha
+                  git checkout FETCH_HEAD -- web tools/make_web_assets.py tools/sitemap_dates.py
 
             - name: Resolver etiqueta de los artefactos
               id: tag
@@ -142,6 +146,9 @@ jobs:
                   mv site/index.html site/install/index.html
                   cp -r web/home/. site/
                   test -f site/index.html && test -f site/install/index.html && test -f site/latest.json
+
+            - name: Fechas del sitemap
+              run: python3 tools/sitemap_dates.py site/sitemap.xml "$(cat /tmp/main_sha)"
 
             - uses: actions/configure-pages@v6
 
