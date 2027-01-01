@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APRS LoRa+ — firmware APRS LoRa para tracker, iGate y digipeater (ESP32/ESP32-S3 · nRF52840)</title>
-<meta name="description" content="APRS LoRa+: firmware libre para tracker, iGate y digipeater en ESP32/ESP32-S3, con digipeater autónomo también en nRF52840 (FakeTec y ProMicro DIY). Operación 100 % RF (RF-only), perfiles LoRa SF12 y rápido SF9 (CR 4/5, BW 125 kHz), AX.25/FX.25/IL2P, FSK 9600 (G3RUH), DAPNET y satélites. EA7JRS.">
+<meta name="description" content="APRS LoRa+: firmware libre para tracker, iGate y digipeater en ESP32/ESP32-S3, con digipeater autónomo también en nRF52840 (FakeTec y ProMicro DIY). Operación 100 % RF (RF-only), perfiles LoRa SF12 y rápido SF9 (CR 4/5, BW 125 kHz), AX.25/FX.25/IL2P, FSK 9600 / 4800 (G3RUH), DAPNET y satélites. EA7JRS.">
 <link rel="canonical" href="https://aprsloraplus.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="APRS LoRa+">
 <meta property="og:title" content="APRS LoRa+ — firmware APRS para tracker, iGate y digipeater (ESP32/ESP32-S3 · nRF52840)">
-<meta property="og:description" content="Firmware libre para tracker, iGate y digipeater en ESP32/ESP32-S3, con digipeater autónomo en nRF52840 (FakeTec): RF-only, perfiles LoRa SF12 y rápido SF9, AX.25/FX.25/IL2P, FSK 9600, DAPNET y satélites. EA7JRS.">
+<meta property="og:description" content="Firmware libre para tracker, iGate y digipeater en ESP32/ESP32-S3, con digipeater autónomo en nRF52840 (FakeTec): RF-only, perfiles LoRa SF12 y rápido SF9, AX.25/FX.25/IL2P, FSK 9600 / 4800, DAPNET y satélites. EA7JRS.">
 <meta property="og:url" content="https://aprsloraplus.com/">
 <meta property="og:image" content="https://aprsloraplus.com/img/aprs-lora-plus-banner.jpg">
 <meta property="og:locale" content="es_ES">
@@ -61,7 +61,7 @@
     {
       "@type": "SoftwareSourceCode",
       "name": "APRS LoRa+",
-      "description": "Firmware APRS para placas ESP32 con LoRa o FM (APRS LoRa, APRS FSK 9600, CW, WSPR, FT8/FT4/FST4W, DAPNET, satélites y mensajería) y su ecosistema de equipos.",
+      "description": "Firmware APRS para placas ESP32 con LoRa o FM (APRS LoRa, APRS FSK 9600 / 4800, CW, WSPR, FT8/FT4/FST4W, DAPNET, satélites y mensajería) y su ecosistema de equipos.",
       "url": "https://aprsloraplus.com/",
       "codeRepository": "https://github.com/EA7JRS/APRS-LoRa-Plus",
       "programmingLanguage": ["C++", "Kotlin"],
@@ -439,7 +439,7 @@
         <div class="two" style="margin-top:28px">
             <div>
                 <h3 data-i="plusT">Más que LoRa APRS</h3>
-                <p data-h="plusP">APRS LoRa+ mantiene la compatibilidad con la red LoRa APRS y añade otros modos en las mismas placas: <b>APRS FSK 9600</b> (G3RUH) con los chips LoRa, <b>APRS AFSK 1200</b> en 144,800 MHz con la radio FM de la T-TWR Plus (compatible con el APRS de VHF de siempre), balizas <b>CW, WSPR, FT8, FT4 y FST4W</b>, <b>M17</b>, <b>FM</b> de voz, <b>SSDV</b>, recepción <b>DAPNET</b> y seguimiento de <b>satélites</b>.</p>
+                <p data-h="plusP">APRS LoRa+ mantiene la compatibilidad con la red LoRa APRS y añade otros modos en las mismas placas: <b>APRS FSK 9600 / 4800</b> (G3RUH) con los chips LoRa, <b>APRS AFSK 1200</b> en 144,800 MHz con la radio FM de la T-TWR Plus (compatible con el APRS de VHF de siempre), balizas <b>CW, WSPR, FT8, FT4 y FST4W</b>, <b>M17</b>, <b>FM</b> de voz, <b>SSDV</b>, recepción <b>DAPNET</b> y seguimiento de <b>satélites</b>.</p>
                 <ul>
                     <li data-h="imp1"><b>Corrección de errores FX.25 e IL2P</b> — recupera tramas dañadas y sigue siendo compatible con los equipos APRS estándar.</li>
                     <li data-h="imp2"><b>Mayor eficiencia</b> — CPU a 80 MHz y suspensión del GPS: menos consumo y menos calor en la placa.</li>
@@ -663,7 +663,7 @@
                 <thead><tr><th data-i="mode"></th><th class="c">SX1262 / SX1268</th><th class="c">SX1276 / SX1278</th><th class="c">LLCC68</th><th class="c">SA868 (T-TWR)</th></tr></thead>
                 <tbody>
                     <tr><td>APRS LoRa</td><td class="c y">✔</td><td class="c y">✔</td><td class="c y">✔</td><td class="c n">–</td></tr>
-                    <tr><td>APRS FSK 9600 (G3RUH)</td><td class="c y">✔</td><td class="c y">✔</td><td class="c n">✘</td><td class="c n">–</td></tr>
+                    <tr><td>APRS FSK 9600 / 4800 (G3RUH)</td><td class="c y">✔</td><td class="c y">✔</td><td class="c n">✘</td><td class="c n">–</td></tr>
                     <tr><td>CW · WSPR · FT8 · FT4 · FST4W · DAPNET</td><td class="c y">✔</td><td class="c n">✘</td><td class="c n">✘</td><td class="c n">–</td></tr>
                     <tr><td data-i="rowAfsk"></td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✔</td></tr>
                 </tbody>
@@ -751,8 +751,8 @@ const ICON = {
 // [icono, titulo ES, titulo EN, texto ES, texto EN, estado (ok/dev/soon), enlace o null]
 const ECO = [
     ["tracker", "Tracker", "Tracker",
-     "El firmware para placas ESP32 con LoRa o FM: APRS LoRa, APRS FSK 9600, CW, WSPR, FT8 / FT4 / FST4W, DAPNET, satélites, mensajería, digipeater y 11 pantallas con un solo botón.",
-     "The firmware for ESP32 boards with LoRa or FM: APRS LoRa, APRS FSK 9600, CW, WSPR, FT8 / FT4 / FST4W, DAPNET, satellites, messaging, digipeater and 11 one-button screens.",
+     "El firmware para placas ESP32 con LoRa o FM: APRS LoRa, APRS FSK 9600 / 4800, CW, WSPR, FT8 / FT4 / FST4W, DAPNET, satélites, mensajería, digipeater y 11 pantallas con un solo botón.",
+     "The firmware for ESP32 boards with LoRa or FM: APRS LoRa, APRS FSK 9600 / 4800, CW, WSPR, FT8 / FT4 / FST4W, DAPNET, satellites, messaging, digipeater and 11 one-button screens.",
      "ok", GH + "APRS-LoRa-Plus"],
     ["app", "App Android", "Android app",
      "Controla y muestra todo el tracker por Bluetooth: mensajes, mapa, estaciones, satélites, SDR, modos digitales, libro de guardia, DX cluster, rotor y Android Auto.",
@@ -798,8 +798,8 @@ const ECO = [
 // [titulo ES, titulo EN, texto ES, texto EN]
 const FEAT = [
     ["Modos de radio", "Radio modes",
-     "APRS LoRa, APRS FSK 9600 (G3RUH), CW / Morse, balizas WSPR, FT8, FT4 y FST4W, y receptor DAPNET; LR-FHSS experimental.",
-     "APRS LoRa, APRS FSK 9600 (G3RUH), CW / Morse, WSPR, FT8, FT4 and FST4W beacons, and a DAPNET receiver; experimental LR-FHSS."],
+     "APRS LoRa, APRS FSK 9600 / 4800 (G3RUH), CW / Morse, balizas WSPR, FT8, FT4 y FST4W, y receptor DAPNET; LR-FHSS experimental.",
+     "APRS LoRa, APRS FSK 9600 / 4800 (G3RUH), CW / Morse, WSPR, FT8, FT4 and FST4W beacons, and a DAPNET receiver; experimental LR-FHSS."],
     ["Interfaz de un botón", "One-button interface",
      "Páginas de estación, mensajes, GNSS, brújula, altímetro, reloj con sol y luna, telemetría y SOS; iconos APRS a color en las pantallas TFT.",
      "Pages for stations, messages, GNSS, compass, altimeter, clock with sun and moon, telemetry and SOS; colour APRS icons on TFT screens."],
@@ -1172,7 +1172,7 @@ const T = {
         profEU: "Europa y la mayor parte del mundo", profPL: "Polonia (rápido)", profUK: "Reino Unido", profUS: "EE. UU. (banda de 33 cm)",
         stdNote: "* Para una baliza típica de 60 bytes. Las estaciones solo se oyen entre sí si usan el mismo perfil: frecuencia, SF, BW y CR iguales. APRS LoRa+ trae estos perfiles y los demás de la base y se pueden cambiar desde la pantalla, la WebUI o la app. Consulta el plan de bandas de tu región y la normativa de tu país.",
         plusT: "Más que LoRa APRS",
-        plusP: "APRS LoRa+ mantiene la compatibilidad con la red LoRa APRS y añade otros modos en las mismas placas: <b>APRS FSK 9600</b> (G3RUH) con los chips LoRa, <b>APRS AFSK 1200</b> en 144,800 MHz con la radio FM de la T-TWR Plus (compatible con el APRS de VHF de siempre), balizas <b>CW, WSPR, FT8, FT4 y FST4W</b>, <b>M17</b>, <b>FM</b> de voz, <b>SSDV</b>, recepción <b>DAPNET</b> y seguimiento de <b>satélites</b>.",
+        plusP: "APRS LoRa+ mantiene la compatibilidad con la red LoRa APRS y añade otros modos en las mismas placas: <b>APRS FSK 9600 / 4800</b> (G3RUH) con los chips LoRa, <b>APRS AFSK 1200</b> en 144,800 MHz con la radio FM de la T-TWR Plus (compatible con el APRS de VHF de siempre), balizas <b>CW, WSPR, FT8, FT4 y FST4W</b>, <b>M17</b>, <b>FM</b> de voz, <b>SSDV</b>, recepción <b>DAPNET</b> y seguimiento de <b>satélites</b>.",
         imp1: "<b>Corrección de errores FX.25 e IL2P</b> — recupera tramas dañadas y sigue siendo compatible con los equipos APRS estándar.",
         imp2: "<b>Mayor eficiencia</b> — CPU a 80 MHz y suspensión del GPS: menos consumo y menos calor en la placa.",
         imp3: "<b>Núcleo y librerías al día</b> — base de compilación, controladores y dependencias actualizados, para más estabilidad y rendimiento.",
@@ -1369,7 +1369,7 @@ const T = {
         profEU: "Europe and most of the world", profPL: "Poland (fast)", profUK: "United Kingdom", profUS: "USA (33 cm band)",
         stdNote: "* For a typical 60-byte beacon. Stations only hear each other if they use the same profile: same frequency, SF, BW and CR. APRS LoRa+ ships these profiles and the others from the base, and you can switch them from the screen, the WebUI or the app. Check your region's band plan and your country's rules.",
         plusT: "More than LoRa APRS",
-        plusP: "APRS LoRa+ stays compatible with the LoRa APRS network and adds other modes on the same boards: <b>APRS FSK 9600</b> (G3RUH) on the LoRa chips, <b>APRS AFSK 1200</b> on 144.800 MHz with the T-TWR Plus FM radio (compatible with classic VHF APRS), <b>CW, WSPR, FT8, FT4 and FST4W</b> beacons, <b>M17</b>, voice <b>FM</b>, <b>SSDV</b>, <b>DAPNET</b> reception and <b>satellite</b> tracking.",
+        plusP: "APRS LoRa+ stays compatible with the LoRa APRS network and adds other modes on the same boards: <b>APRS FSK 9600 / 4800</b> (G3RUH) on the LoRa chips, <b>APRS AFSK 1200</b> on 144.800 MHz with the T-TWR Plus FM radio (compatible with classic VHF APRS), <b>CW, WSPR, FT8, FT4 and FST4W</b> beacons, <b>M17</b>, voice <b>FM</b>, <b>SSDV</b>, <b>DAPNET</b> reception and <b>satellite</b> tracking.",
         imp1: "<b>FX.25 and IL2P error correction</b> — recovers damaged frames and stays compatible with standard APRS equipment.",
         imp2: "<b>Greater efficiency</b> — CPU at 80 MHz and GPS sleep: lower power draw and less heat on the board.",
         imp3: "<b>Up-to-date core and libraries</b> — refreshed build base, drivers and dependencies for more stability and performance.",

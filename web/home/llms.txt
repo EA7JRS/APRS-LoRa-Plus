@@ -1,6 +1,6 @@
 # APRS LoRa+
 
-> APRS firmware for ESP32 boards with LoRa or FM, and an ecosystem of companion devices: an Android app, touch displays, a rotator controller, a marine plotter and NMEA 2000 / OBD-II gateways. Free software (GPL-3.0) by Manuel, EA7JRS; based on the CA2RXU LoRa APRS Tracker. The firmware does APRS LoRa, APRS FSK 9600 (G3RUH), CW, WSPR, FT8/FT4/FST4W, DAPNET, satellites and messaging, with a one-button interface and official emergency alerts.
+> APRS firmware for ESP32 boards with LoRa or FM, and an ecosystem of companion devices: an Android app, touch displays, a rotator controller, a marine plotter and NMEA 2000 / OBD-II gateways. Free software (GPL-3.0) by Manuel, EA7JRS; based on the CA2RXU LoRa APRS Tracker. The firmware does APRS LoRa, APRS FSK 9600 / 4800 (G3RUH), CW, WSPR, FT8/FT4/FST4W, DAPNET, satellites and messaging, with a one-button interface and official emergency alerts.
 
 ## Project
 
